@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, ClipboardList, Search, SlidersHorizontal } from "lucide-react";
+import { BookOpen, Bot, ClipboardList, Search, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -17,15 +17,15 @@ function Rozet({ n }: { n: number }) {
 /** Marka bandı: koyu lacivert, logo + menü + tercih sayacı. Ana sayfada araç paneli aynı renkte devam eder */
 export function UstCubuk() {
   const yol = usePathname(), n = useListe().length;
-  const bag = (h: string, ad: string) => (
-    <Link className={`dg gecis rounded-none border-b-2 px-3 ${yol === h ? "border-bronz-marka text-marka-metin" : "border-transparent text-marka-soluk hover:text-marka-metin"}`} href={h}
+  const bag = (h: string, ad: string, genis = false) => (
+    <Link className={`dg gecis rounded-none border-b-2 px-3 ${genis ? "hidden xl:inline-flex" : ""} ${yol === h ? "border-bronz-marka text-marka-metin" : "border-transparent text-marka-soluk hover:text-marka-metin"}`} href={h}
       aria-current={yol === h ? "page" : undefined}>{ad}</Link>);
   return (
     <header className="yazdirma bg-marka text-marka-metin">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4">
         <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="Kadro Yolu ana sayfa"><BrandLogo tur="tam" ton="koyu" boyut={28} /></Link>
         <nav aria-label="Ana menü" className="hidden md:flex">
-          {bag("/", "Kadro ara")}{bag("/nitelik-kodlari/", "Nitelik kodları")}{bag("/sss/", "Rehber")}
+          {bag("/", "Kadro ara")}{bag("/kadro-robotu/", "Kadro robotu")}{bag("/puan-hesapla/", "Puan hesapla")}{bag("/kpss-nasil-isler/", "KPSS nasıl işler?")}{bag("/nitelik-kodlari/", "Nitelik kodları", true)}{bag("/sss/", "SSS", true)}
         </nav>
         <Link href="/tercihlerim/" aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}
           className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 font-mono text-sm font-semibold ${yol.startsWith("/tercihlerim") ? "border-bronz-marka bg-bronz-marka text-[#102438]" : "border-marka-cizgi text-marka-metin hover:border-bronz-marka"}`}
@@ -46,14 +46,15 @@ export function AltCubuk() {
   }, []);
   const sinif = (a: boolean) => `relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${a ? "text-lacivert after:absolute after:inset-x-6 after:top-0 after:h-0.5 after:bg-bronz" : "text-soluk"}`;
   return (
-    <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-cizgi-koyu bg-kart pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-cizgi-koyu bg-kart pb-[env(safe-area-inset-bottom)] md:hidden">
       <Link href="/" className={sinif(yol === "/")} aria-current={yol === "/" ? "page" : undefined}><Search size={21} />Ara</Link>
       {yol === "/"
         ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("kpss:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} /></span>Filtrele{filtre > 0 && <span className="sr-only">, {filtre} etkin filtre</span>}</button>
         : <Link href="/?filtre=1" className={sinif(false)}><SlidersHorizontal size={21} />Filtrele</Link>}
+      <Link href="/kadro-robotu/" className={sinif(yol.startsWith("/kadro-robotu"))} aria-current={yol.startsWith("/kadro-robotu") ? "page" : undefined}><Bot size={21} />Robot</Link>
       <Link href="/tercihlerim/" className={sinif(yol.startsWith("/tercihlerim"))} aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}>
         <span className="relative"><ClipboardList size={21} /><Rozet n={liste} /></span>Tercihlerim{liste > 0 && <span className="sr-only">, {liste} tercih</span>}</Link>
-      <Link href="/sss/" className={sinif(yol.startsWith("/sss"))} aria-current={yol.startsWith("/sss") ? "page" : undefined}><BookOpen size={21} />Rehber</Link>
+      <Link href="/kpss-nasil-isler/" className={sinif(yol.startsWith("/kpss-nasil-isler") || yol.startsWith("/sss"))} aria-current={yol.startsWith("/kpss-nasil-isler") ? "page" : undefined}><BookOpen size={21} />Rehber</Link>
     </nav>
   );
 }

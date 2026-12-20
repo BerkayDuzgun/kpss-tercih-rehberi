@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#102438" };
 
-const ALT = [["/nitelik-kodlari/", "Nitelik kodları"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"],
+const ALT = [["/kpss-nasil-isler/", "KPSS nasıl işler?"], ["/kadro-robotu/", "Kadro robotu"], ["/puan-hesapla/", "Puan hesapla"], ["/nitelik-kodlari/", "Nitelik kodları"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"],
   ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
 
 export default function Yerlesim({ children }: { children: ReactNode }) {

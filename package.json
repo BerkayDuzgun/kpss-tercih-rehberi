@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "start": "npx --yes serve@14 out",
     "update-data": "node scripts/update-data.mjs",
-    "validate-data": "node scripts/update-data.mjs --validate-only"
+    "validate-data": "node scripts/update-data.mjs --validate-only",
+    "test": "node --test --experimental-strip-types \"src/lib/*.test.ts\""
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

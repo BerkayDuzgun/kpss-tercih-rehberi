@@ -10,7 +10,7 @@ export const SITE = {
   adSlot: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID || "",
 };
 
-export const PAGES = ["/", "/tercihlerim/", "/nitelik-kodlari/", "/sss/", "/hakkinda/", "/iletisim/",
+export const PAGES = ["/", "/kadro-robotu/", "/puan-hesapla/", "/kpss-nasil-isler/", "/tercihlerim/", "/nitelik-kodlari/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
 export function pageMeta(title: string, description: string, path: string): Metadata {

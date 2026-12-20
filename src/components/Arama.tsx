@@ -1,5 +1,6 @@
 "use client";
 import { ArrowDown, ArrowUp, FileSearch, LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { TERCIH_SINIRI, depodanOku, puanYaz, useListe, yaz } from "@/lib/store";
 import { liste, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
@@ -297,8 +298,15 @@ export function Arama() {
     <KodSecimi value={kodSecimi}>
       <section className="bg-marka text-marka-metin" aria-labelledby="arac-baslik">
         <div className="mx-auto max-w-7xl px-4 pt-3 pb-3 md:pt-6 md:pb-5">
-          <p className="font-mono text-[11px] tracking-[.08em] text-marka-soluk uppercase">ÖSYM {donemAdi(ACIK)} tercih kılavuzu · {donemAdi(SONUC)} yerleştirme puanları</p>
-          <h1 id="arac-baslik" className="mt-1 font-serif text-xl font-semibold sm:text-2xl md:text-3xl">KPSS kadro ve nitelik kodu sorgulama</h1>
+          <p className="hidden font-mono text-[11px] tracking-[.08em] text-marka-soluk uppercase sm:block">ÖSYM {donemAdi(ACIK)} tercih kılavuzu · {donemAdi(SONUC)} yerleştirme puanları</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+            <h1 id="arac-baslik" className="mt-1 font-serif text-xl font-semibold sm:text-2xl md:text-3xl">KPSS kadro ve nitelik kodu sorgulama</h1>
+            <nav aria-label="Araçlar" className="flex flex-wrap gap-x-4 text-sm">
+              <Link href="/kpss-nasil-isler/" className="inline-flex min-h-11 items-center text-bronz-marka underline underline-offset-4">KPSS nasıl işler?</Link>
+              <Link href="/kadro-robotu/" className="inline-flex min-h-11 items-center text-bronz-marka underline underline-offset-4">Bölümüme uygun kadrolar</Link>
+              <Link href="/puan-hesapla/" className="hidden min-h-11 items-center text-bronz-marka underline underline-offset-4 sm:inline-flex">Netten puan</Link>
+            </nav>
+          </div>
           <div className="mt-3 flex flex-wrap items-end gap-3 md:mt-5 lg:flex-nowrap">
             <div role="group" aria-label="Öğrenim düzeyi ve puan türü" className="grid w-full grid-cols-3 border border-marka-cizgi lg:w-auto lg:min-w-[26rem]">
               {SEVIYELER.map((s) => (
