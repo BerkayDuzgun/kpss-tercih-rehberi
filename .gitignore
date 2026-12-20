@@ -8,3 +8,6 @@ next-env.d.ts
 __pycache__/
 *.part
 .DS_Store
+
+# next dev her açılışta üretir
+AGENTS.md
