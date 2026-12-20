@@ -55,6 +55,20 @@ export function TercihListesi() {
     const k = harita?.get(x.kod);
     return k ? `${i + 1}. ${k.kod} – ${k.unvan}, ${k.kurum} (${yer(k)})` : `${i + 1}. ${x.kod}`;
   }), "Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi'nden yapılır."].join("\n");
+  const tasiDuyur = (i: number, j: number) => {
+    if (j < 0 || j >= liste.length || i === j) return;
+    tasi(i, j); setDurum(`${i + 1}. tercih ${j + 1}. sıraya taşındı.`);
+  };
+  /** Silince odak sonraki satırın sil düğmesine, yoksa sayfa başlığına geçer */
+  const sil = (x: Kayit, i: number) => {
+    listeDegistir(x); setDurum(`${i + 1}. tercih silindi.`);
+    requestAnimationFrame(() => {
+      const d = document.querySelectorAll<HTMLButtonElement>("[data-sil]");
+      const h = document.querySelector<HTMLElement>("h1");
+      if (d[Math.min(i, d.length - 1)]) d[Math.min(i, d.length - 1)]!.focus();
+      else if (h) { h.tabIndex = -1; h.focus(); }
+    });
+  };
   const kopyala = async () => {
     try { await navigator.clipboard.writeText(metin); setDurum("Liste panoya kopyalandı."); }
     catch { setDurum("Tarayıcı kopyalamaya izin vermedi."); }
@@ -86,17 +100,17 @@ export function TercihListesi() {
                 <p className="leading-snug font-semibold text-lacivert">{k.unvan}</p>
                 <p className="text-sm text-soluk"><span className="font-mono">{k.kod}</span> · {yer(k)} · {sayi(k.adet)} kadro · {SEVIYE[k.seviye].puan}</p></>
                 : harita || hata ? <p><span className="font-mono">{x.kod}</span> kodu güncel {donemAdi(ACIK)} tablolarında bulunamadı; listeden çıkarabilirsiniz.</p>
-                  : <div className="h-14 animate-pulse bg-cizgi" />}</div>
+                  : <div className="h-14 motion-safe:animate-pulse bg-cizgi" />}</div>
               {k && <div className="col-start-2 mt-1 text-sm md:col-start-auto md:mt-0">
                 <span className="text-xs text-soluk">{SONUC.replace("-", "/")} en düşük </span><b>{k.ref ? (k.ref.min === null ? "yerleşen yok" : puan(k.ref.min)) : "—"}</b>
                 <br /><Uygunluk k={k} aday={puanlar[k.seviye] ?? null} /></div>}
               <div className="yazdirma col-span-2 mt-2 flex items-center justify-end gap-1 md:col-span-1 md:mt-0">
                 <label className="sr-only" htmlFor={`sira-${x.kod}`}>{i + 1}. tercihin yeni sırası</label>
-                <select id={`sira-${x.kod}`} className="min-h-11 rounded-md border border-cizgi-koyu bg-kart px-1 font-mono text-sm" value={i} onChange={(e) => tasi(i, Number(e.target.value))}>
+                <select id={`sira-${x.kod}`} className="min-h-11 rounded-md border bg-kart px-1 font-mono text-sm" value={i} onChange={(e) => tasiDuyur(i, Number(e.target.value))}>
                   {liste.map((_, j) => <option key={j} value={j}>{j + 1}.</option>)}</select>
-                <button className="dg-sade px-0" disabled={i === 0} onClick={() => tasi(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={18} /></button>
-                <button className="dg-sade px-0" disabled={i === liste.length - 1} onClick={() => tasi(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={18} /></button>
-                <button className="dg-sade px-0" onClick={() => listeDegistir(x)} aria-label={`${i + 1}. tercihi sil`}><Trash2 size={18} /></button>
+                <button className="dg-sade px-0" disabled={i === 0} onClick={() => tasiDuyur(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={18} /></button>
+                <button className="dg-sade px-0" disabled={i === liste.length - 1} onClick={() => tasiDuyur(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={18} /></button>
+                <button className="dg-sade px-0" data-sil onClick={() => sil(x, i)} aria-label={`${i + 1}. tercihi sil`}><Trash2 size={18} /></button>
               </div>
             </li>);
         })}
@@ -106,7 +120,7 @@ export function TercihListesi() {
         <Dagilim baslik="İl dağılımı" satir={say((k) => k.il)} />
         <section className="border border-cizgi bg-kart p-3 text-sm">
           <h2 className="mb-2 font-semibold text-lacivert">Puan karşılaştırması</h2>
-          <p><b className="text-zumrut-koyu">{yetiyor}</b> kadroda puanınız {donemAdi(SONUC)} en düşük puanına yetiyordu.</p>
+          <p><b className="text-zumrut-koyu">{yetiyor}</b> kadroda puanınız {donemAdi(SONUC)} en düşük yerleştirme puanına eşit veya üstündeydi.</p>
           <p className="mt-1"><b className="text-kehribar">{yetmiyor}</b> kadroda altında kalıyordu.</p>
           <p className="mt-1 text-soluk">{bulunan.length - yetiyor - yetmiyor} kadro için karşılaştırma yok (puan girilmedi ya da önceki dönemde karşılığı yok).</p>
         </section>

@@ -16,6 +16,16 @@ key = lambda s: re.sub(r"[\W_]", "", s)
 clean = lambda s: re.sub(r"\s+", " ", s or "").strip()
 
 
+def yer_adi(s: str | None) -> str:
+    """İl/ilçe hücresi: dar sütunda tiresiz kırılan adları (ŞEREFLİKOÇHİSA|R, KONAK(ALSANC|AK)) birleştirir.
+    Yer adlarında 4 harften kısa ayrı sözcük yok; kırılmanın ardındaki 1-4 harflik parça önceki satıra yapıştırılır."""
+    parcalar = [x.strip() for x in (s or "").split("\n") if x.strip()]
+    out = ""
+    for x in parcalar:
+        out = out + x if out and re.fullmatch(r"[A-ZÇĞİÖŞÜ()]{1,4}\)?", x) else (out + " " + x if out else x)
+    return clean(out)
+
+
 def scores(path: str) -> dict:
     lines = [x.strip() for p in pymupdf.open(path) for x in p.get_text().split("\n") if x.strip()]
     idx = [i for i, x in enumerate(lines) if CODE.fullmatch(x)]
@@ -36,6 +46,10 @@ def posts(path: str) -> dict:
         for tb in page.find_tables().tables:
             for r in tb.extract():
                 c = [clean(x) for x in r]
+                if cols and CODE.fullmatch(c[0]):
+                    for k in ("İL", "İLÇE"):
+                        if k in cols:
+                            c[cols[k]] = yer_adi(r[cols[k]])
                 if "KURUM ADI" in c:
                     cols = {n: i for i, n in enumerate(c) if n}
                     unvan = next(n for n in cols if re.search(r"[UÜ]NVAN", n))
@@ -60,7 +74,9 @@ def codes(path: str) -> dict:
                 if i is not None and re.fullmatch(r"\d{4}", c[i]):
                     text = next((x for x in c[i + 1:] if re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3}", x)), None)
                     if text:
-                        out[c[i]] = text
+                        # Ortaöğretim listesinde aynı kod her alan/dal için yinelenir; sonraki satırlarda hücre sınırı
+                        # yanlış bölünebildiği için ilk (tam) okunan metin esas alınır.
+                        out.setdefault(c[i], text)
     return out
 
 

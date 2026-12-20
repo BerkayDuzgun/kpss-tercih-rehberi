@@ -9,14 +9,19 @@ export function Pencere({ baslik, kapat, children, alt }: { baslik: string; kapa
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
+    const once = document.activeElement as HTMLElement | null; // kapanınca odak tetikleyiciye döner
     d.showModal();
     acikSayisi++;
     document.body.style.overflow = "hidden";
-    return () => { d.close(); if (--acikSayisi === 0) document.body.style.overflow = ""; };
+    return () => {
+      d.close();
+      if (--acikSayisi === 0) document.body.style.overflow = "";
+      if (once?.isConnected) once.focus({ preventScroll: true });
+    };
   }, []);
   return (
-    <dialog ref={ref} aria-label={baslik} onCancel={(e) => { e.preventDefault(); kapat(); }}
-      onClick={(e) => e.target === e.currentTarget && kapat()}>
+    <dialog ref={ref} aria-label={baslik} onCancel={(e) => { e.preventDefault(); e.stopPropagation(); kapat(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) { e.stopPropagation(); kapat(); } }}>
       <div className="flex max-h-[88dvh] flex-col">
         <div className="flex items-start justify-between gap-3 border-b border-cizgi bg-lacivert py-2 pr-1 pl-4 text-white">
           <h2 className="pt-2 text-base font-semibold">{baslik}</h2>

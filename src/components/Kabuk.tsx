@@ -10,7 +10,7 @@ const abonesiz = () => () => {};
 const useHazir = () => useSyncExternalStore(abonesiz, () => true, () => false);
 
 function Rozet({ n }: { n: number }) {
-  return n > 0 ? <b className="absolute -top-2 left-3 min-w-5 rounded-sm bg-kehribar px-1 text-center text-xs leading-5 text-white">{n}</b> : null;
+  return n > 0 ? <b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-sm bg-kehribar px-1 text-center text-xs leading-5 text-white">{n}</b> : null;
 }
 
 export function UstCubuk() {
@@ -46,10 +46,10 @@ export function AltCubuk() {
     <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-cizgi-koyu bg-kart pb-[env(safe-area-inset-bottom)] md:hidden">
       <Link href="/" className={sinif(yol === "/")} aria-current={yol === "/" ? "page" : undefined}><Search size={21} />Ara</Link>
       {yol === "/"
-        ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("kpss:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} /></span>Filtrele</button>
+        ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("kpss:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} /></span>Filtrele{filtre > 0 && <span className="sr-only">, {filtre} etkin filtre</span>}</button>
         : <Link href="/?filtre=1" className={sinif(false)}><SlidersHorizontal size={21} />Filtrele</Link>}
       <Link href="/tercihlerim/" className={sinif(yol.startsWith("/tercihlerim"))} aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}>
-        <span className="relative"><ClipboardList size={21} /><Rozet n={liste} /></span>Tercihlerim</Link>
+        <span className="relative"><ClipboardList size={21} /><Rozet n={liste} /></span>Tercihlerim{liste > 0 && <span className="sr-only">, {liste} tercih</span>}</Link>
       <Link href="/sss/" className={sinif(yol.startsWith("/sss"))} aria-current={yol.startsWith("/sss") ? "page" : undefined}><BookOpen size={21} />Rehber</Link>
     </nav>
   );

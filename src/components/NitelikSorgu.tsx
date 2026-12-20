@@ -57,7 +57,7 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
       </div>}
       <p aria-live="polite" className="mt-3 text-sm text-soluk">{yukleniyor ? "Kodlar yükleniyor…" : hata ? "Kodlar yüklenemedi; bağlantınızı kontrol edin." : `${sayi(sonuc.length)} kod`}</p>
       <ul className="mt-2 divide-y divide-cizgi border-y border-cizgi">
-        {yukleniyor && Array.from({ length: 5 }, (_, i) => <li key={i} className="h-16 animate-pulse bg-zemin" />)}
+        {yukleniyor && Array.from({ length: 5 }, (_, i) => <li key={i} className="h-16 motion-safe:animate-pulse bg-zemin" />)}
         {sonuc.slice(0, adet).map((r) => {
           const var_ = secili.includes(r.kod);
           return (
@@ -65,10 +65,10 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
               <KodRozeti kod={r.kod} donem={r.donem} />
               <div className="min-w-0 flex-1 text-sm">
                 <p className="line-clamp-3">{r.metin || "Açıklama bulunamadı."}</p>
-                <p className="mt-0.5 text-xs text-soluk">{kodTuru(r.kod)} · {r.acik ? `${sayi(r.acik)} açık kadroda` : "Bu dönem açık kadroda yok"}</p>
+                <p className="mt-0.5 text-xs text-soluk">{kodTuru(r.kod, r.metin)} · {r.acik ? `${sayi(r.acik)} açık kadroda` : "Bu dönem açık kadroda yok"}</p>
               </div>
               <button className={`${var_ ? "dg-sade text-zumrut-koyu" : "dg-zumrut"} shrink-0 px-3`} aria-pressed={var_} onClick={() => kodDegistir(r.kod)}
-                aria-label={`${r.kod} ${var_ ? "filtreden çıkar" : "filtreye ekle"}`}>{var_ ? <Check size={18} /> : <Plus size={18} />}<span className="hidden sm:inline">{var_ ? "Eklendi" : "Ekle"}</span></button>
+                aria-label={`${var_ ? "Eklendi" : "Ekle"}: ${r.kod} ${var_ ? "filtreden çıkar" : "filtreye ekle"}`}>{var_ ? <Check size={18} /> : <Plus size={18} />}<span className="hidden sm:inline">{var_ ? "Eklendi" : "Ekle"}</span></button>
             </li>);
         })}
       </ul>

@@ -5,7 +5,7 @@ Tüm dosyalar ÖSYM'nindir. ÖSYM'nin doküman sunucusu otomatik indirmeyi engel
 | Dosya | İçerik | Kullanılan alanlar |
 |---|---|---|
 | `kpss2026-2_tablo_{lisans,onlisans,ortaogretim}.pdf` | KPSS-2026/2 tercih kılavuzu Tablo-3, 2, 1 | Kadro kodu, kurum, istihdam şekli, unvan, il, ilçe, birim, teşkilat, kadro sayısı, nitelik kodları |
-| `kpss2026-2_nitelik_*.pdf`, `kpss2026-2_ozel_kosullar.pdf` | 2026/2 nitelik kodları ve başvurma özel şartları listesi | Kod ve açıklama |
+| `kpss2026-2_nitelik_*.pdf`, `kpss2026-2_ozel_kosullar.pdf` | 2026/2 nitelik kodları ve özel koşullar nitelik kodları listesi (başvurma özel şartlarının tam metni dâhil değildir) | Kod ve açıklama |
 | `kpss2026-1_tablo_*.pdf`, `kpss2026-1_nitelik_*.pdf`, `kpss2026-1_ozel_kosullar.pdf` | KPSS-2026/1 kılavuz tabloları | Aynı |
 | `kpss2026-1_puan_*.pdf` | KPSS-2026/1 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar | Kontenjan, yerleşen, en küçük ve en büyük puan |
 
@@ -26,7 +26,7 @@ KPSS-2025/1 ve 2025/2 dosyaları `sources.json` içinde isteğe bağlıdır; ekl
 - 2026/2 yerleştirme puanları tercih döneminden sonra açıklanır; dosyalarda yoktur.
 - Kadro kodları her dönem yeniden verilir. Açık kadronun “önceki dönem” puanı, aynı **kurum + unvan + il** üçlüsündeki 2026/1 kadrolarından alınır (lisans 303/982, ön lisans 229/656, ortaöğretim 59/184 satırda eşleşme vardır). Nitelik veya kadro sayısı farklı olabilir; eşleşme yoksa puan gösterilmez.
 - Aynı nitelik kodu dönemden döneme farklı metin taşıyabilir (ör. 3313). Bu yüzden açıklamalar dönem bazında saklanır ve her kadro kendi döneminin metniyle gösterilir.
-- 7 ile başlayan kodların listedeki metni “Bakınız: Başvurma Özel Şartları – …” biçimindedir; şartın tam metni kılavuz kitapçığındadır.
+- Bazı kodların (çoğu 73xx/77xx aralığında, ayrıca 6262 gibi) listedeki metni “Bakınız: Başvurma Özel Şartları – …” biçimindedir; şartın tam metni kılavuz kitapçığındadır ve bu depoda yoktur. 7xxx kodlarının hepsi özel şart değildir (ör. YDS dil kodları, ruhsat ve belge kodları).
 
 ## Denetimler
 

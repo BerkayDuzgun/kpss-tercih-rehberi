@@ -11,6 +11,8 @@ const mono = IBM_Plex_Mono({ subsets: ["latin", "latin-ext"], weight: ["500", "6
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
+  title: SITE.name,
+  description: "KPSS kadro, nitelik kodu ve önceki dönem yerleştirme puanı sorgulama aracı.",
   manifest: `${SITE.base}/manifest.json`,
   icons: { icon: `${SITE.base}/icon.svg` },
 };
@@ -23,15 +25,17 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
     <html lang="tr" className={`${plex.variable} ${mono.variable}`}>
       <body className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] font-sans md:pb-0">
+        <a href="#icerik" className="yazdirma fixed -top-24 left-2 z-50 inline-flex min-h-11 items-center bg-kart px-4 font-semibold text-lacivert shadow focus:top-2">İçeriğe geç</a>
+        <CerezBandi />
         <UstCubuk />
-        <main>{children}</main>
+        <main id="icerik" tabIndex={-1} className="outline-none">{children}</main>
         <footer className="yazdirma mt-8 border-t border-cizgi-koyu bg-kart px-4 py-5 text-sm text-soluk">
           <div className="mx-auto max-w-7xl">
             <nav aria-label="Alt bilgi" className="flex flex-wrap gap-x-5">{ALT.map(([h, a]) => <Link key={h} href={h} className="inline-flex min-h-11 min-w-11 items-center hover:text-lacivert hover:underline">{a}</Link>)}</nav>
             <p className="mt-2 max-w-3xl">{SITE.name} bağımsız bir bilgi aracıdır; ÖSYM veya kadro ilan eden kurumlarla resmî bağı yoktur. Tercihler yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır.</p>
           </div>
         </footer>
-        <AltCubuk /><CerezBandi />
+        <AltCubuk />
       </body>
     </html>
   );

@@ -19,10 +19,12 @@ export function useSozluk() {
   return { sozluk: s, hata };
 }
 
-export function kodTuru(kod: string) {
+/** Kodun türü: öğrenim kodları ilk haneden, özel şartlar ise ÖSYM listesindeki “Bakınız: Başvurma Özel Şartları” yönlendirmesinden anlaşılır */
+export function kodTuru(kod: string, metin?: string | null) {
+  if (metin?.startsWith("Bakınız")) return "Başvurma özel şartı (tam metni kılavuzda)";
   const b = kod[0];
   return b === "4" ? "Lisans öğrenim şartı" : b === "3" ? "Ön lisans öğrenim şartı" : b === "2" ? "Ortaöğretim öğrenim şartı"
-    : b === "7" ? "Kuruma özel başvuru şartı" : "Ek nitelik (belge, sertifika, ehliyet vb.)";
+    : b === "1" ? "Cinsiyet şartı" : "Ek nitelik (belge, sertifika, sürücü belgesi, yabancı dil vb.)";
 }
 
 export function KodAciklama({ kod, donem, sozluk }: { kod: string; donem: string; sozluk: Sozluk | null }) {
@@ -30,11 +32,11 @@ export function KodAciklama({ kod, donem, sozluk }: { kod: string; donem: string
   const metin = sozluk?.[donem]?.[kod];
   return (
     <div>
-      <p className="text-xs font-semibold tracking-wide text-soluk uppercase">{kodTuru(kod)} · {donemAdi(donem)}</p>
-      <p className="mt-2 text-base leading-relaxed">{sozluk ? metin ?? "Bu kodun açıklaması kılavuzda bulunamadı." : "Yükleniyor…"}</p>
+      <p className="text-xs font-semibold tracking-wide text-soluk uppercase">{kodTuru(kod, metin)} · {donemAdi(donem)}</p>
+      <p className="mt-2 text-base leading-relaxed">{sozluk ? metin ?? "Bu kodun açıklaması sitedeki listede bulunamadı; tercih kılavuzunu kontrol edin." : "Yükleniyor…"}</p>
       {metin?.startsWith("Bakınız") && <p className="mt-2 text-sm text-soluk">Şartın tam metni ÖSYM tercih kılavuzunun “Başvurma Özel Şartları” bölümündedir.</p>}
       <button className={`${secili ? "dg-sade" : "dg-zumrut"} mt-4 w-full`} onClick={() => kodDegistir(kod)}>
-        {secili ? <><Check size={18} />Filtrede · çıkarmak için dokunun</> : <><Plus size={18} />{kod} kodunu filtreme ekle</>}</button>
+        {secili ? <><Check size={18} />Filtrede · çıkarmak için dokunun</> : <><Plus size={18} />{kod} kodunu filtreye ekleyin</>}</button>
     </div>
   );
 }

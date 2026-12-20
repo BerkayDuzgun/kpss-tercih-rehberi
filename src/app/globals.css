@@ -3,7 +3,7 @@
 :root {
   --zemin: #f3f4f6; --kart: #fff; --metin: #111827; --soluk: #4b5563; --cizgi: #e5e7eb; --cizgi-koyu: #d1d5db;
   --lacivert: #0f2942; --lacivert-acik: #e8eef5; --zumrut: #059669; --zumrut-koyu: #047857; --zumrut-zemin: #e7f6f0;
-  --kehribar: #b45309; --kehribar-zemin: #fdf3e4; color-scheme: light;
+  --kehribar: #b45309; --kehribar-zemin: #fdf3e4; --kenar-alan: #6b7280; color-scheme: light;
 }
 @theme inline {
   --color-zemin: var(--zemin); --color-kart: var(--kart); --color-metin: var(--metin); --color-soluk: var(--soluk);
@@ -21,14 +21,21 @@
   button:disabled { cursor: not-allowed; opacity: .45; }
   input, select { font-size: 16px; }
   :focus-visible { outline: 2px solid var(--kehribar); outline-offset: 2px; }
+  /* Lacivert zeminde kehribar halka 3:1'in altında kalır */
+  .bg-lacivert :focus-visible { outline-color: #fff; }
+  /* Odaklanan öğe sabit alt menü veya yapışkan düğmelerin altında kalmasın */
+  html { scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) { html { scroll-padding-bottom: 5rem; } }
+  ::placeholder { color: var(--kenar-alan); opacity: 1; }
+  select { border-color: var(--kenar-alan) !important; }
 }
 @layer components {
   .dg, .dg-ana, .dg-sade, .dg-zumrut { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold; }
   .dg-ana { @apply bg-lacivert text-white hover:bg-[#173a5c]; }
   .dg-zumrut { @apply bg-zumrut-koyu text-white hover:bg-zumrut; }
   .dg-sade { @apply border border-cizgi-koyu bg-kart text-metin hover:border-lacivert; }
-  .alan { @apply min-h-11 w-full rounded-md border border-cizgi-koyu bg-kart px-3 text-metin; }
-  .cip { @apply inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md border border-cizgi-koyu bg-kart px-3 text-sm font-medium; }
+  .alan { @apply min-h-11 w-full rounded-md border border-[var(--kenar-alan)] bg-kart px-3 text-metin; }
+  .cip { @apply inline-flex min-h-11 max-w-full shrink-0 items-center text-left gap-1 rounded-md border border-cizgi-koyu bg-kart px-3 text-sm font-medium; }
   .cip[aria-pressed="true"] { @apply border-lacivert bg-lacivert text-white; }
   .kod { @apply inline-flex min-h-11 min-w-14 items-center justify-center rounded-sm border border-lacivert/30 bg-lacivert-acik px-2 font-mono text-sm font-semibold text-lacivert hover:border-lacivert; }
   .kod[data-secili="true"] { @apply border-zumrut-koyu bg-zumrut-zemin text-zumrut-koyu; }
@@ -43,6 +50,7 @@
 dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: .75rem .75rem 0 0; background: var(--kart); color: var(--metin); padding: 0; }
 dialog::backdrop { background: rgb(15 41 66 / .6); }
 @media (min-width: 768px) { dialog { margin: auto; max-width: 42rem; border-radius: .5rem; } }
+@media (prefers-reduced-motion: reduce) { .animate-pulse { animation: none; } }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] { animation: kay .18s ease-out; }
   @keyframes kay { from { transform: translateY(1.5rem); opacity: 0; } }

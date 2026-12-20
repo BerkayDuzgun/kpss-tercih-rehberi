@@ -2,7 +2,7 @@
 import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import { TERCIH_SINIRI, listeDegistir, useListe } from "@/lib/store";
-import { ACIK, SEVIYE, SONUC, donemAdi, puan, sayi, type Kadro } from "@/lib/veri";
+import { ACIK, SEVIYE, SONUC, donemAdi, puan, sayi, yer, type Kadro } from "@/lib/veri";
 import { KodRozeti, kodTuru, useSozluk } from "./Kodlar";
 import { Pencere } from "./Pencere";
 import { Uygunluk } from "./KadroSatiri";
@@ -20,13 +20,13 @@ export function KadroAyrinti({ k, aday, kapat }: { k: Kadro; aday: number | null
       <button className="dg-sade" onClick={kapat}>Kapat</button>
       <button className={`${listede ? "dg-sade" : "dg-ana"} flex-1`} disabled={!listede && liste.length >= TERCIH_SINIRI}
         onClick={() => setDolu(!listeDegistir({ kod: k.kod, s: k.seviye }))}>
-        {listede ? <><Check size={18} />Listede · çıkar</> : <><Plus size={18} />Tercih listeme ekle</>}</button></> : undefined}>
+        {listede ? <><Check size={18} />Listede · çıkar</> : <><Plus size={18} />Tercih listesine ekle</>}</button></> : undefined}>
       <p className="text-sm font-medium tracking-wide text-soluk uppercase">{k.kurum}</p>
-      {dolu && <p role="alert" className="mt-2 text-sm text-kehribar">Listeniz dolu: en fazla {TERCIH_SINIRI} tercih yapılabilir.</p>}
+      {dolu && liste.length >= TERCIH_SINIRI && <p role="alert" className="mt-2 text-sm text-kehribar">Taslağınız dolu: en fazla {TERCIH_SINIRI} kadro ekleyebilirsiniz. Eklemek için önce bir kadroyu çıkarın.</p>}
       <dl className="mt-3 grid grid-cols-2 gap-x-4">
-        <Bilgi ad="Dönem" deger={`${donemAdi(k.donem)}${k.donem === ACIK ? " (tercih dönemi)" : ""}`} />
+        <Bilgi ad="Dönem" deger={`${donemAdi(k.donem)}${k.donem === ACIK ? " (tercihler açık)" : ""}`} />
         <Bilgi ad="Puan türü" deger={`KPSS${SEVIYE[k.seviye].puan}`} />
-        <Bilgi ad="İl / ilçe" deger={k.ilce ? `${k.il} / ${k.ilce}` : k.il} />
+        <Bilgi ad="İl / ilçe" deger={yer(k)} />
         <Bilgi ad="Kadro sayısı" deger={sayi(k.adet)} />
         <Bilgi ad="İstihdam şekli" deger={k.istihdam} />
         <Bilgi ad="Teşkilat" deger={k.teskilat} />
@@ -50,7 +50,7 @@ export function KadroAyrinti({ k, aday, kapat }: { k: Kadro; aday: number | null
       <ul className="grid gap-2">
         {k.nitelik.map((n) => <li key={n} className="flex gap-3 border-b border-cizgi pb-2">
           <KodRozeti kod={n} donem={k.donem} />
-          <div className="min-w-0 text-sm"><p className="text-xs text-soluk">{kodTuru(n)}</p><p>{sozluk?.[k.donem]?.[n] ?? (sozluk ? "Açıklama bulunamadı." : "…")}</p></div>
+          <div className="min-w-0 text-sm"><p className="text-xs text-soluk">{kodTuru(n, sozluk?.[k.donem]?.[n])}</p><p>{sozluk?.[k.donem]?.[n] ?? (sozluk ? "Açıklama bulunamadı." : "…")}</p></div>
         </li>)}
       </ul>
       <p className="mt-3 text-sm text-soluk">Aynı türden birden çok öğrenim kodu varsa bunlardan birini karşılamak yeterlidir. Kesin koşullar için {donemAdi(k.donem)} tercih kılavuzunu okuyun.</p>

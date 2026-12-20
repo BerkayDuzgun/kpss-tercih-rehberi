@@ -1,8 +1,8 @@
 "use client";
 import { Check, ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
-import { listeDegistir } from "@/lib/store";
-import { ACIK, SONUC, donemAdi, puan, sayi, yer, type Kadro } from "@/lib/veri";
+import { TERCIH_SINIRI, listeDegistir } from "@/lib/store";
+import { ACIK, SONUC, donemAdi, fark, puan, sayi, yer, type Kadro } from "@/lib/veri";
 import { KodRozeti } from "./Kodlar";
 
 const GOSTERILEN_KOD = 4;
@@ -15,7 +15,7 @@ export function Uygunluk({ k, aday }: { k: Kadro; aday: number | null }) {
   if (aday === null || min === null) return null;
   const yeter = aday >= min;
   return <span className={`mt-1 inline-block rounded-sm px-1.5 text-xs font-semibold ${yeter ? "bg-zumrut-zemin text-zumrut-koyu" : "bg-kehribar-zemin text-kehribar"}`}>
-    {yeter ? "Puanınız yetiyordu" : `${puan(min - aday)} puan altında`}</span>;
+    {yeter ? "En düşük puana eşit veya üstünde" : `${fark(min - aday)} puan altında`}</span>;
 }
 
 export function PuanHucresi({ k, aday }: { k: Kadro; aday: number | null }) {
@@ -25,7 +25,7 @@ export function PuanHucresi({ k, aday }: { k: Kadro; aday: number | null }) {
         <p className="text-xs text-soluk md:hidden">{k.ref ? `${donemAdi(SONUC)} en düşük` : `${donemAdi(SONUC)} karşılığı`}</p>
         {k.ref
           ? <p><b className="text-base text-zumrut-koyu">{k.ref.min === null ? "Yerleşen yok" : puan(k.ref.min)}</b></p>
-          : <p className="text-sm text-soluk">Aynı kurum-unvan-il yok</p>}
+          : <p className="text-sm text-soluk">{SONUC.replace("-", "/")} döneminde eşleşen kadro yok</p>}
         <Uygunluk k={k} aday={aday} />
       </div>);
   }
@@ -66,11 +66,11 @@ export function KadroSatiri({ k, aday, listede, listeDolu, ac }: {
       </div>
       <div className="mt-3 flex gap-2 md:mt-0 md:flex-col md:items-stretch md:gap-1">
         {k.donem === ACIK && <button className={`${listede ? "dg-sade text-zumrut-koyu" : "dg-ana"} flex-1 px-2`} disabled={!listede && listeDolu}
-          onClick={ekle} aria-pressed={listede} aria-label={`${k.kod} ${listede ? "tercih listesinden çıkar" : "tercih listesine ekle"}`}>
+          onClick={ekle} aria-pressed={listede} aria-label={`${listede ? "Listede" : "Ekle"}: ${k.kod} ${listede ? "tercih listesinden çıkar" : "tercih listesine ekle"}`}>
           {listede ? <><Check size={17} />Listede</> : <><Plus size={17} />Ekle</>}</button>}
         <button className="dg-sade flex-1 px-2 md:hidden" onClick={ac}>Ayrıntı</button>
       </div>
-      {uyari && <p role="alert" className="mt-2 text-sm text-kehribar md:col-span-full">Liste dolu: en fazla 30 tercih yapılabilir.</p>}
+      {uyari && listeDolu && <p role="alert" className="mt-2 text-sm text-kehribar md:col-span-full">Taslağınız dolu: en fazla {TERCIH_SINIRI} kadro ekleyebilirsiniz. Eklemek için önce bir kadroyu çıkarın.</p>}
     </li>
   );
 }

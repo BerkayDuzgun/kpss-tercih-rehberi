@@ -1,12 +1,28 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import type { Seviye } from "./veri";
+import { SEVIYELER, type Seviye } from "./veri";
 
 /** Tercih listesinde yalnızca kodu ve düzeyi saklanır; ayrıntı her açılışta güncel veriden okunur */
 export interface Kayit { kod: string; s: Seviye }
 const PREFIX = "kpss:";
 const dinleyen = new Set<() => void>();
 const bellek = new Map<string, { ham: string | null; deger: unknown }>();
+const sev = (x: unknown): x is Seviye => (SEVIYELER as readonly unknown[]).includes(x);
+/** Elle düzenlenmiş veya eski sürümden kalan kayıtlar arayüzü çökertmesin diye biçim denetimi */
+const GECERLI: Record<string, (x: unknown) => boolean> = {
+  liste: (x) => Array.isArray(x) && x.every((k) => !!k && typeof k.kod === "string" && sev(k.s)),
+  seviye: sev,
+  puan: (x) => !!x && typeof x === "object" && !Array.isArray(x)
+    && Object.entries(x).every(([k, v]) => sev(k) && typeof v === "number" && v >= 50 && v <= 100),
+  kodlar: (x) => Array.isArray(x) && x.every((k) => typeof k === "string"),
+  cerez: (x) => x === "kabul" || x === "gerekli" || x === "bekliyor",
+};
+/** Tekrarlanan kodları ayıklar ve listeyi sınırda keser */
+const duzelt = (ad: string, x: unknown) => {
+  if (ad === "liste") { const g = new Set<string>(); return (x as Kayit[]).filter((k) => !g.has(k.kod) && !!g.add(k.kod)).slice(0, TERCIH_SINIRI); }
+  if (ad === "kodlar") return [...new Set(x as string[])];
+  return x;
+};
 
 function oku<T>(ad: string, bos: T): T {
   let ham: string | null = null;
@@ -14,7 +30,7 @@ function oku<T>(ad: string, bos: T): T {
   const b = bellek.get(ad);
   if (b && b.ham === ham) return b.deger as T;
   let deger = bos;
-  try { if (ham !== null) deger = JSON.parse(ham) as T; } catch { /* bozuk kayıt: varsayılan */ }
+  try { if (ham !== null) { const x: unknown = JSON.parse(ham); if (GECERLI[ad]?.(x) ?? true) deger = duzelt(ad, x) as T; } } catch { /* bozuk kayıt: varsayılan */ }
   bellek.set(ad, { ham, deger });
   return deger;
 }
