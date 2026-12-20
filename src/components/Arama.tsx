@@ -42,12 +42,14 @@ function FiltreFormu({ f, guncelle, veri, seviye, kodlar, sorgula }: {
   return (
     <div>
       <fieldset className="mb-5"><legend className="mb-1 text-sm font-semibold">Nitelik kodları</legend>
+        {kodlar.length > 0 && <p className="mb-2 text-xs text-soluk">Seçtiğiniz kodlardan en az birini içeren kadrolar gösterilir.</p>}
         {kodlar.length > 0 && <div className="mb-2 flex flex-wrap gap-1.5">{kodlar.map((k) => (
           <button key={k} className="kod gap-1" data-secili="true" onClick={() => kodDegistir(k)} aria-label={`${k} kodunu filtreden çıkar`}>{k}<X size={14} aria-hidden /></button>))}</div>}
         <button className="dg-sade w-full" onClick={sorgula}><FileSearch size={18} />Nitelik kodu sorgula</button>
         {kodlar.length > 0 && <label className="mt-2 flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" className="size-5 shrink-0 accent-lacivert" checked={f.genel} onChange={(e) => guncelle({ genel: e.target.checked })} />
-          Her {SEVIYE[seviye].ad.toLocaleLowerCase("tr")} mezununa açık kadroları ({SEVIYE[seviye].genel}) da göster</label>}
+          <span>Her {SEVIYE[seviye].ad.toLocaleLowerCase("tr")} mezununa açık kadroları ({SEVIYE[seviye].genel}) da göster
+            <span className="block text-xs text-soluk">Bölüm şartı aramayan, “{SEVIYE[seviye].genel}” kodlu kadrolar</span></span></label>}
       </fieldset>
       <Coklu ad="İl" hepsi={s.il} secili={f.il} sec={(x) => guncelle({ il: cevir(f.il, x) })} />
       <Coklu ad="Kurum" hepsi={s.kurum} secili={f.kurum} sec={(x) => guncelle({ kurum: cevir(f.kurum, x) })} />
@@ -148,17 +150,17 @@ export function Arama() {
                 className={`min-h-12 border-l border-lacivert px-1 text-sm font-semibold first:border-l-0 sm:text-base ${seviye === s ? "bg-lacivert text-white" : "text-lacivert hover:bg-lacivert-acik"}`}>
                 {SEVIYE[s].ad} <span className={`font-mono text-xs sm:text-sm ${seviye === s ? "text-white/75" : "text-soluk"}`}>({SEVIYE[s].puan})</span></button>))}
           </div>
-          <div className="mt-3 grid max-w-4xl grid-cols-[7.5rem_minmax(0,1fr)] gap-2 md:grid-cols-[13rem_1fr_auto] md:gap-3">
-            <label className="block text-sm font-semibold">{SEVIYE[seviye].puan} puanınız
+          <div className="mt-3 flex max-w-4xl flex-wrap gap-2 md:grid md:grid-cols-[13rem_1fr_auto] md:gap-3">
+            <label className="block w-[7.5rem] shrink-0 text-sm font-semibold md:w-auto">{SEVIYE[seviye].puan} puanınız
               <input className="alan mt-1 min-h-12 border-2 border-lacivert px-2 font-mono text-lg font-semibold md:text-xl" inputMode="decimal" autoComplete="off" placeholder="ör. 84,65"
                 value={puanMetni} aria-describedby="puan-not"
                 onChange={(e) => { const v = e.target.value.replace(/[^\d.,]/g, "").slice(0, 9); setYazilan({ s: seviye, v }); puanYaz(seviye, puanOku(v)); guncelle({ uygun: true }); }} />
             </label>
-            <label className="block text-sm font-semibold"><span className="md:hidden">Kurum, unvan, il</span><span className="hidden md:inline">Kurum, unvan, il veya kod</span>
+            <label className="block min-w-[min(10rem,100%)] flex-1 text-sm font-semibold"><span className="md:hidden">Kurum, unvan, il</span><span className="hidden md:inline">Kurum, unvan, il veya kod</span>
               <span className="relative mt-1 block"><Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
                 <input className="alan min-h-12 pl-9" type="search" placeholder="ticaret ankara" value={f.q} onChange={(e) => guncelle({ q: e.target.value })} /></span>
             </label>
-            <button className="dg-sade col-span-2 self-end md:col-span-1 md:min-h-12" onClick={() => setSorgu(true)}><FileSearch size={18} />Nitelik kodu sorgula</button>
+            <button className="dg-sade basis-full self-end md:min-h-12" onClick={() => setSorgu(true)}><FileSearch size={18} />Nitelik kodu sorgula</button>
           </div>
           <p id="puan-not" className={`mt-1 text-xs ${puanMetni && aday === null ? "text-kehribar" : "hidden text-soluk md:block"}`}>{puanMetni && aday === null ? "Puanı 50 ile 100 arasında yazın (ör. 84,65)." : "Puanınız yalnızca bu cihazda saklanır."}</p>
         </div>
@@ -177,7 +179,7 @@ export function Arama() {
                 {ad} <span className="font-mono text-xs">{d.replace("-", "/")}</span></button>))}
           </div>
           {kodlar.length > 0 && <div className="mb-3 flex flex-wrap items-center gap-1.5 md:hidden">
-            <span className="text-sm text-soluk">Kodlar:</span>
+            <span className="text-sm text-soluk">Seçtiğiniz kodlardan en az birini içeren kadrolar:</span>
             {kodlar.map((k) => <button key={k} className="kod gap-1" data-secili="true" onClick={() => kodDegistir(k)} aria-label={`${k} kodunu filtreden çıkar`}>{k}<X size={14} aria-hidden /></button>)}</div>}
           {yersiz.length > 0 && <p role="status" className="mb-3 border-l-4 border-kehribar bg-kehribar-zemin p-3 text-sm">
             Seçili <span className="font-mono">{yersiz.join(", ")}</span> {yersiz.length > 1 ? "kodları" : "kodu"} {SEVIYE[seviye].ad.toLocaleLowerCase("tr")} kadrolarında geçmiyor; sonuçları daraltabilir.{" "}
@@ -191,7 +193,7 @@ export function Arama() {
           <div className="mb-2 flex items-center justify-between gap-3">
             <p aria-live="polite" className="text-sm">{veri ? <><b className="text-base">{sayi(sonuc.length)}</b> satır · {sayi(toplamKadro)} kadro</> : hata ? "" : "Yükleniyor…"}</p>
             <select aria-label="Sıralama ölçütü" className="min-h-11 max-w-[55%] rounded-md border border-cizgi-koyu bg-kart px-2 text-sm" value={sirala} onChange={(e) => setSirala(e.target.value as Sirala)}>
-              <option value="puan">En düşük puana göre</option><option value="kadro">Kadro sayısına göre</option><option value="kurum">Kuruma göre</option><option value="il">İle göre</option>
+              <option value="puan">Taban puan (yüksekten düşüğe)</option><option value="kadro">Kadro sayısına göre</option><option value="kurum">Kuruma göre</option><option value="il">İle göre</option>
             </select>
           </div>
           {hata && !veri && <div role="alert" className="border border-cizgi bg-kart p-5"><p className="mb-3">Kadro verisi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>

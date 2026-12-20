@@ -134,5 +134,13 @@
   "bytes": 355643,
   "sha256": "91584c35cc8d55d44bb6c92778d36783db8f9f96062b5f9ae4c26fc529761e70",
   "downloaded": "2026-12-20T23:18:45"
+ },
+ {
+  "file": "kpss2026-1_kilavuz.pdf",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf",
+  "title": "KPSS-2026/1 tercih kılavuzu genel bilgiler ve başvurma özel şartları",
+  "bytes": 790576,
+  "sha256": "1056f09adf0c99776b0b336fe2e9f91b22684df353ed75b83702acbcf55d7962",
+  "downloaded": "2026-12-20T22:43:00"
  }
 ]

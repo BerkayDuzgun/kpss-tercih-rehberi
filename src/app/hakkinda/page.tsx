@@ -9,7 +9,7 @@ export default function Sayfa() {
       <thead className="bg-lacivert-acik text-left"><tr><th className="p-2">Dönem</th><th className="p-2">İçerik</th></tr></thead>
       <tbody className="divide-y divide-cizgi">
         <tr><td className="p-2 font-mono">2026/2</td><td className="p-2">Tercih kılavuzu Tablo-1, 2, 3; lisans, ön lisans ve ortaöğretim nitelik kodları; özel koşullar nitelik kodları listesi (başvurma özel şartlarının tam metni dâhil değildir)</td></tr>
-        <tr><td className="p-2 font-mono">2026/1</td><td className="p-2">Aynı kılavuz tabloları ve yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar</td></tr>
+        <tr><td className="p-2 font-mono">2026/1</td><td className="p-2">Aynı kılavuz tabloları, yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar; tercih kılavuzunun Genel Bilgiler ve Başvurma Özel Şartları bölümü (SSS yanıtlarının kaynağı)</td></tr>
       </tbody></table>
     <p>Belgelerin asıllarına <a href="https://www.osym.gov.tr">osym.gov.tr</a> üzerindeki KPSS tercih ve sonuç duyurularından ulaşabilirsiniz. Ayrıntılı dosya listesi kaynak kodundaki DATA_SOURCES.md dosyasındadır.</p>
     <h2>Denetim</h2>
