@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const SITE = {
-  name: "KPSS Kadro & Tercih Rehberi",
-  short: "KPSS Kadro Rehberi",
+  name: "Kadro Metre",
+  short: "Kadro Metre",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   base: process.env.NEXT_PUBLIC_BASE_PATH || "",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",

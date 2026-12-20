@@ -4,30 +4,31 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { SITE } from "@/lib/site";
+import { BrandLogo } from "./BrandLogo";
 import { TERCIH_SINIRI, useListe, useOnay, yaz } from "@/lib/store";
 
 const abonesiz = () => () => {};
 const useHazir = () => useSyncExternalStore(abonesiz, () => true, () => false);
 
 function Rozet({ n }: { n: number }) {
-  return n > 0 ? <b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-sm bg-kehribar px-1 text-center text-xs leading-5 text-white">{n}</b> : null;
+  return n > 0 ? <b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-sm bg-bronz px-1 text-center text-xs leading-5 text-white">{n}</b> : null;
 }
 
 export function UstCubuk() {
   const yol = usePathname(), n = useListe().length;
   const bag = (h: string, ad: string) => (
-    <Link className={`dg rounded-none border-b-2 ${yol === h ? "border-white" : "border-transparent text-white/80 hover:text-white"}`} href={h}
+    <Link className={`dg rounded-none border-b-2 px-3 ${yol === h ? "border-bronz text-lacivert" : "border-transparent text-soluk hover:text-lacivert"}`} href={h}
       aria-current={yol === h ? "page" : undefined}>{ad}</Link>);
   return (
-    <header className="yazdirma bg-lacivert text-white">
+    <header className="yazdirma border-b border-cizgi bg-kart">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4">
-        <Link href="/" className="mr-auto flex min-h-14 items-center gap-2 font-semibold tracking-tight">
-          <img src={`${SITE.base}/icon.svg`} alt="" width={30} height={30} />
-          <span>KPSS Kadro <span className="text-white/70">&amp;</span> Tercih Rehberi</span></Link>
+        <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="Kadro Metre ana sayfa"><BrandLogo tur="tam" ton="acik" boyut={28} /></Link>
         <nav aria-label="Ana menü" className="hidden md:flex">
           {bag("/", "Kadro ara")}{bag("/nitelik-kodlari/", "Nitelik kodları")}
           {bag("/tercihlerim/", `Tercihlerim ${n}/${TERCIH_SINIRI}`)}{bag("/sss/", "Rehber")}
         </nav>
+        <Link href="/tercihlerim/" className="dg-sade gap-1.5 px-3 font-mono md:hidden" aria-label={`Tercihlerim, ${n} / ${TERCIH_SINIRI}`}>
+          <ClipboardList size={18} aria-hidden />{n}/{TERCIH_SINIRI}</Link>
       </div>
     </header>
   );
@@ -41,7 +42,7 @@ export function AltCubuk() {
     window.addEventListener("kpss:filtre-sayisi", f);
     return () => window.removeEventListener("kpss:filtre-sayisi", f);
   }, []);
-  const sinif = (a: boolean) => `relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${a ? "text-lacivert after:absolute after:inset-x-6 after:top-0 after:h-0.5 after:bg-lacivert" : "text-soluk"}`;
+  const sinif = (a: boolean) => `relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${a ? "text-lacivert after:absolute after:inset-x-6 after:top-0 after:h-0.5 after:bg-bronz" : "text-soluk"}`;
   return (
     <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-cizgi-koyu bg-kart pb-[env(safe-area-inset-bottom)] md:hidden">
       <Link href="/" className={sinif(yol === "/")} aria-current={yol === "/" ? "page" : undefined}><Search size={21} />Ara</Link>

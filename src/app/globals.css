@@ -1,55 +1,59 @@
 @import "tailwindcss";
 
+/* Kadro Metre: arşiv taşı zemin, beyaz veri yüzeyi, antrasit lacivert metin, tek vurgu bronz */
 :root {
-  --zemin: #f3f4f6; --kart: #fff; --metin: #111827; --soluk: #4b5563; --cizgi: #e5e7eb; --cizgi-koyu: #d1d5db;
-  --lacivert: #0f2942; --lacivert-acik: #e8eef5; --zumrut: #059669; --zumrut-koyu: #047857; --zumrut-zemin: #e7f6f0;
-  --kehribar: #b45309; --kehribar-zemin: #fdf3e4; --kenar-alan: #6b7280; color-scheme: light;
+  --zemin: #f4f2ec; --kart: #fff; --metin: #102438; --soluk: #545c66; --cizgi: #d6d1c7; --cizgi-koyu: #bdb6a8;
+  --kenar-alan: #857f73; --lacivert: #102438; --lacivert-acik: #ebe8e0; --bronz: #8c6239; --bronz-zemin: #f3ece2;
+  --zumrut: #3c7f60; --zumrut-koyu: #2e6a4f; --zumrut-zemin: #e5eee8; --kehribar: #9a4a12; --kehribar-zemin: #f7e9dc;
+  color-scheme: light;
 }
 @theme inline {
   --color-zemin: var(--zemin); --color-kart: var(--kart); --color-metin: var(--metin); --color-soluk: var(--soluk);
-  --color-cizgi: var(--cizgi); --color-cizgi-koyu: var(--cizgi-koyu);
+  --color-cizgi: var(--cizgi); --color-cizgi-koyu: var(--cizgi-koyu); --color-kenar: var(--kenar-alan);
   --color-lacivert: var(--lacivert); --color-lacivert-acik: var(--lacivert-acik);
+  --color-bronz: var(--bronz); --color-bronz-zemin: var(--bronz-zemin);
   --color-zumrut: var(--zumrut); --color-zumrut-koyu: var(--zumrut-koyu); --color-zumrut-zemin: var(--zumrut-zemin);
   --color-kehribar: var(--kehribar); --color-kehribar-zemin: var(--kehribar-zemin);
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-serif: var(--font-kaynak), Georgia, serif;
 }
 @layer base {
   body { background: var(--zemin); color: var(--metin); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  h1, h2, h3 { text-wrap: balance; letter-spacing: -.01em; }
+  h1, h2, h3 { text-wrap: balance; }
   button, select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: .45; }
   input, select { font-size: 16px; }
-  :focus-visible { outline: 2px solid var(--kehribar); outline-offset: 2px; }
-  /* Lacivert zeminde kehribar halka 3:1'in altında kalır */
+  :focus-visible { outline: 2px solid var(--bronz); outline-offset: 2px; }
   .bg-lacivert :focus-visible { outline-color: #fff; }
-  /* Odaklanan öğe sabit alt menü veya yapışkan düğmelerin altında kalmasın */
-  html { scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
-  @media (min-width: 768px) { html { scroll-padding-bottom: 5rem; } }
+  html { scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom)); scroll-padding-top: 8rem; }
+  @media (min-width: 768px) { html { scroll-padding-bottom: 5rem; scroll-padding-top: 5rem; } }
   ::placeholder { color: var(--kenar-alan); opacity: 1; }
   select { border-color: var(--kenar-alan) !important; }
 }
 @layer components {
-  .dg, .dg-ana, .dg-sade, .dg-zumrut { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold; }
-  .dg-ana { @apply bg-lacivert text-white hover:bg-[#173a5c]; }
+  .dg, .dg-ana, .dg-sade, .dg-zumrut, .dg-bronz { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-4 text-sm font-semibold; }
+  .dg-ana { @apply bg-lacivert text-white hover:bg-[#1d3a55]; }
+  .dg-bronz { @apply bg-bronz text-white hover:bg-[#74502e]; }
   .dg-zumrut { @apply bg-zumrut-koyu text-white hover:bg-zumrut; }
   .dg-sade { @apply border border-cizgi-koyu bg-kart text-metin hover:border-lacivert; }
-  .alan { @apply min-h-11 w-full rounded-md border border-[var(--kenar-alan)] bg-kart px-3 text-metin; }
-  .cip { @apply inline-flex min-h-11 max-w-full shrink-0 items-center text-left gap-1 rounded-md border border-cizgi-koyu bg-kart px-3 text-sm font-medium; }
+  .alan { @apply min-h-11 w-full rounded-sm border border-kenar bg-kart px-3 text-metin; }
+  .cip { @apply inline-flex min-h-11 max-w-full shrink-0 items-center gap-1 rounded-sm border border-cizgi-koyu bg-kart px-3 text-left text-sm font-medium; }
   .cip[aria-pressed="true"] { @apply border-lacivert bg-lacivert text-white; }
-  .kod { @apply inline-flex min-h-11 min-w-14 items-center justify-center rounded-sm border border-lacivert/30 bg-lacivert-acik px-2 font-mono text-sm font-semibold text-lacivert hover:border-lacivert; }
-  .kod[data-secili="true"] { @apply border-zumrut-koyu bg-zumrut-zemin text-zumrut-koyu; }
+  .kod { @apply inline-flex min-h-11 min-w-14 items-center justify-center rounded-sm border border-cizgi-koyu bg-kart px-2 font-mono text-sm font-semibold text-lacivert hover:border-lacivert; }
+  .kod[data-secili="true"] { @apply border-bronz bg-bronz-zemin text-bronz; }
+  .etiket { @apply font-mono text-[11px] font-semibold tracking-[.08em] text-soluk uppercase; }
   .yazi { @apply mx-auto max-w-3xl px-4 py-8 leading-relaxed; }
-  .yazi h1 { @apply mb-4 text-2xl font-bold text-lacivert md:text-3xl; }
+  .yazi h1 { @apply mb-4 font-serif text-3xl font-semibold text-lacivert md:text-4xl; }
   .yazi h2 { @apply mt-8 mb-2 border-b border-cizgi pb-1 text-lg font-semibold text-lacivert; }
   .yazi p, .yazi ul, .yazi ol { @apply mb-3; }
   .yazi ul { @apply list-disc pl-5; }
   .yazi ol { @apply list-decimal pl-5; }
-  .yazi a { @apply font-medium text-lacivert underline underline-offset-4; }
+  .yazi a:not([class*="dg"]) { @apply font-medium text-lacivert underline decoration-bronz underline-offset-4; }
 }
-dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: .75rem .75rem 0 0; background: var(--kart); color: var(--metin); padding: 0; }
-dialog::backdrop { background: rgb(15 41 66 / .6); }
-@media (min-width: 768px) { dialog { margin: auto; max-width: 42rem; border-radius: .5rem; } }
+dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: 4px 4px 0 0; background: var(--kart); color: var(--metin); padding: 0; }
+dialog::backdrop { background: rgb(16 36 56 / .55); }
+@media (min-width: 768px) { dialog { margin: auto; max-width: 42rem; border-radius: 3px; } }
 @media (prefers-reduced-motion: reduce) { .animate-pulse { animation: none; } }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] { animation: kay .18s ease-out; }
@@ -58,6 +62,6 @@ dialog::backdrop { background: rgb(15 41 66 / .6); }
 @media print {
   .yazdirma { display: none !important; }
   :root { --zemin: #fff; --kart: #fff; --cizgi: #999; }
-  body { padding: 0 !important; font-size: 10pt; }
+  body { padding: 0 !important; font-size: 10pt; background: #fff; }
   li, tr { break-inside: avoid; }
 }

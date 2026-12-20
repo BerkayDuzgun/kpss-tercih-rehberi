@@ -34,6 +34,8 @@ function oku<T>(ad: string, bos: T): T {
   bellek.set(ad, { ham, deger });
   return deger;
 }
+/** Bileşen dışından (ör. adres çubuğu kodlayıcısı) güvenli okuma */
+export const depodanOku = <T,>(ad: string, bos: T) => oku(ad, bos);
 export function yaz<T>(ad: string, deger: T) {
   const ham = JSON.stringify(deger);
   try { localStorage.setItem(PREFIX + ad, ham); } catch { /* gizli mod: yalnızca bellekte */ }

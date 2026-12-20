@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { AltCubuk, CerezBandi, UstCubuk } from "@/components/Kabuk";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const plex = IBM_Plex_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
+const kaynak = Source_Serif_4({ subsets: ["latin", "latin-ext"], weight: ["600", "700"], variable: "--font-kaynak", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin", "latin-ext"], weight: ["500", "600"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -14,25 +16,25 @@ export const metadata: Metadata = {
   title: SITE.name,
   description: "KPSS kadro, nitelik kodu ve önceki dönem yerleştirme puanı sorgulama aracı.",
   manifest: `${SITE.base}/manifest.json`,
-  icons: { icon: `${SITE.base}/icon.svg` },
+  icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }], apple: `${SITE.base}/icon-192.svg` },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0f2942" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#102438" };
 
 const ALT = [["/nitelik-kodlari/", "Nitelik kodları"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"],
   ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
 
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr" className={`${plex.variable} ${mono.variable}`}>
+    <html lang="tr" className={`${plex.variable} ${mono.variable} ${kaynak.variable}`}>
       <body className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] font-sans md:pb-0">
-        <a href="#icerik" className="yazdirma fixed -top-24 left-2 z-50 inline-flex min-h-11 items-center bg-kart px-4 font-semibold text-lacivert shadow focus:top-2">İçeriğe geç</a>
+        <a href="#icerik" className="yazdirma fixed -top-24 left-2 z-50 inline-flex min-h-11 items-center border border-lacivert bg-kart px-4 font-semibold text-lacivert focus:top-2">İçeriğe geç</a>
         <CerezBandi />
         <UstCubuk />
         <main id="icerik" tabIndex={-1} className="outline-none">{children}</main>
-        <footer className="yazdirma mt-8 border-t border-cizgi-koyu bg-kart px-4 py-5 text-sm text-soluk">
+        <footer className="yazdirma mt-8 border-t border-cizgi bg-kart px-4 py-5 text-sm text-soluk">
           <div className="mx-auto max-w-7xl">
             <nav aria-label="Alt bilgi" className="flex flex-wrap gap-x-5">{ALT.map(([h, a]) => <Link key={h} href={h} className="inline-flex min-h-11 min-w-11 items-center hover:text-lacivert hover:underline">{a}</Link>)}</nav>
-            <p className="mt-2 max-w-3xl">{SITE.name} bağımsız bir bilgi aracıdır; ÖSYM veya kadro ilan eden kurumlarla resmî bağı yoktur. Tercihler yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır.</p>
+            <div className="mt-3 flex items-start gap-3 border-t border-cizgi pt-3"><BrandLogo tur="amblem" ton="acik" boyut={28} /><p className="max-w-3xl">{SITE.name} bağımsız bir bilgi aracıdır; ÖSYM veya kadro ilan eden kurumlarla resmî bağı yoktur. Tercihler yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır. Veri: ÖSYM KPSS-2026/2 tercih kılavuzu tabloları ve KPSS-2026/1 yerleştirme puanları.</p></div>
           </div>
         </footer>
         <AltCubuk />

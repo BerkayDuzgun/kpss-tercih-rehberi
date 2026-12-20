@@ -1,4 +1,6 @@
-# KPSS Kadro & Tercih Rehberi
+# Kadro Metre
+
+KPSS tercih ve kadro arama aracı. Depo ve klasör adı: `kpss-tercih-rehberi`.
 
 ÖSYM'nin KPSS tercih kılavuzu tablolarını süzülebilir hâle getiren, mobil öncelikli statik web uygulaması. KPSS-2026/2'nin 1.822 açık kadro satırını (3.778 kadro) ve KPSS-2026/1'in 1.106 satırlık yerleştirme sonucunu içerir. Sunucu, veritabanı veya ücretli API gerektirmez.
 

@@ -70,18 +70,16 @@ export function kadrolar(s: Seviye): Promise<Kadro[]> {
   return p;
 }
 
-/** ÖSYM puanları 5 ondalıkla yayımlar; karşılaştırma ile gösterim aynı hassasiyette olsun diye 5 haneye kadar gösterilir */
 /** Karşılaştırma ve listeleme için kadronun “taban” puanı: sonuç döneminde kendi puanı, açık dönemde referansı */
 export const taban = (k: Kadro) => (k.donem === SONUC ? k.min : k.ref?.min ?? null);
-export const sayi = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("tr-TR"));
-export const puan = (n: number | null | undefined) =>
-  n == null ? "—" : n.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 5 });
-/** İki puan farkı: okunurluk için 3 hane, yuvarlanınca sıfır görünecek kadar küçükse 5 hane */
-export const fark = (n: number) =>
-  n.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: n < 0.001 ? 5 : 3 });
-/** "84,65" veya "84.65" yazımını kabul eder; 50–100 dışı değerleri reddeder */
-export function puanOku(s: string): number | null {
-  const n = Number(s.trim().replace(",", "."));
-  return Number.isFinite(n) && n >= 50 && n <= 100 ? n : null;
-}
+export { fark, puan, puanOku, sayi, tarih } from "./bicim";
 export const yer = (k: Pick<Kadro, "il" | "ilce">) => (k.ilce && k.ilce !== "MERKEZ" ? `${k.il} / ${k.ilce}` : k.il);
+
+/** Öğrenim kodları (2xxx ortaöğretim, 3xxx ön lisans, 4xxx lisans): kadroda birden çoksa birini karşılamak yeterlidir (VEYA) */
+export const ogrenimKodu = (kod: string) => /^[234]\d{3}$/.test(kod);
+/** Kadronun kodlarını iki satıra ayırır: öğrenim (VEYA) ve diğer şartlar (hepsi birlikte aranır, VE) */
+export const kodGrubu = (nitelik: string[]) => ({ ogrenim: nitelik.filter(ogrenimKodu), sart: nitelik.filter((n) => !ogrenimKodu(n)) });
+/** O dönemin sözlüğünde açıklamasında “YDS” geçen kodlar; kod anlamı asla sabit yazılmaz, her dönem metinden türetilir */
+export function ydsKodlari(soz: Sozluk, donem: string): Set<string> {
+  return new Set(Object.entries(soz[donem] ?? {}).filter(([, t]) => /\bYDS\b/.test(t)).map(([k]) => k));
+}

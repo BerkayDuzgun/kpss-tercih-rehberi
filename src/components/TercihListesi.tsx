@@ -1,10 +1,10 @@
 "use client";
 import { ArrowDown, ArrowUp, Copy, MessageCircle, Printer, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TERCIH_SINIRI, listeDegistir, tasi, useListe, usePuanlar, yaz, type Kayit } from "@/lib/store";
-import { ACIK, SEVIYE, SONUC, donemAdi, kadrolar, puan, sayi, yer, type Kadro, type Seviye } from "@/lib/veri";
-import { Uygunluk } from "./KadroSatiri";
+import { ACIK, SEVIYE, SONUC, donemAdi, fark, kadrolar, puan, sayi, yer, type Kadro, type Seviye } from "@/lib/veri";
+import { TercihYazdir } from "./TercihYazdir";
 
 /** Saklanan kodları güncel açık dönem verisinden çözer */
 function useCozum(liste: Kayit[]) {
@@ -22,24 +22,39 @@ function useCozum(liste: Kayit[]) {
   return { harita, hata };
 }
 
+/** Masaüstü tablo sütunları: Sıra | Kadro kodu | Kurum / unvan | İl / ilçe | Puan türü | en düşük | işlemler */
+const KOLON = "lg:grid-cols-[3rem_5rem_minmax(0,1fr)_11rem_4.5rem_8.5rem_auto]";
+const ONCEKI = `${SONUC.replace("-", "/")} en düşük`;
+
 function Dagilim({ baslik, satir }: { baslik: string; satir: [string, number][] }) {
   const en = satir[0]?.[1] ?? 1;
   return (
-    <section className="border border-cizgi bg-kart p-3">
-      <h2 className="mb-2 text-sm font-semibold text-lacivert">{baslik}</h2>
-      <ul className="grid gap-1.5 text-sm">{satir.slice(0, 6).map(([ad, n]) => (
+    <section className="border border-cizgi bg-kart p-4">
+      <h2 className="mb-3 border-b border-cizgi pb-2 text-sm font-semibold text-lacivert">{baslik}</h2>
+      <ul className="grid gap-2 text-sm">{satir.slice(0, 6).map(([ad, n]) => (
         <li key={ad} className="grid grid-cols-[minmax(0,1fr)_2rem] items-center gap-2">
-          <span className="min-w-0"><span className="block truncate">{ad}</span><i className="block h-1.5 bg-lacivert" style={{ width: `${(n / en) * 100}%` }} /></span>
-          <b className="text-right">{n}</b></li>))}
+          <span className="min-w-0"><span className="block truncate">{ad}</span><i className="mt-0.5 block h-1 bg-lacivert" style={{ width: `${(n / en) * 100}%` }} /></span>
+          <b className="text-right font-mono tabular-nums">{n}</b></li>))}
         {satir.length > 6 && <li className="text-soluk">+{satir.length - 6} diğer</li>}</ul>
     </section>
   );
+}
+
+/** Adayın o düzeydeki puanının önceki dönem en düşük puanla karşılaştırması; yalnızca aynı puan türüyle */
+function Karsilastir({ aday, min }: { aday: number | null; min: number | null }) {
+  if (aday === null || min === null) return null;
+  return aday >= min
+    ? <span className="block text-xs text-zumrut-koyu">Puanınız eşit veya üstünde</span>
+    : <span className="block text-xs text-kehribar">{fark(min - aday)} puan altında</span>;
 }
 
 export function TercihListesi() {
   const liste = useListe(), puanlar = usePuanlar();
   const { harita, hata } = useCozum(liste);
   const [durum, setDurum] = useState("");
+  const [kopyalandi, setKopyalandi] = useState(false);
+  const zaman = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(zaman.current), []);
   const bulunan = liste.map((k) => harita?.get(k.kod)).filter((k): k is Kadro => !!k);
   const say = (al: (k: Kadro) => string) => {
     const m = new Map<string, number>();
@@ -53,7 +68,7 @@ export function TercihListesi() {
   }
   const metin = [`KPSS tercih taslağım (${donemAdi(ACIK)})`, ...liste.map((x, i) => {
     const k = harita?.get(x.kod);
-    return k ? `${i + 1}. ${k.kod} – ${k.unvan}, ${k.kurum} (${yer(k)})` : `${i + 1}. ${x.kod}`;
+    return k ? `${i + 1}. ${k.kod} – ${k.unvan}, ${k.kurum} (${yer(k)}) [${SEVIYE[k.seviye].puan}]` : `${i + 1}. ${x.kod}`;
   }), "Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi'nden yapılır."].join("\n");
   const tasiDuyur = (i: number, j: number) => {
     if (j < 0 || j >= liste.length || i === j) return;
@@ -70,63 +85,99 @@ export function TercihListesi() {
     });
   };
   const kopyala = async () => {
-    try { await navigator.clipboard.writeText(metin); setDurum("Liste panoya kopyalandı."); }
-    catch { setDurum("Tarayıcı kopyalamaya izin vermedi."); }
+    try {
+      await navigator.clipboard.writeText(metin);
+      setDurum("Liste panoya kopyalandı."); setKopyalandi(true);
+      clearTimeout(zaman.current);
+      zaman.current = setTimeout(() => setKopyalandi(false), 2000);
+    } catch { setDurum("Tarayıcı kopyalamaya izin vermedi."); }
   };
 
   if (!liste.length) return (
-    <div className="mt-5 border border-cizgi bg-kart p-5"><h2 className="font-semibold text-lacivert">Tercih taslağınız boş</h2>
-      <p className="my-3 text-soluk">Açık kadrolardaki “Ekle” düğmesiyle en fazla {TERCIH_SINIRI} kadro ekleyebilirsiniz. Liste yalnızca bu cihazda saklanır.</p>
-      <Link className="dg-ana" href="/">Kadro ara</Link></div>);
+    <div className="mt-6 border border-cizgi bg-kart p-5">
+      <h2 className="text-lg font-semibold text-lacivert">Tercih taslağınız boş</h2>
+      <p className="my-3 max-w-prose text-soluk">Açık kadrolardaki “Ekle” düğmesiyle en fazla {TERCIH_SINIRI} kadro ekleyebilirsiniz. Liste yalnızca bu cihazda saklanır.</p>
+      <Link className="dg-ana" href="/">Kadro ara</Link>
+    </div>);
   return (
     <>
-      <p className="mt-1 text-soluk"><b className="text-metin">{liste.length} / {TERCIH_SINIRI}</b> tercih · Yerleştirme puan ve tercih sırasına göre yapılır; en çok istediğiniz kadroyu en üste koyun.</p>
-      <div className="yazdirma mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <button className="dg-ana" onClick={() => window.print()}><Printer size={18} />Yazdır / PDF</button>
-        <a className="dg-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} />WhatsApp</a>
-        <button className="dg-sade" onClick={kopyala}><Copy size={18} />Kopyala</button>
-        <button className="dg-sade" onClick={() => window.confirm("Taslaktaki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} />Listeyi sil</button>
+      <div className="print:hidden">
+        <p className="mt-2 text-soluk">
+          <b className="font-mono text-metin tabular-nums">{liste.length} / {TERCIH_SINIRI}</b> tercih · {donemAdi(ACIK)} · Yerleştirme puan ve tercih sırasına göre yapılır; en çok istediğiniz kadroyu en üste koyun.
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <button className="dg-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />Yazdır / PDF</button>
+          <a className="dg-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+          <button className="dg-sade" onClick={kopyala}><Copy size={18} aria-hidden />{kopyalandi ? "Kopyalandı" : "Kopyala"}</button>
+          <button className="dg-sade" onClick={() => window.confirm("Taslaktaki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>
+        </div>
+        <p aria-live="polite" className="mt-1 min-h-5 text-sm text-zumrut-koyu">{durum}</p>
+        {hata && <p role="alert" className="mb-3 border-l-2 border-kehribar bg-kart p-3 text-sm">Kadro bilgileri yüklenemedi; sayfayı yenileyin. Listeniz silinmedi.</p>}
+
+        <div className="lg:border lg:border-cizgi lg:bg-kart">
+          <div className={`etiket hidden gap-x-3 border-b border-cizgi-koyu px-3 py-2 lg:grid ${KOLON}`}>
+            <span>Sıra</span><span>Kadro kodu</span><span>Kurum / unvan</span><span>İl / ilçe</span><span>Puan türü</span><span>{ONCEKI}</span><span className="text-right">İşlemler</span>
+          </div>
+          <ol className="grid gap-3 md:grid-cols-2 lg:grid-cols-1 lg:gap-0">
+            {liste.map((x, i) => {
+              const k = harita?.get(x.kod);
+              const min = k?.ref ? k.ref.min : null;
+              return (
+                <li key={x.kod} className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border border-cizgi bg-kart px-3 pt-3 pb-2 lg:items-center lg:border-x-0 lg:border-t-0 lg:py-2 lg:last:border-b-0 ${KOLON}`}>
+                  <span className="font-mono text-lg leading-none font-semibold text-bronz tabular-nums lg:text-base">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="self-center justify-self-end font-mono text-sm font-semibold text-lacivert lg:justify-self-start">{x.kod}</span>
+                  {k ? <>
+                    <div className="col-span-2 mt-2 min-w-0 lg:col-span-1 lg:mt-0">
+                      <p className="leading-snug font-semibold text-lacivert">{k.unvan}</p>
+                      <p className="mt-0.5 text-xs tracking-wide text-soluk uppercase">{k.kurum}</p>
+                    </div>
+                    <div className="col-span-2 mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 border-t border-cizgi pt-2 lg:contents">
+                      <div className="min-w-0 text-sm">
+                        <span className="etiket block lg:hidden">İl / ilçe</span>
+                        {yer(k)}<span className="block text-xs text-soluk tabular-nums">{sayi(k.adet)} kadro</span>
+                      </div>
+                      <div className="text-sm">
+                        <span className="etiket block lg:hidden">Puan türü</span>
+                        <span className="font-mono font-semibold">{SEVIYE[k.seviye].puan}</span>
+                      </div>
+                      <div className="text-right text-sm lg:text-left">
+                        <span className="etiket block lg:hidden">{ONCEKI}</span>
+                        <b className="tabular-nums">{k.ref ? (k.ref.min === null ? "yerleşen yok" : puan(k.ref.min)) : "—"}</b>
+                        <Karsilastir aday={puanlar[k.seviye] ?? null} min={min} />
+                      </div>
+                    </div>
+                  </> : <div className="col-span-2 mt-2 min-w-0 text-sm lg:col-span-4 lg:mt-0">
+                    {harita || hata
+                      ? <p><span className="font-mono">{x.kod}</span> kodu güncel {donemAdi(ACIK)} tablolarında bulunamadı ({SEVIYE[x.s].puan}); listeden çıkarabilirsiniz.</p>
+                      : <div className="h-10 bg-cizgi motion-safe:animate-pulse" />}
+                  </div>}
+                  <div className="col-span-2 mt-3 flex items-center justify-end gap-1 border-t border-dashed border-cizgi-koyu pt-2 lg:col-span-1 lg:mt-0 lg:border-0 lg:pt-0">
+                    <label className="sr-only" htmlFor={`sira-${x.kod}`}>{i + 1}. tercihin yeni sırası</label>
+                    <select id={`sira-${x.kod}`} className="mr-auto min-h-11 rounded-sm border bg-kart px-2 font-mono text-sm lg:mr-0" value={i} onChange={(e) => tasiDuyur(i, Number(e.target.value))}>
+                      {liste.map((_, j) => <option key={j} value={j}>{j + 1}.</option>)}</select>
+                    <button className="dg-sade px-0" disabled={i === 0} onClick={() => tasiDuyur(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={18} aria-hidden /></button>
+                    <button className="dg-sade px-0" disabled={i === liste.length - 1} onClick={() => tasiDuyur(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={18} aria-hidden /></button>
+                    <button className="dg-sade px-0" data-sil onClick={() => sil(x, i)} aria-label={`${i + 1}. tercihi sil`}><Trash2 size={18} aria-hidden /></button>
+                  </div>
+                </li>);
+            })}
+          </ol>
+        </div>
+
+        {bulunan.length > 0 && <div className="mt-6 grid gap-3 md:grid-cols-3">
+          <Dagilim baslik="Kurum dağılımı" satir={say((k) => k.kurum)} />
+          <Dagilim baslik="İl dağılımı" satir={say((k) => k.il)} />
+          <section className="border border-cizgi bg-kart p-4 text-sm">
+            <h2 className="mb-3 border-b border-cizgi pb-2 font-semibold text-lacivert">Puan karşılaştırması</h2>
+            <p><b className="font-mono text-zumrut-koyu tabular-nums">{yetiyor}</b> kadroda puanınız {donemAdi(SONUC)} en düşük yerleştirme puanına eşit veya üstündeydi.</p>
+            <p className="mt-1"><b className="font-mono text-kehribar tabular-nums">{yetmiyor}</b> kadroda altında kalıyordu.</p>
+            <p className="mt-1 text-soluk">{bulunan.length - yetiyor - yetmiyor} kadro için karşılaştırma yok (puan girilmedi ya da önceki dönemde karşılığı yok). Her kadro yalnızca kendi puan türüyle (P3, P93, P94) karşılaştırılır.</p>
+          </section>
+        </div>}
+        {new Set(bulunan.map((k) => k.seviye)).size > 1 && <p className="mt-4 border-l-2 border-bronz bg-kart p-3 text-sm">Listenizde farklı öğrenim düzeylerinden kadrolar var. Her kadro için o düzeyin öğrenim şartını taşımanız ve ilgili puan türünden (P3, P93 veya P94) geçerli puanınızın olması gerekir.</p>}
+        <p className="mt-4 max-w-prose text-sm text-soluk">Bu bir taslaktır. Her kadronun nitelik kodlarını karşıladığınızı kontrol edin; aranan niteliklere sahip olmayan adayların yerleşseler bile ataması yapılmaz. Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır.</p>
       </div>
-      <p aria-live="polite" className="yazdirma mt-1 min-h-5 text-sm text-zumrut-koyu">{durum}</p>
-      {hata && <p role="alert" className="mb-3">Kadro bilgileri yüklenemedi; sayfayı yenileyin. Listeniz silinmedi.</p>}
-      <ol className="border-t border-cizgi">
-        {liste.map((x, i) => {
-          const k = harita?.get(x.kod);
-          return (
-            <li key={x.kod} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 border-x border-b border-cizgi bg-kart p-3 md:grid-cols-[2.5rem_minmax(0,1fr)_10rem_auto] md:items-center">
-              <b className="grid size-10 place-items-center bg-lacivert font-mono text-white">{i + 1}</b>
-              <div className="min-w-0">{k ? <>
-                <p className="text-xs tracking-wide text-soluk uppercase">{k.kurum}</p>
-                <p className="leading-snug font-semibold text-lacivert">{k.unvan}</p>
-                <p className="text-sm text-soluk"><span className="font-mono">{k.kod}</span> · {yer(k)} · {sayi(k.adet)} kadro · {SEVIYE[k.seviye].puan}</p></>
-                : harita || hata ? <p><span className="font-mono">{x.kod}</span> kodu güncel {donemAdi(ACIK)} tablolarında bulunamadı; listeden çıkarabilirsiniz.</p>
-                  : <div className="h-14 motion-safe:animate-pulse bg-cizgi" />}</div>
-              {k && <div className="col-start-2 mt-1 text-sm md:col-start-auto md:mt-0">
-                <span className="text-xs text-soluk">{SONUC.replace("-", "/")} en düşük </span><b>{k.ref ? (k.ref.min === null ? "yerleşen yok" : puan(k.ref.min)) : "—"}</b>
-                <br /><Uygunluk k={k} aday={puanlar[k.seviye] ?? null} /></div>}
-              <div className="yazdirma col-span-2 mt-2 flex items-center justify-end gap-1 md:col-span-1 md:mt-0">
-                <label className="sr-only" htmlFor={`sira-${x.kod}`}>{i + 1}. tercihin yeni sırası</label>
-                <select id={`sira-${x.kod}`} className="min-h-11 rounded-md border bg-kart px-1 font-mono text-sm" value={i} onChange={(e) => tasiDuyur(i, Number(e.target.value))}>
-                  {liste.map((_, j) => <option key={j} value={j}>{j + 1}.</option>)}</select>
-                <button className="dg-sade px-0" disabled={i === 0} onClick={() => tasiDuyur(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={18} /></button>
-                <button className="dg-sade px-0" disabled={i === liste.length - 1} onClick={() => tasiDuyur(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={18} /></button>
-                <button className="dg-sade px-0" data-sil onClick={() => sil(x, i)} aria-label={`${i + 1}. tercihi sil`}><Trash2 size={18} /></button>
-              </div>
-            </li>);
-        })}
-      </ol>
-      {bulunan.length > 0 && <div className="mt-4 grid gap-3 md:grid-cols-3">
-        <Dagilim baslik="Kurum dağılımı" satir={say((k) => k.kurum)} />
-        <Dagilim baslik="İl dağılımı" satir={say((k) => k.il)} />
-        <section className="border border-cizgi bg-kart p-3 text-sm">
-          <h2 className="mb-2 font-semibold text-lacivert">Puan karşılaştırması</h2>
-          <p><b className="text-zumrut-koyu">{yetiyor}</b> kadroda puanınız {donemAdi(SONUC)} en düşük yerleştirme puanına eşit veya üstündeydi.</p>
-          <p className="mt-1"><b className="text-kehribar">{yetmiyor}</b> kadroda altında kalıyordu.</p>
-          <p className="mt-1 text-soluk">{bulunan.length - yetiyor - yetmiyor} kadro için karşılaştırma yok (puan girilmedi ya da önceki dönemde karşılığı yok).</p>
-        </section>
-      </div>}
-      {new Set(bulunan.map((k) => k.seviye)).size > 1 && <p className="mt-3 border-l-4 border-kehribar bg-kehribar-zemin p-3 text-sm">Listenizde farklı öğrenim düzeylerinden kadrolar var. Her kadro için o düzeyin öğrenim şartını taşımanız ve ilgili puan türünden (P3, P93 veya P94) geçerli puanınızın olması gerekir.</p>}
-      <p className="mt-4 text-sm text-soluk">Bu bir taslaktır. Her kadronun nitelik kodlarını karşıladığınızı kontrol edin; aranan niteliklere sahip olmayan adayların yerleşseler bile ataması yapılmaz. Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır.</p>
+      <TercihYazdir liste={liste} harita={harita} puanlar={puanlar} />
     </>
   );
 }

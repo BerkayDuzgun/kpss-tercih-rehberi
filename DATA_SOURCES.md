@@ -1,6 +1,6 @@
 # Veri kaynakları
 
-Tüm dosyalar ÖSYM'nindir. ÖSYM'nin doküman sunucusu otomatik indirmeyi engellediği için 20 Aralık 2026'da tarayıcıyla elle indirilmiştir. Tam adresler `scripts/sources.json`, boyut ve SHA-256 özetleri `data/raw/manifest.json` içindedir.
+Kadro Metre'nin kullandığı tüm dosyalar ÖSYM'nindir. ÖSYM'nin doküman sunucusu otomatik indirmeyi engellediği için 20 Aralık 2026'da tarayıcıyla elle indirilmiştir. Tam adresler `scripts/sources.json`, boyut ve SHA-256 özetleri `data/raw/manifest.json` içindedir.
 
 | Dosya | İçerik | Kullanılan alanlar |
 |---|---|---|

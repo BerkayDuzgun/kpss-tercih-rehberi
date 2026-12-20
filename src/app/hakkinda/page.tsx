@@ -1,9 +1,10 @@
 import { pageMeta } from "@/lib/site";
-export const metadata = pageMeta("Hakkında ve veri kaynakları – KPSS Kadro & Tercih Rehberi",
+export const metadata = pageMeta("Hakkında ve veri kaynakları – Kadro Metre",
   "Hangi ÖSYM tablolarının kullanıldığı, verilerin nasıl denetlendiği ve önceki dönem puanının nasıl eşleştirildiği.", "/hakkinda/");
 export default function Sayfa() {
   return <article className="yazi"><h1>Hakkında</h1>
-    <p>KPSS Kadro &amp; Tercih Rehberi, yüz kırkı aşkın sayfalık kılavuz tablolarını tek ekranda süzülebilir hâle getirmek için hazırlandı. Kadroları il, kurum, unvan, istihdam şekli ve nitelik koduna göre daraltabilir, 30 sıralık bir taslak oluşturabilirsiniz. Ücretsizdir, üyelik istemez.</p>
+    <p className="etiket -mt-2">KPSS-2026/2 tercih · 2026/1 sonuç tabloları</p>
+    <p>Kadro Metre, yüz kırkı aşkın sayfalık kılavuz tablolarını tek ekranda süzülebilir hâle getirmek için hazırlandı. Kadroları il, kurum, unvan, istihdam şekli ve nitelik koduna göre daraltabilir, 30 sıralık bir taslak oluşturabilirsiniz. Ücretsizdir, üyelik istemez.</p>
     <h2>Kullanılan resmî tablolar</h2>
     <table className="mb-4 w-full border border-cizgi text-sm">
       <thead className="bg-lacivert-acik text-left"><tr><th className="p-2">Dönem</th><th className="p-2">İçerik</th></tr></thead>

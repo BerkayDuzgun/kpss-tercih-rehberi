@@ -21,6 +21,7 @@ export function Pencere({ baslik, kapat, children, alt }: { baslik: string; kapa
   }, []);
   return (
     <dialog ref={ref} aria-label={baslik} onCancel={(e) => { e.preventDefault(); e.stopPropagation(); kapat(); }}
+      onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); kapat(); } }}
       onClick={(e) => { if (e.target === e.currentTarget) { e.stopPropagation(); kapat(); } }}>
       <div className="flex max-h-[88dvh] flex-col">
         <div className="flex items-start justify-between gap-3 border-b border-cizgi bg-lacivert py-2 pr-1 pl-4 text-white">

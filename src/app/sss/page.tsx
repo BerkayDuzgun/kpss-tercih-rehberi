@@ -1,5 +1,5 @@
 import { pageMeta } from "@/lib/site";
-export const metadata = pageMeta("KPSS tercih rehberi: sık sorulan sorular – KPSS Kadro & Tercih Rehberi",
+export const metadata = pageMeta("KPSS tercihi: sık sorulan sorular – Kadro Metre",
   "KPSS'de kaç kadro tercih edilir, P3, P93 ve P94 ne demek, nitelik kodları nasıl okunur, yerleştirme nasıl yapılır? Kılavuza dayalı kısa yanıtlar.", "/sss/");
 
 const SORULAR: [string, string][] = [
@@ -20,7 +20,8 @@ export default function Sayfa() {
   return (
     <article className="yazi">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <h1>KPSS tercih rehberi</h1>
+      <h1>Sık sorulan sorular</h1>
+      <p className="etiket -mt-2">KPSS-2026/1 kılavuzu · {SORULAR.length} soru</p>
       <p>Bu yanıtlar ÖSYM&apos;nin KPSS-2026/1 tercih kılavuzunun (Genel Bilgiler ve Başvurma Özel Şartları) özetidir; madde numaraları o kılavuza aittir. Resmî metin değildir ve sitemiz ÖSYM&apos;nin resmî sitesi değildir. KPSS-2026/2 kılavuzunun genel hükümleri bu sitede yer almaz; her dönemin kılavuzu ayrı yayımlandığı için tercih yapmadan önce güncel kılavuzu okuyun.</p>
       {SORULAR.map(([q, a], i) => <section key={q}><h2><span className="mr-2 font-mono text-soluk">{String(i + 1).padStart(2, "0")}</span>{q}</h2><p>{a}</p></section>)}
     </article>

@@ -1,9 +1,9 @@
 "use client";
 import { Check, Plus, Search } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { kodDegistir, useKodlar } from "@/lib/store";
 import { ACIK, SEVIYE, SONUC, kadrolar, sade, sayi, type Seviye } from "@/lib/veri";
 import { KodRozeti, kodTuru, useSozluk } from "./Kodlar";
+import { useKodSecimi } from "./KodSecimi";
 
 interface Satir { kod: string; metin: string; donem: string; acik: number; ara: string; kelime: string }
 const SAYFA = 30;
@@ -12,7 +12,7 @@ const esanlam = (q: string) => sade(q).replace(/ehliyet\w*/g, "surucu belgesi").
 
 /** Nitelik kodlarını numarasıyla veya metniyle arar; tek dokunuşla arama filtresine ekler */
 export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; ornekler?: boolean }) {
-  const { sozluk, hata } = useSozluk(), secili = useKodlar();
+  const { sozluk, hata } = useSozluk(), { secili, degistir } = useKodSecimi();
   const [sayim, setSayim] = useState<{ s: Seviye; m: Map<string, number>; tum: Set<string> } | null>(null);
   const [q, setQ] = useState("");
   const [adet, setAdet] = useState(SAYFA);
@@ -57,7 +57,7 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
       </div>}
       <p aria-live="polite" className="mt-3 text-sm text-soluk">{yukleniyor ? "Kodlar yükleniyor…" : hata ? "Kodlar yüklenemedi; bağlantınızı kontrol edin." : `${sayi(sonuc.length)} kod`}</p>
       <ul className="mt-2 divide-y divide-cizgi border-y border-cizgi">
-        {yukleniyor && Array.from({ length: 5 }, (_, i) => <li key={i} className="h-16 motion-safe:animate-pulse bg-zemin" />)}
+        {yukleniyor && Array.from({ length: 5 }, (_, i) => <li key={i} className="h-16 bg-zemin motion-safe:animate-pulse" />)}
         {sonuc.slice(0, adet).map((r) => {
           const var_ = secili.includes(r.kod);
           return (
@@ -67,7 +67,7 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
                 <p className="line-clamp-3">{r.metin || "Açıklama bulunamadı."}</p>
                 <p className="mt-0.5 text-xs text-soluk">{kodTuru(r.kod, r.metin)} · {r.acik ? `${sayi(r.acik)} açık kadroda` : "Bu dönem açık kadroda yok"}</p>
               </div>
-              <button className={`${var_ ? "dg-sade text-zumrut-koyu" : "dg-zumrut"} shrink-0 px-3`} aria-pressed={var_} onClick={() => kodDegistir(r.kod)}
+              <button className={`${var_ ? "dg-sade text-bronz" : "dg-bronz"} shrink-0 px-3`} aria-pressed={var_} onClick={() => degistir(r.kod)}
                 aria-label={`${var_ ? "Eklendi" : "Ekle"}: ${r.kod} ${var_ ? "filtreden çıkar" : "filtreye ekle"}`}>{var_ ? <Check size={18} /> : <Plus size={18} />}<span className="hidden sm:inline">{var_ ? "Eklendi" : "Ekle"}</span></button>
             </li>);
         })}

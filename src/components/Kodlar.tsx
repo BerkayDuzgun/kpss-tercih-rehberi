@@ -1,8 +1,8 @@
 "use client";
 import { Check, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
-import { kodDegistir, useKodlar } from "@/lib/store";
 import { donemAdi, nitelikler, type Sozluk } from "@/lib/veri";
+import { useKodSecimi } from "./KodSecimi";
 import { Pencere } from "./Pencere";
 
 let onbellek: Sozluk | null = null;
@@ -28,15 +28,16 @@ export function kodTuru(kod: string, metin?: string | null) {
 }
 
 export function KodAciklama({ kod, donem, sozluk }: { kod: string; donem: string; sozluk: Sozluk | null }) {
-  const secili = useKodlar().includes(kod);
+  const { secili, degistir } = useKodSecimi();
+  const var_ = secili.includes(kod);
   const metin = sozluk?.[donem]?.[kod];
   return (
     <div>
-      <p className="text-xs font-semibold tracking-wide text-soluk uppercase">{kodTuru(kod, metin)} · {donemAdi(donem)}</p>
+      <p className="etiket">{kodTuru(kod, metin)} · {donemAdi(donem)}</p>
       <p className="mt-2 text-base leading-relaxed">{sozluk ? metin ?? "Bu kodun açıklaması sitedeki listede bulunamadı; tercih kılavuzunu kontrol edin." : "Yükleniyor…"}</p>
       {metin?.startsWith("Bakınız") && <p className="mt-2 text-sm text-soluk">Şartın tam metni ÖSYM tercih kılavuzunun “Başvurma Özel Şartları” bölümündedir.</p>}
-      <button className={`${secili ? "dg-sade" : "dg-zumrut"} mt-4 w-full`} onClick={() => kodDegistir(kod)}>
-        {secili ? <><Check size={18} />Filtrede · çıkarmak için dokunun</> : <><Plus size={18} />{kod} kodunu filtreye ekleyin</>}</button>
+      <button className={`${var_ ? "dg-sade" : "dg-bronz"} mt-4 w-full`} onClick={() => degistir(kod)}>
+        {var_ ? <><Check size={18} aria-hidden />Filtrede · çıkarmak için dokunun</> : <><Plus size={18} aria-hidden />{kod} kodunu filtreye ekleyin</>}</button>
     </div>
   );
 }
@@ -44,11 +45,12 @@ export function KodAciklama({ kod, donem, sozluk }: { kod: string; donem: string
 /** Dokununca resmî açıklamayı açan kod rozeti */
 export function KodRozeti({ kod, donem }: { kod: string; donem: string }) {
   const [acik, setAcik] = useState(false);
-  const secili = useKodlar().includes(kod);
+  const { secili } = useKodSecimi();
   const { sozluk } = useSozluk();
   return (
     <>
-      <button type="button" className="kod" data-secili={secili} onClick={() => setAcik(true)} aria-label={`${kod} nitelik kodunun açıklaması`}>{kod}</button>
+      <button type="button" className="kod" data-secili={secili.includes(kod)} onClick={(e) => { e.stopPropagation(); setAcik(true); }}
+        aria-label={`${kod} nitelik kodunun açıklaması`}>{kod}</button>
       {acik && <Pencere baslik={`Nitelik kodu ${kod}`} kapat={() => setAcik(false)}><KodAciklama kod={kod} donem={donem} sozluk={sozluk} /></Pencere>}
     </>
   );
