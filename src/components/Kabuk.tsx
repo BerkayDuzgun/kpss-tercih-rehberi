@@ -11,24 +11,26 @@ const abonesiz = () => () => {};
 const useHazir = () => useSyncExternalStore(abonesiz, () => true, () => false);
 
 function Rozet({ n }: { n: number }) {
-  return n > 0 ? <b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-sm bg-bronz px-1 text-center text-xs leading-5 text-white">{n}</b> : null;
+  return n > 0 ? <b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-sm bg-bronz-parlak px-1 text-center text-xs leading-5 text-[#102438]">{n}</b> : null;
 }
 
+/** Marka bandı: koyu lacivert, logo + menü + tercih sayacı. Ana sayfada araç paneli aynı renkte devam eder */
 export function UstCubuk() {
   const yol = usePathname(), n = useListe().length;
   const bag = (h: string, ad: string) => (
-    <Link className={`dg rounded-none border-b-2 px-3 ${yol === h ? "border-bronz text-lacivert" : "border-transparent text-soluk hover:text-lacivert"}`} href={h}
+    <Link className={`dg gecis rounded-none border-b-2 px-3 ${yol === h ? "border-bronz-marka text-marka-metin" : "border-transparent text-marka-soluk hover:text-marka-metin"}`} href={h}
       aria-current={yol === h ? "page" : undefined}>{ad}</Link>);
   return (
-    <header className="yazdirma border-b border-cizgi bg-kart">
+    <header className="yazdirma bg-marka text-marka-metin">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4">
-        <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="Kadro Metre ana sayfa"><BrandLogo tur="tam" ton="acik" boyut={28} /></Link>
+        <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="Kadro Yolu ana sayfa"><BrandLogo tur="tam" ton="koyu" boyut={28} /></Link>
         <nav aria-label="Ana menü" className="hidden md:flex">
-          {bag("/", "Kadro ara")}{bag("/nitelik-kodlari/", "Nitelik kodları")}
-          {bag("/tercihlerim/", `Tercihlerim ${n}/${TERCIH_SINIRI}`)}{bag("/sss/", "Rehber")}
+          {bag("/", "Kadro ara")}{bag("/nitelik-kodlari/", "Nitelik kodları")}{bag("/sss/", "Rehber")}
         </nav>
-        <Link href="/tercihlerim/" className="dg-sade gap-1.5 px-3 font-mono md:hidden" aria-label={`Tercihlerim, ${n} / ${TERCIH_SINIRI}`}>
-          <ClipboardList size={18} aria-hidden />{n}/{TERCIH_SINIRI}</Link>
+        <Link href="/tercihlerim/" aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 font-mono text-sm font-semibold ${yol.startsWith("/tercihlerim") ? "border-bronz-marka bg-bronz-marka text-[#102438]" : "border-marka-cizgi text-marka-metin hover:border-bronz-marka"}`}
+          aria-label={`Tercihlerim, ${n} / ${TERCIH_SINIRI}`}>
+          <ClipboardList size={18} aria-hidden /><span className="hidden font-sans lg:inline">Tercihlerim</span>{n}/{TERCIH_SINIRI}</Link>
       </div>
     </header>
   );

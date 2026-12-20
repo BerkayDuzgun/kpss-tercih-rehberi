@@ -17,7 +17,7 @@ export function NitelikSayfasi() {
       <div role="group" aria-label="Öğrenim düzeyi" className="my-4 grid grid-cols-3 border border-lacivert bg-kart">
         {SEVIYELER.map((s) => (
           <button key={s} aria-pressed={seviye === s} onClick={() => { yaz("seviye", s); setKodlar([]); }}
-            className={`min-h-11 border-l border-lacivert text-sm font-semibold first:border-l-0 ${seviye === s ? "bg-lacivert text-white" : "text-lacivert hover:bg-lacivert-acik"}`}>
+            className={`min-h-11 border-l border-lacivert text-sm font-semibold first:border-l-0 ${seviye === s ? "bg-ana text-ana-metin" : "text-lacivert hover:bg-lacivert-acik"}`}>
             {SEVIYE[s].ad} <span className="font-mono text-xs">{SEVIYE[s].puan}</span></button>))}
       </div>
       <div className="border border-cizgi bg-kart p-4"><NitelikSorgu seviye={seviye} /></div>

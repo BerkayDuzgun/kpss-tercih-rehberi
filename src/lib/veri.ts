@@ -83,3 +83,13 @@ export const kodGrubu = (nitelik: string[]) => ({ ogrenim: nitelik.filter(ogreni
 export function ydsKodlari(soz: Sozluk, donem: string): Set<string> {
   return new Set(Object.entries(soz[donem] ?? {}).filter(([, t]) => /\bYDS\b/.test(t)).map(([k]) => k));
 }
+
+/** Kadronun karşılaştırma puanı (sonuç döneminde kendi en düşüğü, açık dönemde geçen dönem referansı) ile adayın puanı */
+export type PuanDurumu = { durum: "ustunde" | "altinda"; fark: number; esik: number };
+export function puanDurumu(k: Kadro, aday: number | null): PuanDurumu | null {
+  const esik = taban(k);
+  if (aday === null || esik === null) return null;
+  return { durum: aday >= esik ? "ustunde" : "altinda", fark: Math.abs(aday - esik), esik };
+}
+/** Durumun her yerde aynı metni */
+export const DURUM_METNI = { ustunde: "Tabanın üstünde", altinda: "Tabanın altında" } as const;

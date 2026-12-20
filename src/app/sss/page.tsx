@@ -1,5 +1,5 @@
 import { pageMeta } from "@/lib/site";
-export const metadata = pageMeta("KPSS tercihi: sık sorulan sorular – Kadro Metre",
+export const metadata = pageMeta("KPSS tercihi: sık sorulan sorular – Kadro Yolu",
   "KPSS'de kaç kadro tercih edilir, P3, P93 ve P94 ne demek, nitelik kodları nasıl okunur, yerleştirme nasıl yapılır? Kılavuza dayalı kısa yanıtlar.", "/sss/");
 
 const SORULAR: [string, string][] = [

@@ -1,8 +1,8 @@
 import { SITE, pageMeta } from "@/lib/site";
-export const metadata = pageMeta("Gizlilik politikası – Kadro Metre", "Girdiğiniz KPSS puanı ve tercih taslağının nerede saklandığı, hangi verilerin paylaşılmadığı.", "/gizlilik-politikasi/");
+export const metadata = pageMeta("Gizlilik politikası – Kadro Yolu", "Girdiğiniz KPSS puanı ve tercih taslağının nerede saklandığı, hangi verilerin paylaşılmadığı.", "/gizlilik-politikasi/");
 export default function Sayfa() {
   return <article className="yazi"><h1>Gizlilik politikası</h1>
-    <p className="etiket -mt-2">Kadro Metre · yerel depolama</p>
+    <p className="etiket -mt-2">Kadro Yolu · yerel depolama</p>
     <p>Bu site kişisel veri toplamak üzere tasarlanmadı. Hesap açma, form doldurma veya kimlik doğrulama adımı yoktur.</p>
     <h2>Yalnızca cihazınızda tutulanlar</h2>
     <table className="mb-4 w-full border border-cizgi text-sm">

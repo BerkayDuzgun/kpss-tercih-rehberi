@@ -1,5 +1,5 @@
 import { SITE, pageMeta } from "@/lib/site";
-export const metadata = pageMeta("İletişim – Kadro Metre", "Veri hatası bildirimi ve öneriler için iletişim bilgileri.", "/iletisim/");
+export const metadata = pageMeta("İletişim – Kadro Yolu", "Veri hatası bildirimi ve öneriler için iletişim bilgileri.", "/iletisim/");
 export default function Sayfa() {
   return <article className="yazi"><h1>İletişim</h1>
     <p className="etiket -mt-2">Veri hatası bildirimi</p>

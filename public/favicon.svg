@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><title>Kadro Metre</title>
-<rect width="16" height="16" rx="3" fill="#102438"/>
-<rect x="2" y="2" width="12" height="2" fill="#F4F2EC"/>
-<polygon points="3,5 13,5 12,7 4,7" fill="#F4F2EC"/>
-<path fill="#F4F2EC" d="M4 8h2v3H4zM7 8h2v3H7zM10 8h2v3h-2z"/>
-<path fill="#C49A6C" d="M2 12h12v2H9V15H7v-1H2z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><title>Kadro Yolu</title><rect width="32" height="32" rx="6" fill="#102438"/><g transform="translate(16 16) scale(0.9) translate(-16 -15.5)"><path d="M2.5 7L11.5 5L14.5 26H6Z" fill="#F4F2EC"/><path d="M29.5 7L20.5 5L17.5 26H26Z" fill="#C49A6C"/></g></svg>

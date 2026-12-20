@@ -1,4 +1,4 @@
-# Kadro Metre
+# Kadro Yolu
 
 KPSS tercih ve kadro arama aracı. Depo ve klasör adı: `kpss-tercih-rehberi`.
 

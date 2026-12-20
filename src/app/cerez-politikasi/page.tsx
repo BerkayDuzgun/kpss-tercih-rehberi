@@ -1,9 +1,9 @@
 import { OnayiSifirla } from "@/components/Kabuk";
 import { SITE, pageMeta } from "@/lib/site";
-export const metadata = pageMeta("Çerez politikası – Kadro Metre", "Sitenin kullandığı yerel depolama kayıtları, reklam çerezleri ve onayınızı değiştirme yolu.", "/cerez-politikasi/");
+export const metadata = pageMeta("Çerez politikası – Kadro Yolu", "Sitenin kullandığı yerel depolama kayıtları, reklam çerezleri ve onayınızı değiştirme yolu.", "/cerez-politikasi/");
 export default function Sayfa() {
   return <article className="yazi"><h1>Çerez politikası</h1>
-    <p className="etiket -mt-2">Kadro Metre · kpss: önekli kayıtlar</p>
+    <p className="etiket -mt-2">Kadro Yolu · kpss: önekli kayıtlar</p>
     <h2>1. Zorunlu kayıtlar</h2>
     <p>Site, klasik çerez yerine tarayıcının yerel depolamasını kullanır. Kayıtların adı “kpss:” ile başlar ve yalnızca puanınızı, seçimlerinizi ve tercih taslağınızı saklar. Bu kayıtlar olmadan taslak sayfa yenilendiğinde kaybolur.</p>
     <h2>2. Reklam çerezleri</h2>

@@ -1,6 +1,6 @@
 import { NitelikSayfasi } from "@/components/NitelikSayfasi";
 import { pageMeta } from "@/lib/site";
-export const metadata = pageMeta("KPSS nitelik kodu sorgulama – Kadro Metre",
+export const metadata = pageMeta("KPSS nitelik kodu sorgulama – Kadro Yolu",
   "4531, 6506 gibi KPSS nitelik kodlarının resmî açıklamalarını numara veya bölüm adıyla bulun; kodu tek dokunuşla kadro aramasına ekleyin.", "/nitelik-kodlari/");
 export default function Sayfa() {
   return (

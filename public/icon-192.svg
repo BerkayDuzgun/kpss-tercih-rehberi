@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="192" height="192"><title>Kadro Metre</title>
-<rect width="48" height="48" fill="#102438"/>
-<g transform="translate(24 24) scale(0.8) translate(-24 -24)">
-<circle cx="24" cy="24" r="21.75" fill="none" stroke="#F4F2EC" stroke-width="2.5"/>
-<circle cx="24" cy="24" r="18.5" fill="none" stroke="#F4F2EC" stroke-width="0.75"/>
-<rect x="11" y="10.5" width="26" height="3.5" fill="#F4F2EC"/>
-<polygon points="13.5,15 34.5,15 31,19 17,19" fill="#F4F2EC"/>
-<path fill="#F4F2EC" d="M17 20.5h3v9h-3zM22.5 20.5h3v9h-3zM28 20.5h3v9h-3z"/>
-<rect x="9.5" y="31" width="29" height="2.5" fill="#C49A6C"/>
-<path fill="#C49A6C" d="M11.5 33.5h1v3h-1zM35.5 33.5h1v3h-1zM14.5 33.5h1v2h-1zM17.5 33.5h1v2h-1zM20.5 33.5h1v2h-1zM26.5 33.5h1v2h-1zM29.5 33.5h1v2h-1zM32.5 33.5h1v2h-1zM23 33.5h2v5.5h-2z"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="192" height="192"><title>Kadro Yolu</title><rect width="512" height="512" fill="#102438"/><g transform="translate(96 101) scale(10)"><path d="M2.5 7L11.5 5L14.5 26H6Z" fill="#F4F2EC"/><path d="M29.5 7L20.5 5L17.5 26H26Z" fill="#C49A6C"/></g></svg>

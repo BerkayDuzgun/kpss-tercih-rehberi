@@ -1,22 +1,71 @@
 "use client";
-import { Check, Copy } from "lucide-react";
-import { useEffect, useState } from "react";
-import { ACIK, SEVIYE, SONUC, donemAdi, kodGrubu, puan, sayi, yer, type Kadro } from "@/lib/veri";
+import { Check, Copy, Plus, Share2 } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { listeDegistir, TERCIH_SINIRI, useListe } from "@/lib/store";
+import { ACIK, SEVIYE, SONUC, donemAdi, kodGrubu, puan, sayi, taban, yer, type Kadro } from "@/lib/veri";
+import { AralikCubugu, DolulukSeridi, DurumIsareti } from "./Grafikler";
 import { KodRozeti, kodTuru, useSozluk } from "./Kodlar";
-import { Uygunluk } from "./KadroSatiri";
 
-function Bilgi({ ad, deger, mono }: { ad: string; deger: string | number | null; mono?: boolean }) {
-  return <div className="border-b border-cizgi py-2"><dt className="etiket">{ad}</dt><dd className={`mt-0.5 font-medium ${mono ? "font-mono" : ""}`}>{deger ?? "—"}</dd></div>;
+/** 2 saniyelik “Kopyalandı” durumu */
+function useTamam() {
+  const [tamam, setTamam] = useState(false);
+  useEffect(() => { if (!tamam) return; const t = setTimeout(() => setTamam(false), 2000); return () => clearTimeout(t); }, [tamam]);
+  return [tamam, setTamam] as const;
 }
 
 /** Kadro kodunu panoya kopyalar; düğme sessizce “Kopyalandı” durumuna geçer */
 export function KopyalaDugmesi({ metin, ad }: { metin: string; ad: string }) {
-  const [tamam, setTamam] = useState(false);
-  useEffect(() => { if (!tamam) return; const t = setTimeout(() => setTamam(false), 2000); return () => clearTimeout(t); }, [tamam]);
+  const [tamam, setTamam] = useTamam();
   return (
-    <button type="button" className="dg-sade px-3" aria-label={tamam ? `${ad} kopyalandı` : `${ad} kopyala`}
+    <button type="button" className="dg-sade gecis px-3" aria-label={tamam ? `${ad} kopyalandı` : `${ad} kopyala`}
       onClick={async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(metin); setTamam(true); } catch { /* izin yok */ } }}>
       {tamam ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}<span aria-live="polite">{tamam ? "Kopyalandı" : "Kopyala"}</span></button>
+  );
+}
+
+/** Sayfa adresini paylaşır: paylaşım menüsü varsa onu açar, yoksa adresi kopyalar */
+function PaylasDugmesi({ baslik }: { baslik: string }) {
+  const [tamam, setTamam] = useTamam();
+  const paylas = async () => {
+    const url = location.href;
+    if (typeof navigator.share === "function") {
+      try { await navigator.share({ title: baslik, url }); return; }
+      catch (e) { if (e instanceof DOMException && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url); setTamam(true); } catch { /* izin yok */ }
+  };
+  return (
+    <button type="button" className="dg-sade gecis px-3" onClick={(e) => { e.stopPropagation(); void paylas(); }}>
+      {tamam ? <Check size={16} aria-hidden /> : <Share2 size={16} aria-hidden />}<span aria-live="polite">{tamam ? "Kopyalandı" : "Bağlantıyı paylaş"}</span></button>
+  );
+}
+
+function ListeDugmesi({ k }: { k: Kadro }) {
+  const liste = useListe();
+  const [uyari, setUyari] = useState(false);
+  const listede = liste.some((x) => x.kod === k.kod);
+  const dolu = !listede && liste.length >= TERCIH_SINIRI;
+  return (
+    <>
+      <button type="button" className={`${listede ? "dg-sade" : "dg-ana"} gecis`} aria-pressed={listede} disabled={dolu}
+        onClick={(e) => { e.stopPropagation(); setUyari(!listeDegistir({ kod: k.kod, s: k.seviye })); }}>
+        {listede ? <><Check size={18} aria-hidden />Listede · çıkar</> : <><Plus size={18} aria-hidden />Tercih listesine ekle</>}
+      </button>
+      {(dolu || uyari) && <p role="status" className="basis-full text-sm text-altinda">Tercih listeniz dolu: en fazla {TERCIH_SINIRI} kadro seçebilirsiniz. Eklemek için listeden bir kadro çıkarın.</p>}
+    </>
+  );
+}
+
+function Bilgi({ ad, deger, genis }: { ad: string; deger: ReactNode; genis?: boolean }) {
+  return <div className={`min-w-0 border-b border-cizgi py-2 ${genis ? "sm:col-span-2" : ""}`}><dt className="etiket">{ad}</dt><dd className="mt-0.5 font-medium">{deger ?? "—"}</dd></div>;
+}
+
+function Kutu({ ad, deger, genis }: { ad: string; deger: string; genis?: boolean }) {
+  return (
+    <div className={`gecis min-w-0 bg-kart p-3 ${genis ? "col-span-2 lg:col-span-1" : ""}`}>
+      <dt className="etiket">{ad}</dt>
+      <dd className="mt-1 font-mono text-xl font-semibold text-lacivert sm:text-2xl">{deger}</dd>
+    </div>
   );
 }
 
@@ -24,8 +73,8 @@ function KodSatiri({ baslik, aciklama, kodlar, k }: { baslik: string; aciklama: 
   const { sozluk, hata } = useSozluk();
   if (!kodlar.length) return null;
   return (
-    <section className="mt-4">
-      <h4 className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-lacivert">{baslik}<span className="text-xs font-normal text-soluk">{aciklama}</span></h4>
+    <section className="mt-4 first:mt-0">
+      <h3 className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-lacivert">{baslik}<span className="text-xs font-normal text-soluk">{aciklama}</span></h3>
       {hata && <p role="alert" className="text-sm">Kod açıklamaları yüklenemedi.</p>}
       <ul className="mt-1 divide-y divide-cizgi border-y border-cizgi">
         {kodlar.map((n) => <li key={n} className="flex items-start gap-3 py-2">
@@ -37,45 +86,211 @@ function KodSatiri({ baslik, aciklama, kodlar, k }: { baslik: string; aciklama: 
   );
 }
 
-/** Satır içinde açılan ayrıntı: puanlar, kadro sayıları, kod kopyalama ve VEYA/VE ayrımıyla nitelikler */
-export function KadroDetay({ k, aday }: { k: Kadro; aday: number | null }) {
-  const { ogrenim, sart } = kodGrubu(k.nitelik);
-  const bos = k.donem === SONUC && k.yer != null ? k.adet - k.yer : null;
+const ayniYer = (a: Kadro, b: Kadro) => a.kurum === b.kurum && a.unvan === b.unvan && a.il === b.il;
+
+/** Eşleşen kadro tablosu: masaüstünde tablo, dar ekranda kendi kapsayıcısında yatay kaydırılır */
+function KadroTablosu({ satirlar, ac, puanli }: { satirlar: Kadro[]; ac: (k: Kadro) => void; puanli: boolean }) {
   return (
-    <div className="min-w-0">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="etiket">Kadro kodu</span><span className="font-mono text-base font-semibold">{k.kod}</span>
-        <KopyalaDugmesi metin={k.kod} ad={`${k.kod} kadro kodunu`} />
-      </div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-4 md:grid-cols-4">
-        <Bilgi ad="Dönem" deger={`${donemAdi(k.donem)}${k.donem === ACIK ? " · tercihler açık" : ""}`} />
-        <Bilgi ad="Puan türü" deger={`KPSS${SEVIYE[k.seviye].puan}`} mono />
-        <Bilgi ad="İl / ilçe" deger={yer(k)} />
-        <Bilgi ad="İstihdam şekli" deger={k.istihdam} />
-        <Bilgi ad="Teşkilat" deger={k.teskilat} />
-        {k.birim && <div className="col-span-2 md:col-span-3"><Bilgi ad="Birim" deger={k.birim} /></div>}
-      </dl>
-      {k.donem === SONUC
-        ? <dl className="mt-3 grid grid-cols-3 border border-cizgi md:grid-cols-5">
-            {([["En düşük", puan(k.min)], ["En yüksek", puan(k.max)], ["Kadro", sayi(k.adet)], ["Yerleşen", sayi(k.yer)], ["Boş kalan", sayi(bos)]] as const).map(([a, d]) => (
-              <div key={a} className="border-r border-b border-cizgi p-2 last:border-r-0"><dt className="etiket">{a}</dt><dd className="font-mono text-base font-semibold">{d}</dd></div>))}
-          </dl>
-        : <section className="mt-3 border-l-2 border-bronz bg-zemin p-3 text-sm">
-            <h4 className="font-semibold text-lacivert">Önceki dönem karşılığı · {donemAdi(SONUC)}</h4>
-            {k.ref
-              ? <dl className="mt-2 grid grid-cols-3 gap-2 md:grid-cols-4">
-                  <div><dt className="etiket">En düşük</dt><dd className="font-mono font-semibold">{k.ref.min === null ? "Yerleşen yok" : puan(k.ref.min)}</dd></div>
-                  <div><dt className="etiket">En yüksek</dt><dd className="font-mono font-semibold">{puan(k.ref.max)}</dd></div>
-                  <div><dt className="etiket">Kadro satırı</dt><dd className="font-mono font-semibold">{sayi(k.ref.kadro)}</dd></div>
-                  {k.ref.bos > 0 && <div><dt className="etiket">Yerleşensiz</dt><dd className="font-mono font-semibold">{sayi(k.ref.bos)}</dd></div>}
-                </dl>
-              : <p className="mt-1">Aynı kurum, unvan ve ilde kadro yoktu; bu yüzden puan bilgisi gösterilmiyor.</p>}
-            <Uygunluk k={k} aday={aday} />
-            <p className="mt-2 text-soluk">Aynı kurum, unvan ve ildeki {donemAdi(SONUC)} kadrolarının yerleştirme puanlarıdır. Kontenjan, nitelik ve aday sayısı değiştiği için bu dönem için garanti değildir.</p>
-          </section>}
-      <KodSatiri k={k} kodlar={ogrenim} baslik="Öğrenim şartı" aciklama="Bunlardan birini karşılamanız yeterlidir (VEYA)." />
-      <KodSatiri k={k} kodlar={sart} baslik="Diğer şartlar" aciklama="Hepsi birlikte aranır (VE)." />
-      <p className="mt-3 text-xs text-soluk">Kesin koşullar için {donemAdi(k.donem)} tercih kılavuzunu okuyun.</p>
+    <div className="relative mt-3 max-w-full overflow-x-auto border border-cizgi" tabIndex={0} role="region" aria-label="Eşleşen kadrolar tablosu">
+      <table className="w-full min-w-[34rem] text-sm">
+        <thead className="bg-kart-2 text-left">
+          <tr className="border-b border-cizgi">
+            <th scope="col" className="etiket px-3 py-2">Kod</th>
+            <th scope="col" className="etiket px-3 py-2">İlçe</th>
+            <th scope="col" className="etiket px-3 py-2 text-right">Kadro</th>
+            {puanli && <>
+              <th scope="col" className="etiket px-3 py-2 text-right">Yerleşen</th>
+              <th scope="col" className="etiket px-3 py-2 text-right">En düşük</th>
+              <th scope="col" className="etiket px-3 py-2 text-right">En yüksek</th>
+            </>}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-cizgi font-mono">
+          {satirlar.map((x) => (
+            <tr key={`${x.donem}-${x.kod}`}>
+              <td className="px-1 py-0.5">
+                <button type="button" className="inline-flex min-h-11 items-center px-2 font-semibold text-lacivert underline decoration-bronz underline-offset-4"
+                  onClick={() => ac(x)} aria-label={`${x.kod} kodlu kadroyu aç`}>{x.kod}</button>
+              </td>
+              <td className="px-3 py-2 font-sans">{x.ilce ?? "—"}</td>
+              <td className="px-3 py-2 text-right">{sayi(x.adet)}</td>
+              {puanli && <>
+                <td className="px-3 py-2 text-right">{sayi(x.yer)}</td>
+                <td className="px-3 py-2 text-right">{puan(x.min)}</td>
+                <td className="px-3 py-2 text-right">{puan(x.max)}</td>
+              </>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
+  );
+}
+
+const SEKMELER = [
+  { id: "genel", ad: "Genel" },
+  { id: "nitelik", ad: "Nitelikler" },
+  { id: "gecen", ad: "Geçen dönem" },
+  { id: "benzer", ad: "Benzerleri" },
+] as const;
+type Sekme = (typeof SEKMELER)[number]["id"];
+
+/** Kadronun tam ayrıntısı: künye, istatistik kutuları, grafikler ve sekmeler (Genel · Nitelikler · Geçen dönem · Benzerleri) */
+export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null; tum: Kadro[]; ac: (k: Kadro) => void }) {
+  const kimlik = useId();
+  const [secim, setSecim] = useState<{ kod: string; donem: string; sekme: Sekme }>({ kod: k.kod, donem: k.donem, sekme: "genel" });
+  const sekme: Sekme = secim.kod === k.kod && secim.donem === k.donem ? secim.sekme : "genel";
+  const sekmeRef = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const acik = k.donem === ACIK;
+  const { ogrenim, sart } = kodGrubu(k.nitelik);
+  const puanTuru = `KPSS${SEVIYE[k.seviye].puan}`;
+
+  const eslesen = useMemo(() => tum.filter((x) => x.donem === (acik ? SONUC : ACIK) && ayniYer(x, k)), [tum, k, acik]);
+  const benzer = useMemo(() => {
+    const l = tum.filter((x) => x.donem === k.donem && x.unvan === k.unvan && x.kod !== k.kod && (x.kurum !== k.kurum || x.il !== k.il));
+    return l.sort((a, b) => (taban(b) ?? -1) - (taban(a) ?? -1));
+  }, [tum, k]);
+
+  const min = acik ? k.ref?.min ?? null : k.min;
+  const max = acik ? k.ref?.max ?? null : k.max;
+  const yerlesen = acik ? null : k.yer;
+  const bos = yerlesen != null ? k.adet - yerlesen : null;
+  const refYok = acik && k.ref !== null && k.ref.min === null;
+
+  const sec = (s: Sekme) => setSecim({ kod: k.kod, donem: k.donem, sekme: s });
+  const tus = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const n = SEKMELER.length;
+    const j = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault();
+    sec(SEKMELER[j]!.id);
+    sekmeRef.current[j]?.focus();
+  };
+  const sayac = (s: Sekme) => (s === "benzer" ? ` (${sayi(benzer.length)})` : s === "gecen" && eslesen.length ? ` (${sayi(eslesen.length)})` : "");
+
+  return (
+    <article className="min-w-0">
+      {/* Künye */}
+      <header className="min-w-0">
+        <p className="etiket flex flex-wrap gap-x-2">
+          <span className="text-metin">{k.kod}</span><span aria-hidden>·</span><span>{donemAdi(k.donem)}{acik ? " · tercihler açık" : ""}</span><span aria-hidden>·</span><span>{puanTuru}</span>
+        </p>
+        <h2 className="mt-2 font-serif text-2xl font-semibold text-lacivert md:text-3xl">{k.unvan}</h2>
+        <p className="mt-1 text-base font-medium">{k.kurum}</p>
+        <p className="mt-0.5 text-sm text-soluk">{yer(k)} · {k.istihdam}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {acik && <ListeDugmesi k={k} />}
+          <KopyalaDugmesi metin={k.kod} ad={`${k.kod} kadro kodunu`} />
+          <PaylasDugmesi baslik={`${k.unvan} · ${k.kurum}`} />
+        </div>
+      </header>
+
+      {/* İstatistik kutuları */}
+      <dl className="mt-5 grid grid-cols-2 gap-px border border-cizgi bg-cizgi sm:grid-cols-3 lg:grid-cols-5">
+        <Kutu ad="En düşük" deger={refYok ? "Yerleşen yok" : puan(min)} />
+        <Kutu ad="En yüksek" deger={puan(max)} />
+        <Kutu ad="Kadro" deger={sayi(k.adet)} />
+        <Kutu ad="Yerleşen" deger={sayi(yerlesen)} />
+        <Kutu ad="Boş kalan" deger={sayi(bos)} genis />
+      </dl>
+      {acik && <p className="mt-1 text-xs text-soluk">En düşük ve en yüksek: {donemAdi(SONUC)} aynı kurum-unvan-il. Yerleşen ve boş kalan bu dönem için henüz yok.</p>}
+      <div className="mt-2"><DurumIsareti k={k} aday={aday} /></div>
+
+      {/* Sekmeler */}
+      <div role="tablist" aria-label="Kadro ayrıntısı" className="relative mt-6 flex overflow-x-auto border-b border-cizgi">
+        {SEKMELER.map((s, i) => (
+          <button key={s.id} ref={(el) => { sekmeRef.current[i] = el; }} type="button" role="tab" id={`${kimlik}-t-${s.id}`}
+            aria-selected={sekme === s.id} aria-controls={`${kimlik}-p-${s.id}`} tabIndex={sekme === s.id ? 0 : -1}
+            onClick={() => sec(s.id)} onKeyDown={(e) => tus(e, i)}
+            className={`gecis -mb-px min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold whitespace-nowrap ${sekme === s.id ? "border-bronz text-lacivert" : "border-transparent text-soluk hover:text-metin"}`}>
+            {s.ad}{sayac(s.id)}
+          </button>
+        ))}
+      </div>
+
+      <div key={sekme} role="tabpanel" id={`${kimlik}-p-${sekme}`} aria-labelledby={`${kimlik}-t-${sekme}`} tabIndex={0} className="cip-giris gecis min-w-0 pt-4">
+        {sekme === "genel" && (
+          <>
+            <dl className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Bilgi ad="Dönem" deger={donemAdi(k.donem)} />
+              <Bilgi ad="Puan türü" deger={<span className="font-mono">{puanTuru}</span>} />
+              <Bilgi ad="İl / ilçe" deger={yer(k)} />
+              <Bilgi ad="İstihdam şekli" deger={k.istihdam} />
+              <Bilgi ad="Teşkilat" deger={k.teskilat} />
+              <Bilgi ad="Birim" deger={k.birim} genis />
+            </dl>
+            <section className="mt-5">
+              <h3 className="text-sm font-semibold text-lacivert">{donemAdi(SONUC)} puan aralığı{acik ? " · aynı kurum, unvan ve il" : ""}</h3>
+              {min !== null && max !== null
+                ? <div className="mt-2"><AralikCubugu min={min} max={max} aday={aday} /></div>
+                : <p className="mt-1 text-sm text-soluk">{acik && !k.ref ? "Geçen dönem aynı kurum, unvan ve ilde eşleşen kadro yoktu." : "Bu kadroya yerleşen olmadığı için puan oluşmadı."}</p>}
+            </section>
+            {!acik && k.yer !== null && (
+              <section className="mt-5">
+                <h3 className="text-sm font-semibold text-lacivert">Doluluk</h3>
+                <div className="mt-2"><DolulukSeridi kadro={k.adet} yerlesen={k.yer} /></div>
+              </section>
+            )}
+            <p className="mt-5 text-sm text-soluk">
+              {acik
+                ? `Puanlar ${donemAdi(SONUC)} dönemindeki aynı kurum, unvan ve il kadrolarından gelir. Kontenjan, nitelik ve aday sayısı değiştiği için geçen dönem puanı garanti değildir.`
+                : `Bu değerler ${donemAdi(SONUC)} yerleştirme sonuçlarıdır; sonraki dönemler için garanti değildir.`}
+              {" "}Kesin koşullar için {donemAdi(k.donem)} tercih kılavuzunu okuyun.
+            </p>
+          </>
+        )}
+
+        {sekme === "nitelik" && (
+          <>
+            {!k.nitelik.length && <p className="text-sm text-soluk">Bu kadroda nitelik kodu yok.</p>}
+            <KodSatiri k={k} kodlar={ogrenim} baslik="Öğrenim şartı" aciklama="Birini karşılamanız yeterlidir (VEYA)." />
+            <KodSatiri k={k} kodlar={sart} baslik="Diğer şartlar" aciklama="Hepsi birlikte aranır (VE)." />
+            <p className="mt-3 text-xs text-soluk">Koda dokunarak resmî açıklamayı açabilir, filtreye ekleyebilirsiniz.</p>
+          </>
+        )}
+
+        {sekme === "gecen" && (
+          acik
+            ? eslesen.length
+              ? <>
+                  <h3 className="text-sm font-semibold text-lacivert">{donemAdi(SONUC)} · aynı kurum, unvan ve il ({sayi(eslesen.length)} kadro)</h3>
+                  {k.ref && k.ref.min !== null && <div className="mt-3"><AralikCubugu min={k.ref.min} max={k.ref.max} aday={aday} /></div>}
+                  <KadroTablosu satirlar={eslesen} ac={ac} puanli />
+                </>
+              : <p className="text-sm">{donemAdi(SONUC)} döneminde aynı kurum, unvan ve ilde eşleşen kadro yoktu.</p>
+            : eslesen.length
+              ? <>
+                  <h3 className="text-sm font-semibold text-lacivert">Bu dönem açılan · {donemAdi(ACIK)} ({sayi(eslesen.length)} kadro)</h3>
+                  <KadroTablosu satirlar={eslesen} ac={ac} puanli={false} />
+                </>
+              : <p className="text-sm">{donemAdi(ACIK)} döneminde aynı kurum, unvan ve ilde kadro açılmadı.</p>
+        )}
+
+        {sekme === "benzer" && (
+          benzer.length
+            ? <>
+                <h3 className="text-sm font-semibold text-lacivert">Aynı unvan, başka kurum veya il · {acik ? `${donemAdi(SONUC)} tabanına` : "en düşük puana"} göre</h3>
+                {benzer.length > 20 && <p className="mt-1 text-xs text-soluk">İlk 20 kadro gösteriliyor.</p>}
+                <ul className="mt-2 divide-y divide-cizgi border-y border-cizgi">
+                  {benzer.slice(0, 20).map((x) => (
+                    <li key={`${x.donem}-${x.kod}`}>
+                      <button type="button" onClick={() => ac(x)}
+                        className="gecis grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-1 py-2 text-left hover:bg-kart-2">
+                        <span className="min-w-0">
+                          <span className="block font-medium">{x.kurum}</span>
+                          <span className="block text-xs text-soluk">{yer(x)} · <span className="font-mono">{x.kod}</span></span>
+                        </span>
+                        <span className="text-right font-mono text-sm font-semibold">{puan(taban(x))}</span>
+                        <span className="col-span-2 empty:hidden"><DurumIsareti k={x} aday={aday} /></span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            : <p className="text-sm">Bu dönemde aynı unvanla başka kurum veya ilde kadro yok.</p>
+        )}
+      </div>
+    </article>
   );
 }
