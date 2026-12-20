@@ -260,9 +260,9 @@ export function Arama() {
               ? <>{donemAdi(SONUC)}&apos;de aynı kurum, unvan ve ildeki yerleşenlerin en düşük puanı <b className="font-mono">{puan(aday)}</b> ve altında kalan açık kadrolar. Önceki dönemde karşılığı veya yerleşeni olmayan kadrolar bu listede görünmez.</>
               : <>{donemAdi(SONUC)}&apos;de en düşük puanı <b className="font-mono">{puan(aday)}</b> ve altında kalan kadrolar.</>}{" "}
             <button className="-my-3 min-h-11 font-semibold text-lacivert underline underline-offset-4" onClick={() => guncelle({ uygun: false })}>Tümünü göster</button></p>}
-          <div className="mb-2 flex items-center justify-between gap-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p aria-live="polite" className="text-sm">{veri ? <><b className="font-mono text-base">{sayi(sonuc.length)}</b> satır · <span className="font-mono">{sayi(toplamKadro)}</span> kadro</> : hata ? "" : "Yükleniyor…"}</p>
-            <select aria-label="Sıralama ölçütü" className="min-h-11 max-w-[55%] rounded-sm border bg-kart px-2 text-sm" value={d.sira} onChange={(e) => guncelle({ sira: e.target.value as Sirala })}>
+            <select aria-label="Sıralama ölçütü" className="min-h-11 w-full rounded-sm border bg-kart px-2 text-sm sm:w-auto" value={d.sira} onChange={(e) => guncelle({ sira: e.target.value as Sirala })}>
               {SIRALAR.map(([x, ad]) => <option key={x} value={x}>{ad}</option>)}
             </select>
           </div>
