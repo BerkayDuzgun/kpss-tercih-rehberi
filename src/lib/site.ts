@@ -14,11 +14,18 @@ export const SITE = {
 export const PAGES = ["/", "/kadro-robotu/", "/puan-hesapla/", "/kpss-nasil-isler/", "/tercihlerim/", "/nitelik-kodlari/", "/kurum/", "/unvan/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
+// Paylaşım görseli. Kimlik (amblem, ad, KPSS) ortadaki 630x630 karede durur: WhatsApp küçük önizlemesi
+// görselin ortasından kare keser. Görsel değişince ?v= değerini artırın (sosyal ağ önbellekleri).
+export const OG_GORSEL = {
+  url: `${SITE.url}/og.png?v=2`, width: 1200, height: 630, type: "image/png",
+  alt: "Kadro Yolu amblemi ve adı: KPSS kadro ve nitelik kodu sorgulama, geçmiş taban puanları",
+};
+
 export function pageMeta(title: string, description: string, path: string): Metadata {
   const url = SITE.url + path;
   return {
     title, description, alternates: { canonical: url },
-    openGraph: { title, description, url, siteName: SITE.name, locale: "tr_TR", type: "website", images: [{ url: `${SITE.url}/og.png`, width: 1200, height: 630, alt: SITE.name }] },
-    twitter: { card: "summary_large_image", title, description, images: [`${SITE.url}/og.png`] },
+    openGraph: { title, description, url, siteName: SITE.name, locale: "tr_TR", type: "website", images: [OG_GORSEL] },
+    twitter: { card: "summary_large_image", title, description, images: [OG_GORSEL] },
   };
 }
