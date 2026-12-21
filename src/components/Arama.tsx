@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, BookOpen, Bot, Calculator, FileSearch, LayoutGrid, 
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { TERCIH_SINIRI, depodanOku, puanYaz, useListe, yaz } from "@/lib/store";
-import { liste, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
+import { bekleyenleriYaz, liste, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import {
   ACIK, SEVIYE, SEVIYELER, SONUC, donemAdi, kadrolar, ogrenimKodu, okunur, puanDurumu, puanOku, sade, sayi, taban, ydsKodlari,
   type Donem, type Kadro, type Seviye,
@@ -37,15 +37,13 @@ const kayitliPuan = (s: Seviye) => {
   const p = depodanOku<Partial<Record<Seviye, number>>>("puan", {})[s];
   return p == null ? "" : String(p).replace(".", ",");
 };
-/** Ortak liste() çoklu değerleri virgülden böler; adında virgül geçen kurumlar (ör. "ÇEVRE, ŞEHİRCİLİK…") bölünmesin diye
- *  virgül adreste U+201A (‚) ile yazılır, okurken geri çevrilir */
-const VIRGUL = "\u201A";
-const virgulYaz = (l: string[]) => l.map((x) => x.replaceAll(",", VIRGUL));
-const virgulOku = (l: string[]) => l.map((x) => x.replaceAll(VIRGUL, ","));
+/** Virgüllü adlar artık ortak urlDurum'da tekrarlı parametreyle tutulur. Eski paylaşılmış bağlantılarda virgül
+ *  U+201A (‚) ile yazılmıştı; onları okurken geri çevir */
+const virgulOku = (l: string[]) => l.map((x) => x.replaceAll("\u201A", ","));
 const KODLAYICI: UrlKodlayici<Durum> = {
   yaz: (d) => ({
     d: d.d, puan: puanOku(d.puan) === null ? undefined : String(puanOku(d.puan)), q: d.q.trim() || undefined,
-    il: virgulYaz(d.il), kurum: virgulYaz(d.kurum), unvan: virgulYaz(d.unvan), ist: virgulYaz(d.ist), kod: d.kod,
+    il: d.il, kurum: d.kurum, unvan: d.unvan, ist: d.ist, kod: d.kod,
     donem: d.donem === SONUC ? "sonuc" : undefined, sira: d.sira === "puan" ? undefined : d.sira,
     yon: d.yon === varsayilanYon(d.sira) ? undefined : d.yon,
     genel: d.genel ? undefined : "0", uygun: d.uygun ? undefined : "0", yalniz: d.yalniz ? "1" : undefined, yds: d.yds ? "gizle" : undefined,
@@ -230,13 +228,12 @@ export function Arama() {
   const kodSecimi = useMemo(() => ({ secili: d.kod, degistir: (k: string) => { setD((o) => ({ ...o, kod: cevir(o.kod, k) })); setAdet(SAYFA); } }), [d.kod, setD]);
   const ayrintiAc = (k: Kadro) => {
     if (!d.ayrinti || !acikKadro) {
-      // Geri tuşu ayrıntıyı kapatsın: güncel durumu (250 ms'lik gecikmeli yazımı beklemeden) adrese yaz, ayrıntılı adresi yeni kayıt olarak ekle
-      const q = new URLSearchParams();
-      for (const [a, v] of Object.entries(KODLAYICI.yaz({ ...d, ayrinti: null }))) { const x = Array.isArray(v) ? v.join(",") : v; if (x) q.set(a, x); }
-      const yol = location.pathname, once = q.toString().replaceAll("%2C", ",");
-      history.replaceState(history.state, "", once ? `${yol}?${once}` : yol);
-      q.set("ayrinti", k.kod);
-      history.pushState(history.state, "", `${yol}?${q.toString().replaceAll("%2C", ",")}`);
+      // Geri tuşu ayrıntıyı kapatsın: bekleyen (250 ms) filtre yazımını hemen adrese geçir, ayrıntılı adresi yeni kayıt olarak ekle.
+      // Tekrarlı parametreler (virgüllü kurum adları) searchParams.set ile korunur
+      bekleyenleriYaz();
+      const u = new URL(location.href);
+      u.searchParams.set("ayrinti", k.kod);
+      history.pushState(history.state, "", u.pathname + u.search.replaceAll("%2C", ","));
       itildi.current = true;
     }
     setD((o) => ({ ...o, ayrinti: k.kod }));
