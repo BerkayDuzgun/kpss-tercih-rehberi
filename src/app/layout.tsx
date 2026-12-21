@@ -23,8 +23,11 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#102438" };
 
-const ALT = [["/kpss-nasil-isler/", "KPSS nasıl işler?"], ["/kadro-robotu/", "Kadro robotu"], ["/puan-hesapla/", "Net hesapla"], ["/nitelik-kodlari/", "Nitelik kodları"], ["/kurum/", "Kurumlar"], ["/unvan/", "Unvanlar"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"],
+const ALT = [["/kpss-nasil-isler/", "KPSS nasıl işler?"], ["/kadro-robotu/", "Kadro robotu"], ["/puan-hesapla/", "Net hesapla"], ["/nitelik-kodlari/", "Nitelik kodları"], ["/kurum/", "Kurumlar"], ["/unvan/", "Unvanlar"], ["/il/", "İller"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"],
   ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
+
+/** Kardeş siteler (aynı ekibin bağımsız rehberleri); sabit https alan adları */
+const KARDES = [["https://universiteyolu.com", "Üniversite Yolu", "YKS tercih"], ["https://liseyolu.com.tr", "Lise Yolu", "LGS tercih"]] as const;
 
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
@@ -38,6 +41,8 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
         <footer className="yazdirma mt-8 border-t border-cizgi bg-kart px-4 py-5 text-sm text-soluk">
           <div className="mx-auto max-w-7xl">
             <nav aria-label="Alt bilgi" className="flex flex-wrap gap-x-5">{ALT.map(([h, a]) => <Link key={h} href={h} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center hover:text-lacivert hover:underline">{a}</Link>)}</nav>
+            <nav aria-label="Diğer rehberler" className="mt-2 flex flex-wrap items-center gap-x-5 border-t border-cizgi pt-2"><span className="etiket">Diğer rehberler</span>
+              {KARDES.map(([h, a, d]) => <a key={h} href={h} className="inline-flex min-h-11 items-center hover:text-lacivert hover:underline">{a}<span className="ml-1.5 text-xs">· {d}</span></a>)}</nav>
             <div className="mt-3 flex items-start gap-3 border-t border-cizgi pt-3"><BrandLogo tur="amblem" ton="acik" boyut={28} /><p className="max-w-3xl">{SITE.name} bağımsız bir bilgi aracıdır; ÖSYM veya kadro ilan eden kurumlarla resmî bağı yoktur. Tercihler yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır. Veri: ÖSYM KPSS-2026/2 tercih kılavuzu tabloları, KPSS-2026/1 ve KPSS-2025/2 yerleştirme puanları.</p></div>
           </div>
         </footer>

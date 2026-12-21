@@ -39,7 +39,8 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
 /** Sayfalar: önce ağ; ağ yoksa ya da çok yavaşsa kayıtlı kopya, o da yoksa çevrimdışı sayfa */
 async function sayfa(istek) {
   const c = await caches.open(KABUK), yol = new URL(istek.url).pathname;
-  const ag = fetch(istek); // kayıtlı sayfa üzerine yazılmaz: önbellekteki sayfa ve veri hep aynı sürümün takımıdır
+  // no-cache: sunucu önbellek başlığı göndermese de tarayıcı önbelleğindeki eski sayfa yeni veriyle karışmaz (her seferinde doğrulanır)
+  const ag = fetch(istek, { cache: "no-cache" }); // kayıtlı sayfa üzerine yazılmaz: önbellekteki sayfa ve veri hep aynı sürümün takımıdır
   const kayitli = await c.match(yol);
   try {
     if (!kayitli) return await ag;

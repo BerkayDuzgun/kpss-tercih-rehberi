@@ -34,7 +34,8 @@ export function Baglar({ baslik, baglar, aciklama }: { baslik: string; baglar: B
     <section className="mt-8">
       <h2 className="text-lg font-semibold text-lacivert">{baslik}</h2>
       {aciklama && <p className="mt-1 text-sm text-soluk">{aciklama}</p>}
-      <ul className="mt-3 flex flex-wrap gap-2">{baglar.map((b) => <li key={b.href} className="max-w-full"><Link href={b.href} prefetch={false} className="cip gecis whitespace-normal hover:border-lacivert">{b.ad}{b.n ? <span className="font-mono text-xs text-soluk">{sayi(b.n)}</span> : null}</Link></li>)}</ul>
+      {/* Düz HTML: bağlantı listesi RSC verisinde ikinci kez yer tutmasın (bkz. Satirlar) */}
+      <ul className="ciplar" dangerouslySetInnerHTML={{ __html: baglar.map((b) => `<li><a class="cip gecis whitespace-normal hover:border-lacivert" href="${SITE.base}${b.href}">${kac(b.ad)}${b.n ? `<small>${sayi(b.n)}</small>` : ""}</a></li>`).join("") }} />
     </section>
   );
 }
@@ -74,11 +75,11 @@ const Satirlar = ({ html }: { html: string[] }) => <ul className="satirlar yuzey
 const sirala = <T extends { il: string; unvan: string; kod: string }>(l: T[]) => [...l].sort((a, b) => a.il.localeCompare(b.il, "tr") || a.unvan.localeCompare(b.unvan, "tr") || a.kod.localeCompare(b.kod));
 
 /** Kurum, unvan ve nitelik kodu sayfalarının ortak veri bölümü. alan null ise satırda kurum ve unvan birlikte yazılır */
-export function KadroBolumleri({ g, alan, sorgu }: { g: Grup; alan: "kurum" | "unvan" | null; sorgu: (s: Seviye, donem: string) => string }) {
+export function KadroBolumleri({ g, alan, sorgu, satir = SATIR }: { g: Grup; alan: "kurum" | "unvan" | null; sorgu: (s: Seviye, donem: string) => string; satir?: number }) {
   const ozetler = donemOzetleri(g);
   const gecmis: (Kadro | Gecmis)[] = g.sonuc.length ? g.sonuc : g.onceki;
   const gecmisDonem = gecmis[0]?.donem;
-  const sinir = pay(g.acik, SATIR), sinirS = pay(gecmis, SATIR_SONUC);
+  const sinir = pay(g.acik, satir), sinirS = pay(gecmis, Math.round(satir * SATIR_SONUC / SATIR));
   return (
     <>
       {g.acik.length > 0 && <section className="mt-8">
@@ -92,7 +93,7 @@ export function KadroBolumleri({ g, alan, sorgu }: { g: Grup; alan: "kurum" | "u
               <h3 className="font-semibold">{SEVIYE[s].ad} (KPSS{SEVIYE[s].puan}) <span className="text-sm font-normal text-soluk">{sayi(l.length)} kadro kodu</span></h3>
               <Satirlar html={l.slice(0, sinir).map((k) => acikSatir(k, alan))} />
               <p className="mt-2"><Link href={sorgu(s, ACIK)} prefetch={false} className="dg-sade">{l.length > sinir ? `${sayi(l.length)} kadronun tümünü aramada göster` : "Aramada süzün ve karşılaştırın"}</Link>
-                {l.length > sinir && <span className="ml-2 text-sm text-soluk">Burada il sırasıyla ilk {sinir} kadro var.</span>}</p>
+                {l.length > sinir && <span className="ml-2 text-sm text-soluk">Burada {alan === null && g.acik.every((k) => k.il === g.acik[0]!.il) ? "unvan" : "il"} sırasıyla ilk {sinir} kadro var.</span>}</p>
             </div>);
         })}
       </section>}
@@ -117,11 +118,12 @@ export function KadroBolumleri({ g, alan, sorgu }: { g: Grup; alan: "kurum" | "u
             </div>);
         })}
       </section>}
-      <p className="mt-6 text-xs text-soluk">Kaynak: ÖSYM KPSS-2026/2 tercih kılavuzu kadro tabloları; KPSS-2026/1 ve KPSS-2025/2 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar. Kadro Yolu ÖSYM&apos;nin resmî sitesi değildir; tercih yapmadan önce kılavuzu kontrol ediniz.</p>
+      <p className="mt-8"><Link href="/kpss-nasil-isler/#tercih" prefetch={false} className="inline-flex min-h-11 items-center font-medium text-lacivert underline underline-offset-4">KPSS tercihi nasıl yapılır? Adım adım rehber</Link></p>
+      <p className="mt-2 text-xs text-soluk">Kaynak: ÖSYM KPSS-2026/2 tercih kılavuzu kadro tabloları; KPSS-2026/1 ve KPSS-2025/2 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar. Kadro Yolu ÖSYM&apos;nin resmî sitesi değildir; tercih yapmadan önce kılavuzu kontrol ediniz.</p>
     </>
   );
 }
 
 /** Aramada tek değerli süzgeç; virgüllü adlar tekrarlı parametre biçiminde yazılır (bkz. lib/urlDurum) */
-export const aramaAdresi = (alan: "kurum" | "unvan" | "kod", deger: string) => (s: Seviye, donem: string) =>
+export const aramaAdresi = (alan: "kurum" | "unvan" | "kod" | "il", deger: string) => (s: Seviye, donem: string) =>
   `/?d=${s}&${alan}=${encodeURIComponent(deger)}${deger.includes(",") ? `&${alan}=` : ""}${donem === ACIK ? "" : "&donem=sonuc"}${alan === "kod" ? "&genel=0" : ""}`;

@@ -9,7 +9,7 @@ export const generateStaticParams = () => [...unvanlar.keys()].map((slug) => ({ 
 type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const g = unvanlar.get((await params).slug)!;
-  return pageMeta(sigan(60, `${g.ad} KPSS taban puanları ve kadroları 2026 – Kadro Yolu`, `${g.ad} KPSS taban puanları 2026 – Kadro Yolu`, `${g.ad} KPSS taban puanları 2026`, `${g.ad} KPSS taban puanları`, `${g.ad} KPSS`),
+  return pageMeta(sigan(60, `${g.ad} kadroları ve KPSS taban puanları 2026 – Kadro Yolu`, `${g.ad} kadroları ve KPSS taban puanları 2026`, `${g.ad} KPSS kadroları ve taban puanları`, `${g.ad} KPSS taban puanları 2026`, `${g.ad} KPSS taban puanları`, `${g.ad} KPSS`),
     aciklama(g, `${g.ad} kadroları`), `/unvan/${g.slug}/`);
 }
 export default async function Sayfa({ params }: P) {
@@ -22,6 +22,7 @@ export default async function Sayfa({ params }: P) {
       <p className="mt-3 leading-relaxed">{ozet(g, "bu unvanda").join(" ")}</p>
       <KadroBolumleri g={g} alan="unvan" sorgu={aramaAdresi("unvan", ham)} />
       <Baglar baslik="Bu unvanda kadro açan kurumlar" baglar={ilgili(g, "kurum", 20)} />
+      <Baglar baslik="Bu unvanda kadro açılan iller" baglar={ilgili(g, "il", 12)} />
       <KodBaglari baslik="En çok aranan nitelik kodları" baglar={ilgiliKodlar(g, 10)} />
       <Baglar baslik="Diğer unvanlar" baglar={[...unvanlar.values()].filter((x) => x.slug !== g.slug && x.acik.length).sort((a, b) => b.acik.length - a.acik.length).slice(0, 10).map((x) => ({ href: `/unvan/${x.slug}/`, ad: x.ad }))} />
     </article>

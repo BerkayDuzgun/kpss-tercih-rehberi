@@ -11,7 +11,7 @@ export const SITE = {
   adClient: REKLAM_ETKIN ? REKLAM_ISTEMCI : "",
 };
 
-export const PAGES = ["/", "/kadro-robotu/", "/puan-hesapla/", "/kpss-nasil-isler/", "/tercihlerim/", "/nitelik-kodlari/", "/kurum/", "/unvan/", "/sss/", "/hakkinda/", "/iletisim/",
+export const PAGES = ["/", "/kadro-robotu/", "/puan-hesapla/", "/kpss-nasil-isler/", "/tercihlerim/", "/nitelik-kodlari/", "/kurum/", "/unvan/", "/il/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
 // Paylaşım görseli. Kimlik (amblem, ad, KPSS) ortadaki 630x630 karede durur: WhatsApp küçük önizlemesi

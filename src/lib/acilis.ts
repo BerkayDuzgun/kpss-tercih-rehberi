@@ -26,7 +26,7 @@ export const VERI_TARIHI = (JSON.parse(readFileSync(join(process.cwd(), "data/ra
 
 export interface Grup { slug: string; ad: string; acik: Kadro[]; sonuc: Kadro[]; onceki: Gecmis[] }
 const bos = (slug: string, ad: string): Grup => ({ slug, ad, acik: [], sonuc: [], onceki: [] });
-function grupla(alan: "kurum" | "unvan"): Map<string, Grup> {
+function grupla(alan: "kurum" | "unvan" | "il"): Map<string, Grup> {
   const m = new Map<string, Grup>();
   const al = (ad: string) => {
     const s = slug(ad), g = m.get(s) ?? bos(s, okunur(ad));
@@ -38,6 +38,10 @@ function grupla(alan: "kurum" | "unvan"): Map<string, Grup> {
   return new Map([...m].sort(([, a], [, b]) => a.ad.localeCompare(b.ad, "tr")));
 }
 export const kurumlar = grupla("kurum"), unvanlar = grupla("unvan");
+/** İl sayfası yalnızca açık dönemde en az IL_ESIK kadro kodu olan illere açılır (ince içerik olmasın) */
+export const IL_ESIK = 15;
+export const iller = new Map([...grupla("il")].filter(([, g]) => g.acik.length >= IL_ESIK));
+export const ilSayisi = new Set(kadroListesi.filter((k) => k.donem === ACIK).map((k) => k.il)).size;
 
 const yalin = (t: string | undefined) => (t ?? "").replace(/\s+/g, "").replace(/\.$/, "");
 /** Kodun dönem dönem resmî metni; art arda aynı olanlar birleştirilir (yeniden eskiye) */
@@ -95,7 +99,8 @@ export function ozet(g: Grup, konu: string): string[] {
   } else c.push(`KPSS-2026/2 tercih döneminde ${konu} kadro ilan edilmedi; aşağıda önceki dönemlerin sonuçları yer alıyor.`);
   const o = donemOzetleri(g), sonDonem = o.some((x) => x.donem === SONUC && x.min !== null) ? SONUC : GECMIS;
   const p = o.filter((x) => x.donem === sonDonem && x.min !== null);
-  if (p.length) c.push(`KPSS-${sonDonem.replace("-", "/")} yerleştirmesinde en düşük puan ${p.map((x) => `${SEVIYE[x.seviye].ad.toLocaleLowerCase("tr-TR")} düzeyinde ${puan(x.min)}`).join(", ")} oldu.`);
+  const once = (x: DonemOzeti) => sonDonem === SONUC ? o.find((y) => y.donem === GECMIS && y.seviye === x.seviye && y.min !== null) : undefined;
+  if (p.length) c.push(`KPSS-${sonDonem.replace("-", "/")} yerleştirmesinde en düşük puan ${p.map((x) => `${SEVIYE[x.seviye].ad.toLocaleLowerCase("tr-TR")} düzeyinde ${puan(x.min)}${once(x) ? ` (2025/2'de ${puan(once(x)!.min)})` : ""}`).join(", ")} oldu.`);
   return c;
 }
 
@@ -111,9 +116,9 @@ const say = <K,>(l: K[]) => [...l.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1)
 export interface Bag { href: string; ad: string; n?: number }
 const hepsi = (g: Grup) => [...g.acik, ...g.sonuc, ...g.onceki];
 /** İlgili sayfalar: önce açık dönemde en çok geçenler, açık kadro yoksa önceki dönemlerdekiler */
-export function ilgili(g: Grup, alan: "kurum" | "unvan", sinir: number): Bag[] {
-  const kaynak = g.acik.length ? g.acik : hepsi(g);
-  return say(kaynak.map((x) => slug(x[alan]))).slice(0, sinir).map(([s, n]) => ({ href: `/${alan}/${s}/`, ad: (alan === "kurum" ? kurumlar : unvanlar).get(s)!.ad, n }));
+export function ilgili(g: Grup, alan: "kurum" | "unvan" | "il", sinir: number): Bag[] {
+  const kaynak = g.acik.length ? g.acik : hepsi(g), m = alan === "kurum" ? kurumlar : alan === "unvan" ? unvanlar : iller;
+  return say(kaynak.map((x) => slug(x[alan]))).filter(([s]) => m.has(s)).slice(0, sinir).map(([s, n]) => ({ href: `/${alan}/${s}/`, ad: m.get(s)!.ad, n }));
 }
 export function ilgiliKodlar(g: Grup, sinir: number): (Bag & { kod: string })[] {
   const kaynak = g.acik.length ? g.acik : hepsi(g);

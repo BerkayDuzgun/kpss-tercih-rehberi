@@ -125,8 +125,9 @@ export function TercihListesi() {
                       <p className="leading-snug font-semibold text-lacivert">{okunur(k.unvan)}</p>
                       <p className="mt-0.5 text-sm leading-snug text-soluk">{okunur(k.kurum)}</p>
                     </div>
-                    <div className="col-span-2 mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 border-t border-cizgi pt-2 lg:contents">
-                      <div className="min-w-0 text-sm">
+                    {/* Telefonda il/ilçe kendi satırında: yan yana üç sütunda durum rozeti il sütununu tek harfe eziyordu (360 px) */}
+                    <div className="col-span-2 mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-cizgi pt-2 lg:contents">
+                      <div className="col-span-2 min-w-0 text-sm lg:col-span-1">
                         <span className="etiket block lg:hidden">İl / ilçe</span>
                         {yer(k)}<span className="block text-xs text-soluk tabular-nums">{sayi(k.adet)} kadro</span>
                       </div>

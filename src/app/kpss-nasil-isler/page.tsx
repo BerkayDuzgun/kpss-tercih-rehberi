@@ -8,8 +8,8 @@ import { TestIstatistik } from "@/components/NetHesap";
 import { P3_AGIRLIK, PUAN_TAHMINI_YOK, TESTLER, TEST_ADI, hesapVerisiMi } from "@/lib/hesap";
 import hesapJson from "../../../public/data/hesap.json";
 
-export const metadata = pageMeta("KPSS nasıl işler? Sınavdan atamaya 7 adım – Kadro Yolu",
-  "KPSS puanı, P3/P93/P94 puan türleri, nitelik kodları, 30 tercih, yerleştirme ve atama: ÖSYM kılavuzundaki maddelerle adım adım.", "/kpss-nasil-isler/");
+export const metadata = pageMeta("KPSS nasıl işler, tercih nasıl yapılır? 7 adım – Kadro Yolu",
+  "KPSS tercihi nasıl yapılır? Puan türleri, nitelik kodları, 30 tercih, yerleştirme ve atama: ÖSYM kılavuzundaki maddelerle adım adım.", "/kpss-nasil-isler/");
 
 /* Resmî adresler: scripts/sources.json ve data/raw/manifest.json kayıtlarından ya da kılavuz metninden alınmıştır. */
 const KILAVUZ = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf";
@@ -101,7 +101,7 @@ const ADIMLAR: Bolum[] = [
     </>,
   },
   {
-    no: 5, kisa: ["Tercih", "(en çok 30)"], id: "tercih", baslik: "Tercih: en fazla 30 kadro, istek sıranızla",
+    no: 5, kisa: ["Tercih", "(en çok 30)"], id: "tercih", baslik: "KPSS tercihi nasıl yapılır: en fazla 30 kadro, istek sıranızla",
     ozet: "Tercihler ÖSYM Aday İşlemleri Sistemi'nden internetle yapılır.",
     govde: <>
       <p>En fazla 30 kadro veya pozisyonu istek sıranıza göre yazarsınız; yalnızca elektronik ortamda yapılan tercihler geçerlidir (madde 3.4). Tercihler ÖSYM&apos;nin internet sayfasındaki Aday İşlemleri alanından gönderilir (madde 3.5) ve tercih süresi bitene kadar <Dis href={AIS}>ais.osym.gov.tr</Dis> adresinden değiştirilebilir (madde 3.3). Mezun olduğunuz alan kadronun nitelikleriyle uyumlu değilse sistem o tercihi onaylamanıza izin vermez (madde 3.6).</p>

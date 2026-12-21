@@ -22,6 +22,7 @@ export default async function Sayfa({ params }: P) {
       <p className="mt-3 leading-relaxed">{ozet(g, "bu kurumda").join(" ")}</p>
       <KadroBolumleri g={g} alan="kurum" sorgu={aramaAdresi("kurum", ham)} />
       <Baglar baslik="Bu kurumdaki unvanlar" baglar={ilgili(g, "unvan", 20)} />
+      <Baglar baslik="Bu kurumun kadro açtığı iller" baglar={ilgili(g, "il", 12)} />
       <KodBaglari baslik="En çok aranan nitelik kodları" baglar={ilgiliKodlar(g, 10)} />
       <Baglar baslik="Benzer unvanlarda kadro açan kurumlar" baglar={benzerKurumlar(g, 8)} />
     </article>

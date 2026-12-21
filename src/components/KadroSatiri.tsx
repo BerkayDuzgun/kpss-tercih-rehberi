@@ -18,9 +18,11 @@ const aralik = (k: Kadro) => (k.donem === SONUC ? { min: k.min, max: k.max } : {
 function KodOzeti({ k }: { k: Kadro }) {
   const { secili } = useKodSecimi();
   const { ogrenim, sart } = kodGrubu(k.nitelik);
+  // Seçtiğiniz kodlar öne alınır: “+7 kod” içinde kalıp eşleşmenin nedeni görünmez olmasın
+  const once = (l: string[]) => [...l.filter((n) => secili.includes(n)), ...l.filter((n) => !secili.includes(n))];
   const satir = (ad: string, l: string[], bag: string) => l.length > 0 && (
     <p className="text-sm leading-6"><span className="mr-1.5 text-xs font-medium text-soluk">{ad}:</span>
-      {l.slice(0, GOSTERILEN_KOD).map((n, i) => <span key={n}>{i > 0 && <span className="text-xs text-soluk"> {bag} </span>}
+      {once(l).slice(0, GOSTERILEN_KOD).map((n, i) => <span key={n}>{i > 0 && <span className="text-xs text-soluk"> {bag} </span>}
         <span className={`font-mono font-semibold ${secili.includes(n) ? "bg-bronz-zemin text-bronz" : ""}`}>{n}</span></span>)}
       {l.length > GOSTERILEN_KOD && <span className="text-xs text-soluk"> +{l.length - GOSTERILEN_KOD} kod</span>}</p>);
   return <div className="min-w-0">{satir("Öğrenim", ogrenim, "veya")}{satir("Şart", sart, "ve")}</div>;

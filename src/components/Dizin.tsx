@@ -4,12 +4,12 @@ import { SITE } from "@/lib/site";
 import { GezinmeYolu, kac } from "./Acilis";
 
 /** Kurum ve unvan dizini: baş harfe göre bölünmüş bağlantı listesi */
-export function DizinSayfasi({ tur, baslik, giris, gruplar }: { tur: "kurum" | "unvan"; baslik: string; giris: string; gruplar: Grup[] }) {
+export function DizinSayfasi({ tur, baslik, giris, gruplar }: { tur: "kurum" | "unvan" | "il"; baslik: string; giris: string; gruplar: Grup[] }) {
   const harf = new Map<string, Grup[]>();
   for (const g of gruplar) { const h = g.ad[0]!.toLocaleUpperCase("tr-TR"); harf.set(h, [...(harf.get(h) ?? []), g]); }
   return (
     <div className="mx-auto max-w-4xl px-4 py-4">
-      <GezinmeYolu yol={[["/", "Kadro ara"], [`/${tur}/`, tur === "kurum" ? "Kurumlar" : "Unvanlar"]]} />
+      <GezinmeYolu yol={[["/", "Kadro ara"], [`/${tur}/`, tur === "kurum" ? "Kurumlar" : tur === "unvan" ? "Unvanlar" : "İller"]]} />
       <h1 className="mt-2 text-2xl font-bold text-lacivert md:text-3xl">{baslik}</h1>
       <p className="mt-3 text-soluk">{giris}</p>
       {[...harf].map(([h, l]) => (
