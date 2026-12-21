@@ -7,7 +7,7 @@ const KUTU = { stroke: "var(--cizgi-koyu)", fill: "var(--kart)" } as const;
 const OK = "var(--soluk)";
 
 function Numara({ x, y, no }: { x: number; y: number; no: number }) {
-  return <text x={x} y={y} textAnchor="middle" fontSize="11" fontWeight="600" letterSpacing="1" fill="var(--bronz-parlak)" className="font-mono">{String(no).padStart(2, "0")}</text>;
+  return <text x={x} y={y} textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--lacivert)" className="font-mono">{no}</text>;
 }
 
 /* Masaüstü: yedi kutu yan yana */
@@ -21,7 +21,7 @@ function Yatay({ adimlar }: { adimlar: Adim[] }) {
         const cx = x + w / 2;
         return (
           <g key={a.no}>
-            <rect x={x + 0.5} y={y + 0.5} width={w - 1} height={h - 1} {...KUTU} strokeWidth="1" />
+            <rect x={x + 0.5} y={y + 0.5} width={w - 1} height={h - 1} rx="6" {...KUTU} strokeWidth="1" />
             <Numara x={cx} y={y + 24} no={a.no} />
             <text x={cx} y={y + (a.kisa[1] ? 48 : 56)}textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--metin)">{a.kisa[0]}</text>
             {a.kisa[1] && <text x={cx} y={y + 65} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--metin)">{a.kisa[1]}</text>}
@@ -46,7 +46,7 @@ function Dikey({ adimlar }: { adimlar: Adim[] }) {
         const etiket = a.kisa[1] ? `${a.kisa[0]} ${a.kisa[1]}` : a.kisa[0];
         return (
           <g key={a.no}>
-            <rect x="0.5" y={y + 0.5} width={w - 1} height={h - 1} {...KUTU} strokeWidth="1" />
+            <rect x="0.5" y={y + 0.5} width={w - 1} height={h - 1} rx="6" {...KUTU} strokeWidth="1" />
             <line x1="44" y1={y + 8} x2="44" y2={y + h - 8} stroke="var(--cizgi)" strokeWidth="1" />
             <Numara x={22} y={y + h / 2 + 4} no={a.no} />
             <text x="58" y={y + h / 2 + 5} fontSize="14" fontWeight="600" fill="var(--metin)">{etiket}</text>
@@ -62,7 +62,7 @@ function Dikey({ adimlar }: { adimlar: Adim[] }) {
 
 export function SurecSemasi({ adimlar }: { adimlar: Adim[] }) {
   return (
-    <figure className="my-6 border border-cizgi bg-kart-2 p-3 md:p-4">
+    <figure className="yuzey my-6 p-3 md:p-4">
       <Dikey adimlar={adimlar} />
       <Yatay adimlar={adimlar} />
     </figure>

@@ -55,9 +55,9 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
         {["Bilgisayar Mühendisliği", "B sınıfı ehliyet", "Hemşirelik", "Muhasebe", "Güvenlik"].map((x) => (
           <button key={x} className="cip" onClick={() => setQ(x)}>{x}</button>))}
       </div>}
-      <p aria-live="polite" className="mt-3 text-sm text-soluk">{yukleniyor ? "Kodlar yükleniyor…" : hata ? "Kodlar yüklenemedi; bağlantınızı kontrol edin." : `${sayi(sonuc.length)} kod`}</p>
+      <p aria-live="polite" className="mt-3 text-sm text-soluk">{yukleniyor ? "Kodlar yükleniyor…" : hata ? "Kodlar yüklenemedi; bağlantınızı kontrol edin." : <><b className="font-mono text-metin">{sayi(sonuc.length)}</b> kod</>}</p>
       <ul className="mt-2 divide-y divide-cizgi border-y border-cizgi">
-        {yukleniyor && Array.from({ length: 5 }, (_, i) => <li key={i} className="h-16 bg-zemin motion-safe:animate-pulse" />)}
+        {yukleniyor && Array.from({ length: 5 }, (_, i) => <li key={i} className="my-1 h-16 rounded-md bg-zemin motion-safe:animate-pulse" />)}
         {sonuc.slice(0, adet).map((r) => {
           const var_ = secili.includes(r.kod);
           return (

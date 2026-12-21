@@ -30,9 +30,22 @@ function sorgu(d: Record<string, string | string[] | undefined>) {
   return q ? `?${q}` : "";
 }
 
+/** Henüz adrese yazılmamış (250 ms bekleyen) değişiklikler */
+const bekleyen = new Set<() => void>();
+/** Bekleyen tüm durumları hemen adrese yazar; pushState'ten (ör. ayrıntı açmadan) önce çağırın */
+export function bekleyenleriYaz() {
+  for (const f of [...bekleyen]) f();
+}
+if (typeof window !== "undefined") {
+  // Tıklama/dokunma ayrıntı açabilir: önce son filtre adrese geçsin ki geri tuşu onu kaybetmesin
+  window.addEventListener("pointerdown", bekleyenleriYaz, true);
+  window.addEventListener("keydown", (e) => e.key === "Enter" && bekleyenleriYaz(), true);
+  window.addEventListener("pagehide", bekleyenleriYaz);
+}
+
 /**
  * useState gibi çalışır; ilk çizimde varsayılanı döndürür (statik derleme ile uyumlu),
- * ardından adresteki parametreleri okur. Değişiklikler 250 ms sonra geçmişi kirletmeden
+ * ardından adresteki parametreleri okur. Değişiklikler 250 ms sonra (tıklama/Enter/sayfadan çıkışta hemen) geçmişi kirletmeden
  * (replaceState) adrese yazılır. Geri/ileri tuşlarında durum adresten yeniden okunur.
  */
 export function useUrlDurum<T>(varsayilan: T, k: UrlKodlayici<T>) {
@@ -49,11 +62,18 @@ export function useUrlDurum<T>(varsayilan: T, k: UrlKodlayici<T>) {
   }, []);
   useEffect(() => {
     if (!hazir) return;
-    const t = setTimeout(() => {
+    const yaz = () => {
+      clearTimeout(t);
+      bekleyen.delete(yaz);
       const yeni = location.pathname + sorgu(ref.current.k.yaz(d)) + location.hash;
       if (yeni !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", yeni);
-    }, 250);
-    return () => clearTimeout(t);
+    };
+    const t = setTimeout(yaz, 250);
+    bekleyen.add(yaz);
+    return () => {
+      clearTimeout(t);
+      bekleyen.delete(yaz);
+    };
   }, [d, hazir]);
   return [d, setD, hazir] as const;
 }

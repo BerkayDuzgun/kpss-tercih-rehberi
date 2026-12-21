@@ -11,7 +11,7 @@ const abonesiz = () => () => {};
 const useHazir = () => useSyncExternalStore(abonesiz, () => true, () => false);
 
 function Rozet({ n }: { n: number }) {
-  return n > 0 ? <b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-sm bg-bronz-parlak px-1 text-center text-xs leading-5 text-[#102438]">{n}</b> : null;
+  return n > 0 ? <b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-full bg-bronz-parlak px-1 text-center text-xs leading-5 text-[#102438]">{n}</b> : null;
 }
 
 /** Marka bandı: koyu lacivert, logo + menü + tercih sayacı. Ana sayfada araç paneli aynı renkte devam eder */
@@ -21,14 +21,14 @@ export function UstCubuk() {
     <Link className={`dg gecis rounded-none border-b-2 px-3 ${genis ? "hidden xl:inline-flex" : ""} ${yol === h ? "border-bronz-marka text-marka-metin" : "border-transparent text-marka-soluk hover:text-marka-metin"}`} href={h}
       aria-current={yol === h ? "page" : undefined}>{ad}</Link>);
   return (
-    <header className="yazdirma bg-marka text-marka-metin">
+    <header className="yazdirma border-b border-marka-cizgi bg-marka text-marka-metin">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4">
         <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="Kadro Yolu ana sayfa"><BrandLogo tur="tam" ton="koyu" boyut={28} /></Link>
         <nav aria-label="Ana menü" className="hidden md:flex">
           {bag("/", "Kadro ara")}{bag("/kadro-robotu/", "Kadro robotu")}{bag("/puan-hesapla/", "Puan hesapla")}{bag("/kpss-nasil-isler/", "KPSS nasıl işler?")}{bag("/nitelik-kodlari/", "Nitelik kodları", true)}{bag("/sss/", "SSS", true)}
         </nav>
         <Link href="/tercihlerim/" aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm border px-3 font-mono text-sm font-semibold ${yol.startsWith("/tercihlerim") ? "border-bronz-marka bg-bronz-marka text-[#102438]" : "border-marka-cizgi text-marka-metin hover:border-bronz-marka"}`}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 font-mono text-sm font-semibold ${yol.startsWith("/tercihlerim") ? "border-kart bg-kart text-lacivert" : "border-marka-cizgi text-marka-metin hover:border-bronz-marka"}`}
           aria-label={`Tercihlerim, ${n} / ${TERCIH_SINIRI}`}>
           <ClipboardList size={18} aria-hidden /><span className="hidden font-sans lg:inline">Tercihlerim</span>{n}/{TERCIH_SINIRI}</Link>
       </div>

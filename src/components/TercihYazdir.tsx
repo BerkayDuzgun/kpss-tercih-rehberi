@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { Kayit } from "@/lib/store";
-import { ACIK, SEVIYE, SEVIYELER, donemAdi, puan, tarih, yer, type Kadro, type Seviye } from "@/lib/veri";
+import { ACIK, SEVIYE, SEVIYELER, donemAdi, puan, tarih, okunur, yer, type Kadro, type Seviye } from "@/lib/veri";
 import { BrandLogo } from "./BrandLogo";
 
 const abone = () => () => {};
@@ -49,8 +49,8 @@ export function TercihYazdir({ liste, harita, puanlar }: {
                 <td className={hucre}>{i + 1}</td>
                 <td className={`${hucre} font-mono whitespace-nowrap`}>{x.kod}</td>
                 {k ? <>
-                  <td className={hucre}>{k.kurum}</td>
-                  <td className={hucre}>{k.unvan}</td>
+                  <td className={hucre}>{okunur(k.kurum)}</td>
+                  <td className={hucre}>{okunur(k.unvan)}</td>
                   <td className={hucre}>{yer(k)}</td>
                 </> : <td className={hucre} colSpan={3}>Güncel {donemAdi(ACIK)} tablolarında bulunamadı.</td>}
                 <td className={hucre}>{SEVIYE[x.s].puan}</td>

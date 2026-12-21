@@ -10,16 +10,17 @@ const bellek = new Map<string, { ham: string | null; deger: unknown }>();
 const sev = (x: unknown): x is Seviye => (SEVIYELER as readonly unknown[]).includes(x);
 /** Elle düzenlenmiş veya eski sürümden kalan kayıtlar arayüzü çökertmesin diye biçim denetimi */
 const GECERLI: Record<string, (x: unknown) => boolean> = {
-  liste: (x) => Array.isArray(x) && x.every((k) => !!k && typeof k.kod === "string" && sev(k.s)),
+  liste: (x) => Array.isArray(x),
   seviye: sev,
-  puan: (x) => !!x && typeof x === "object" && !Array.isArray(x)
-    && Object.entries(x).every(([k, v]) => sev(k) && typeof v === "number" && v >= 50 && v <= 100),
+  puan: (x) => !!x && typeof x === "object" && !Array.isArray(x),
   kodlar: (x) => Array.isArray(x) && x.every((k) => typeof k === "string"),
   cerez: (x) => x === "kabul" || x === "gerekli" || x === "bekliyor",
 };
 /** Tekrarlanan kodları ayıklar ve listeyi sınırda keser */
 const duzelt = (ad: string, x: unknown) => {
-  if (ad === "liste") { const g = new Set<string>(); return (x as Kayit[]).filter((k) => !g.has(k.kod) && !!g.add(k.kod)).slice(0, TERCIH_SINIRI); }
+  // Tek bozuk kayıt tüm listeyi silmesin: geçersiz öğeler ayıklanır, geçerliler korunur
+  if (ad === "liste") { const g = new Set<string>(); return (x as Kayit[]).filter((k) => !!k && typeof k.kod === "string" && sev(k.s) && !g.has(k.kod) && !!g.add(k.kod)).slice(0, TERCIH_SINIRI); }
+  if (ad === "puan") return Object.fromEntries(Object.entries(x as object).filter(([k, v]) => sev(k) && typeof v === "number" && v >= 50 && v <= 100));
   if (ad === "kodlar") return [...new Set(x as string[])];
   return x;
 };

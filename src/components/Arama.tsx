@@ -1,11 +1,11 @@
 "use client";
-import { ArrowDown, ArrowUp, FileSearch, LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Bot, Calculator, FileSearch, LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { TERCIH_SINIRI, depodanOku, puanYaz, useListe, yaz } from "@/lib/store";
 import { liste, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import {
-  ACIK, SEVIYE, SEVIYELER, SONUC, donemAdi, kadrolar, puanDurumu, puanOku, sade, sayi, taban, ydsKodlari,
+  ACIK, SEVIYE, SEVIYELER, SONUC, donemAdi, kadrolar, ogrenimKodu, okunur, puanDurumu, puanOku, sade, sayi, taban, ydsKodlari,
   type Donem, type Kadro, type Seviye,
 } from "@/lib/veri";
 import { AdSlot } from "./AdSlot";
@@ -37,10 +37,15 @@ const kayitliPuan = (s: Seviye) => {
   const p = depodanOku<Partial<Record<Seviye, number>>>("puan", {})[s];
   return p == null ? "" : String(p).replace(".", ",");
 };
+/** Ortak liste() çoklu değerleri virgülden böler; adında virgül geçen kurumlar (ör. "ÇEVRE, ŞEHİRCİLİK…") bölünmesin diye
+ *  virgül adreste U+201A (‚) ile yazılır, okurken geri çevrilir */
+const VIRGUL = "\u201A";
+const virgulYaz = (l: string[]) => l.map((x) => x.replaceAll(",", VIRGUL));
+const virgulOku = (l: string[]) => l.map((x) => x.replaceAll(VIRGUL, ","));
 const KODLAYICI: UrlKodlayici<Durum> = {
   yaz: (d) => ({
     d: d.d, puan: puanOku(d.puan) === null ? undefined : String(puanOku(d.puan)), q: d.q.trim() || undefined,
-    il: d.il, kurum: d.kurum, unvan: d.unvan, ist: d.ist, kod: d.kod,
+    il: virgulYaz(d.il), kurum: virgulYaz(d.kurum), unvan: virgulYaz(d.unvan), ist: virgulYaz(d.ist), kod: d.kod,
     donem: d.donem === SONUC ? "sonuc" : undefined, sira: d.sira === "puan" ? undefined : d.sira,
     yon: d.yon === varsayilanYon(d.sira) ? undefined : d.yon,
     genel: d.genel ? undefined : "0", uygun: d.uygun ? undefined : "0", yalniz: d.yalniz ? "1" : undefined, yds: d.yds ? "gizle" : undefined,
@@ -51,9 +56,12 @@ const KODLAYICI: UrlKodlayici<Durum> = {
     const sira = SIRALAR.some(([x]) => x === p.get("sira")) ? (p.get("sira") as SiraAnahtari) : "puan";
     const yon = p.get("yon") === "artan" || p.get("yon") === "azalan" ? (p.get("yon") as Yon) : varsayilanYon(sira);
     const pu = p.get("puan"), ay = p.get("ayrinti");
+    // Paylaşılan bağlantıyla gelen düzey ve puan diğer sayfalarda (robot, tercihlerim) da geçerli olsun
+    if (seviyeMi(s)) yaz("seviye", s);
+    if (pu !== null && puanOku(pu) !== null) puanYaz(d, puanOku(pu));
     return {
       d, puan: pu !== null && puanOku(pu) !== null ? pu.replace(".", ",") : kayitliPuan(d), q: p.get("q") ?? "",
-      il: liste(p, "il"), kurum: liste(p, "kurum"), unvan: liste(p, "unvan"), ist: liste(p, "ist"),
+      il: virgulOku(liste(p, "il")), kurum: virgulOku(liste(p, "kurum")), unvan: virgulOku(liste(p, "unvan")), ist: virgulOku(liste(p, "ist")),
       kod: liste(p, "kod").filter((k) => /^\d{4}$/.test(k)),
       donem: p.get("donem") === "sonuc" ? SONUC : ACIK, sira, yon,
       genel: p.get("genel") !== "0", uygun: p.get("uygun") !== "0", yalniz: p.get("yalniz") === "1", yds: p.get("yds") === "gizle",
@@ -117,16 +125,37 @@ function BosCizim() {
   );
 }
 
+/** Özet panelindeki dağılım şeridi: tabanın üstünde / altında / puanı olmayan satırların oranı */
+function Dagilim({ t }: { t: { ust: number; alt: number; yok: number } }) {
+  const top = t.ust + t.alt + t.yok;
+  if (!top) return null;
+  const p = (n: number) => `${(n / top) * 100}%`;
+  return (
+    <div className="mt-3 sm:mt-4">
+      <div role="img" aria-label={`Filtrelerinize uyan ${sayi(top)} satırın ${sayi(t.ust)} tanesinde tabanın üstünde, ${sayi(t.alt)} tanesinde altındasınız; ${sayi(t.yok)} satırda karşılaştırılacak puan yok`}
+        className="flex h-3 overflow-hidden rounded-full bg-marka-cizgi">
+        <span className="gecis h-full bg-[var(--marka-ustunde)]" style={{ width: p(t.ust) }} />
+        <span className="gecis h-full bg-[var(--marka-altinda)]" style={{ width: p(t.alt) }} />
+      </div>
+      <ul aria-hidden className="mt-2 hidden flex-wrap sm:flex gap-x-4 gap-y-1 text-xs text-marka-soluk">
+        <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[var(--marka-ustunde)]" />Üstünde <b className="font-mono text-marka-metin">{sayi(t.ust)}</b></li>
+        <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[var(--marka-altinda)]" />Altında <b className="font-mono text-marka-metin">{sayi(t.alt)}</b></li>
+        <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-marka-cizgi ring-1 ring-marka-soluk/40" />Puan yok <b className="font-mono text-marka-metin">{sayi(t.yok)}</b></li>
+      </ul>
+    </div>
+  );
+}
+
 function Coklu({ ad, hepsi, sayim, secili, sec }: { ad: string; hepsi: string[]; sayim: Map<string, number>; secili: string[]; sec: (x: string) => void }) {
   return (
     <div className="mb-5">
-      <label className="block text-sm font-semibold">{ad} <span className="font-mono text-xs font-normal text-soluk">({sayi(hepsi.length)} seçenek)</span>
+      <label className="block text-sm font-semibold">{ad} <span className="text-xs font-normal text-soluk">· {sayi(hepsi.length)} seçenek</span>
         <select className="alan mt-1 font-normal" value="" onChange={(e) => e.target.value && sec(e.target.value)}>
           <option value="">{secili.length ? "Başka seçenek ekleyin" : "Tümü"}</option>
-          {hepsi.filter((x) => !secili.includes(x)).map((x) => <option key={x} value={x}>{x} ({sayi(sayim.get(x) ?? 0)})</option>)}
+          {hepsi.filter((x) => !secili.includes(x)).map((x) => <option key={x} value={x}>{okunur(x)} ({sayi(sayim.get(x) ?? 0)})</option>)}
         </select></label>
       {secili.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{secili.map((x) => (
-        <button key={x} className="cip cip-giris" aria-pressed="true" onClick={() => sec(x)} aria-label={`${x} seçimini kaldır`}>{x}<X size={15} aria-hidden /></button>))}</div>}
+        <button key={x} className="cip cip-giris" aria-pressed="true" onClick={() => sec(x)} aria-label={`${okunur(x)} seçimini kaldır`}>{okunur(x)}<X size={15} aria-hidden /></button>))}</div>}
     </div>
   );
 }
@@ -149,7 +178,7 @@ function FiltreFormu({ d, guncelle, veri, sorgula }: { d: Durum; guncelle: (x: P
           <div className="mb-2 flex flex-wrap gap-1.5">{d.kod.map((k) => (
             <button key={k} className="kod cip-giris gap-1" data-secili="true" onClick={() => guncelle({ kod: cevir(d.kod, k) })} aria-label={`${k} kodunu filtreden çıkar`}>{k}<X size={14} aria-hidden /></button>))}</div></>}
         <button className="dg-sade w-full" onClick={sorgula}><FileSearch size={18} aria-hidden />Nitelik kodu sorgula</button>
-        {d.kod.length > 0 && <label className="mt-2 flex min-h-11 items-start gap-2 py-2 text-sm">
+        {d.kod.some(ogrenimKodu) && <label className="mt-2 flex min-h-11 items-start gap-2 py-2 text-sm">
           <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--bronz-parlak)]" checked={d.genel} onChange={(e) => guncelle({ genel: e.target.checked })} />
           <span>Her {sv.ad.toLocaleLowerCase("tr")} mezununa açık kadroları ({sv.genel}) da göster
             <span className="block text-xs text-soluk">Bölüm şartı aramayan, “{sv.genel}” kodlu kadrolar</span></span></label>}
@@ -159,7 +188,7 @@ function FiltreFormu({ d, guncelle, veri, sorgula }: { d: Durum; guncelle: (x: P
       <Coklu ad="Unvan" hepsi={s.unvan.hepsi} sayim={s.unvan.m} secili={d.unvan} sec={(x) => guncelle({ unvan: cevir(d.unvan, x) })} />
       <fieldset><legend className="mb-1 text-sm font-semibold">İstihdam şekli</legend>
         <div className="flex flex-wrap gap-1.5">{s.ist.hepsi.map((x) => (
-          <button key={x} className="cip gecis" aria-pressed={d.ist.includes(x)} onClick={() => guncelle({ ist: cevir(d.ist, x) })}>{x} <span className="font-mono text-xs opacity-75">{sayi(s.ist.m.get(x) ?? 0)}</span></button>))}</div>
+          <button key={x} className="cip gecis" aria-pressed={d.ist.includes(x)} onClick={() => guncelle({ ist: cevir(d.ist, x) })}>{okunur(x)} <span className="font-mono text-xs opacity-75">{sayi(s.ist.m.get(x) ?? 0)}</span></button>))}</div>
       </fieldset>
     </div>
   );
@@ -200,11 +229,14 @@ export function Arama() {
   const sirala = (s: SiraAnahtari) => setD((o) => ({ ...o, sira: s, yon: o.sira === s ? (o.yon === "artan" ? "azalan" : "artan") : varsayilanYon(s) }));
   const kodSecimi = useMemo(() => ({ secili: d.kod, degistir: (k: string) => { setD((o) => ({ ...o, kod: cevir(o.kod, k) })); setAdet(SAYFA); } }), [d.kod, setD]);
   const ayrintiAc = (k: Kadro) => {
-    if (!d.ayrinti) {
-      // Geri tuşu ayrıntıyı kapatsın: önce ayrıntılı adresi yeni bir geçmiş kaydı olarak ekle
-      const u = new URL(location.href);
-      u.searchParams.set("ayrinti", k.kod);
-      history.pushState(history.state, "", u);
+    if (!d.ayrinti || !acikKadro) {
+      // Geri tuşu ayrıntıyı kapatsın: güncel durumu (250 ms'lik gecikmeli yazımı beklemeden) adrese yaz, ayrıntılı adresi yeni kayıt olarak ekle
+      const q = new URLSearchParams();
+      for (const [a, v] of Object.entries(KODLAYICI.yaz({ ...d, ayrinti: null }))) { const x = Array.isArray(v) ? v.join(",") : v; if (x) q.set(a, x); }
+      const yol = location.pathname, once = q.toString().replaceAll("%2C", ",");
+      history.replaceState(history.state, "", once ? `${yol}?${once}` : yol);
+      q.set("ayrinti", k.kod);
+      history.pushState(history.state, "", `${yol}?${q.toString().replaceAll("%2C", ",")}`);
       itildi.current = true;
     }
     setD((o) => ({ ...o, ayrinti: k.kod }));
@@ -223,7 +255,7 @@ export function Arama() {
     const w = sade(fd.q).split(" ").filter(Boolean);
     if (w.length) k.push({ id: "q", ad: `“${fd.q.trim()}” aramasını`, test: (x) => w.every((y) => yakin(x.ara, y)), kaldir: () => guncelle({ q: "" }) });
     if (fd.kod.length) {
-      const genel = fd.genel ? sv.genel : null;
+      const genel = fd.genel && fd.kod.some(ogrenimKodu) ? sv.genel : null; // şart/belge kodu arayana şartsız kadrolar karışmasın
       k.push({ id: "kod", ad: "Nitelik kodlarını", test: (x) => x.nitelik.some((n) => fd.kod.includes(n) || n === genel), kaldir: () => guncelle({ kod: [] }) });
     }
     if (fd.yalniz) k.push({ id: "yalniz", ad: `“Yalnızca ${sv.genel}” süzgecini`, test: (x) => x.nitelik.includes(sv.genel), kaldir: () => guncelle({ yalniz: false }) });
@@ -233,14 +265,19 @@ export function Arama() {
     if (fd.unvan.length) k.push({ id: "unvan", ad: "Unvan seçimini", test: (x) => fd.unvan.includes(x.unvan), kaldir: () => guncelle({ unvan: [] }) });
     if (fd.ist.length) k.push({ id: "ist", ad: "İstihdam şeklini", test: (x) => fd.ist.includes(x.istihdam), kaldir: () => guncelle({ ist: [] }) });
     const a = puanOku(fd.puan);
-    if (fd.uygun && a !== null) k.push({ id: "uygun", ad: "“Puanıma uygun” süzgecini", test: (x) => { const t = taban(x); return t !== null && t <= a; }, kaldir: () => guncelle({ uygun: false }) });
+    if (fd.uygun && a !== null) k.push({ id: "uygun", ad: "“Puanıma uygun” süzgecini", test: (x) => { const t = taban(x); return t === null || t <= a; } /* karşılaştırılacak puanı olmayanlar gizlenmez */, kaldir: () => guncelle({ uygun: false }) });
     return k;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fd, yds, sv]);
 
   /** Puan süzgeci dışındaki tüm filtreler: özet şeridi “kaç kadroda tabanın üstündesiniz” sorusunu bunun üzerinden yanıtlar */
   const havuz = useMemo(() => (veri ?? []).filter((x) => aktif.every((k) => k.id === "uygun" || k.test(x))), [veri, aktif]);
-  const ustunde = useMemo(() => (aday === null ? 0 : havuz.filter((k) => puanDurumu(k, aday)?.durum === "ustunde").length), [havuz, aday]);
+  const dagilim = useMemo(() => {
+    const t = { ust: 0, alt: 0, yok: 0 };
+    if (aday !== null) for (const k of havuz) { const x = puanDurumu(k, aday)?.durum; if (x === "ustunde") t.ust++; else if (x === "altinda") t.alt++; else t.yok++; }
+    return t;
+  }, [havuz, aday]);
+  const ustunde = dagilim.ust;
   const sonuc = useMemo(() => {
     const u = aktif.find((k) => k.id === "uygun");
     const l = u ? havuz.filter(u.test) : [...havuz];
@@ -270,7 +307,7 @@ export function Arama() {
     if (d.yalniz) c.push({ ad: `Yalnızca ${sv.genel}`, kaldir: () => guncelle({ yalniz: false }) });
     if (d.yds) c.push({ ad: "YDS şartlılar gizli", kaldir: () => guncelle({ yds: false }) });
     for (const [alan, ad] of [["il", "İl"], ["kurum", "Kurum"], ["unvan", "Unvan"], ["ist", "İstihdam"]] as const)
-      for (const x of d[alan]) c.push({ ad: `${ad}: ${x}`, kaldir: () => guncelle({ [alan]: d[alan].filter((y) => y !== x) }) });
+      for (const x of d[alan]) c.push({ ad: `${ad}: ${okunur(x)}`, kaldir: () => guncelle({ [alan]: d[alan].filter((y) => y !== x) }) });
     if (d.uygun && aday !== null) c.push({ ad: "Puanıma uygun", kaldir: () => guncelle({ uygun: false }) });
     return c;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -292,69 +329,71 @@ export function Arama() {
   const listeDolu = liste_.length >= TERCIH_SINIRI;
   const acikKadro = d.ayrinti && tum ? tum.find((k) => k.kod === d.ayrinti && k.donem === ACIK) ?? tum.find((k) => k.kod === d.ayrinti) ?? null : null;
   const yonEtiketi = d.yon === "artan" ? (sayisal(d.sira) ? "Düşükten yükseğe" : "A'dan Z'ye") : (sayisal(d.sira) ? "Yüksekten düşüğe" : "Z'den A'ya");
-  const tumunuTemizle = <button className="dg shrink-0 px-2 text-bronz-marka underline underline-offset-4" onClick={temizle}>Tümünü temizle</button>;
+  const tumunuTemizle = <button className="dg shrink-0 px-2 text-bronz underline underline-offset-4" onClick={temizle}>Tümünü temizle</button>;
 
   return (
     <KodSecimi value={kodSecimi}>
       <section className="bg-marka text-marka-metin" aria-labelledby="arac-baslik">
-        <div className="mx-auto max-w-7xl px-4 pt-3 pb-3 md:pt-6 md:pb-5">
-          <p className="hidden font-mono text-[11px] tracking-[.08em] text-marka-soluk uppercase sm:block">ÖSYM {donemAdi(ACIK)} tercih kılavuzu · {donemAdi(SONUC)} yerleştirme puanları</p>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-            <h1 id="arac-baslik" className="mt-1 font-serif text-xl font-semibold sm:text-2xl md:text-3xl">KPSS kadro ve nitelik kodu sorgulama</h1>
-            <nav aria-label="Araçlar" className="flex flex-wrap gap-x-4 text-sm">
-              <Link href="/kpss-nasil-isler/" className="inline-flex min-h-11 items-center text-bronz-marka underline underline-offset-4">KPSS nasıl işler?</Link>
-              <Link href="/kadro-robotu/" className="inline-flex min-h-11 items-center text-bronz-marka underline underline-offset-4">Bölümüme uygun kadrolar</Link>
-              <Link href="/puan-hesapla/" className="hidden min-h-11 items-center text-bronz-marka underline underline-offset-4 sm:inline-flex">Netten puan</Link>
+        <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-4 pb-5 md:pt-8 md:pb-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-10">
+          <div className="min-w-0">
+            <p className="hidden text-sm text-marka-soluk sm:block">ÖSYM {donemAdi(ACIK)} tercih kılavuzu · {donemAdi(SONUC)} yerleştirme puanları</p>
+            <h1 id="arac-baslik" className="mt-1 text-2xl leading-tight font-bold sm:text-3xl md:text-[2.5rem]">KPSS kadro ve nitelik kodu sorgulama</h1>
+            <p className="mt-2 hidden max-w-2xl text-base text-marka-soluk md:block">Puanınızı yazın; {donemAdi(ACIK)} kadrolarının kaçında geçen dönem tabanının üstünde olduğunuzu hemen görün.</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem] md:mt-6">
+              <div role="group" aria-label="Öğrenim düzeyi ve puan türü" className="grid grid-cols-3 gap-1 self-end rounded-lg bg-marka-2 p-1 ring-1 ring-marka-cizgi">
+                {SEVIYELER.map((s) => (
+                  <button key={s} aria-pressed={seviye === s} onClick={() => seviyeSec(s)}
+                    className={`gecis flex min-h-12 flex-col items-center justify-center rounded-md px-1 text-sm leading-tight font-semibold sm:text-base ${seviye === s ? "bg-kart text-lacivert" : "text-marka-metin hover:bg-marka-cizgi"}`}>
+                    {SEVIYE[s].ad} <span className={`font-mono text-xs font-medium ${seviye === s ? "text-bronz" : "text-marka-soluk"}`}>KPSS{SEVIYE[s].puan}</span></button>))}
+              </div>
+              <label className="block text-sm font-semibold text-marka-soluk">KPSS{sv.puan} puanınız
+                <input className="mt-1 block h-14 w-full rounded-md border-2 border-transparent bg-kart px-3 font-mono text-3xl font-semibold text-metin tabular-nums focus:border-bronz-marka"
+                  inputMode="decimal" autoComplete="off" placeholder="84,65" value={d.puan} aria-describedby="puan-not"
+                  onChange={(e) => puanDegis(e.target.value.replace(/[^\d.,]/g, "").slice(0, 9))} /></label>
+            </div>
+            <p id="puan-not" className={`mt-2 text-xs ${d.puan && aday === null ? "font-semibold text-bronz-marka" : "hidden text-marka-soluk sm:block"}`}>
+              {d.puan && aday === null ? "Puanı 50 ile 100 arasında yazın (ör. 84,65)." : <>Puanınız yalnızca bu cihazda saklanır<span className="hidden sm:inline"> ve {sv.ad.toLocaleLowerCase("tr")} (KPSS{sv.puan}) kadrolarıyla karşılaştırılır</span>. Bağımsız bir bilgi aracıdır<span className="hidden sm:inline">; ÖSYM&apos;nin resmî sitesi değildir</span>.</>}</p>
+            <nav aria-label="Araçlar" className="mt-2 hidden flex-wrap gap-x-2 text-sm sm:flex">
+              <button className="dg -ml-2 hidden px-2 text-marka-metin sm:inline-flex underline decoration-bronz-marka underline-offset-4 hover:text-bronz-marka" onClick={() => setSorgu(true)}><FileSearch size={17} aria-hidden />Nitelik kodu sorgula</button>
+              <Link href="/kadro-robotu/" className="dg hidden px-2 text-marka-metin underline decoration-bronz-marka underline-offset-4 hover:text-bronz-marka sm:inline-flex"><Bot size={17} aria-hidden />Bölümüme uygun kadrolar</Link>
+              <Link href="/puan-hesapla/" className="dg hidden px-2 text-marka-metin underline decoration-bronz-marka underline-offset-4 hover:text-bronz-marka sm:inline-flex"><Calculator size={17} aria-hidden />Netten puan</Link>
+              <Link href="/kpss-nasil-isler/" className="dg hidden px-2 text-marka-metin underline decoration-bronz-marka underline-offset-4 hover:text-bronz-marka sm:inline-flex"><BookOpen size={17} aria-hidden />KPSS nasıl işler?</Link>
             </nav>
           </div>
-          <div className="mt-3 flex flex-wrap items-end gap-3 md:mt-5 lg:flex-nowrap">
-            <div role="group" aria-label="Öğrenim düzeyi ve puan türü" className="grid w-full grid-cols-3 border border-marka-cizgi lg:w-auto lg:min-w-[26rem]">
-              {SEVIYELER.map((s) => (
-                <button key={s} aria-pressed={seviye === s} onClick={() => seviyeSec(s)}
-                  className={`gecis min-h-12 border-l border-marka-cizgi px-1 text-sm font-semibold first:border-l-0 sm:text-base ${seviye === s ? "bg-bronz-marka text-[#102438]" : "text-marka-metin hover:bg-marka-2"}`}>
-                  {SEVIYE[s].ad} <span className="font-mono text-xs opacity-80 sm:text-sm">{SEVIYE[s].puan}</span></button>))}
-            </div>
-            <label className="block w-[10.5rem] shrink-0 text-xs font-semibold text-marka-soluk">KPSS{sv.puan} puanınız
-              <input className="mt-1 block h-14 w-full rounded-sm border-2 border-transparent bg-kart px-3 font-mono text-3xl font-semibold text-metin tabular-nums focus:border-bronz-marka"
-                inputMode="decimal" autoComplete="off" placeholder="84,65" value={d.puan} aria-describedby="puan-not"
-                onChange={(e) => puanDegis(e.target.value.replace(/[^\d.,]/g, "").slice(0, 9))} /></label>
-            <button className="dg min-h-14 min-w-[min(11rem,100%)] flex-1 border border-marka-cizgi text-marka-metin hover:border-bronz-marka lg:flex-none" onClick={() => setSorgu(true)}>
-              <FileSearch size={18} aria-hidden />Nitelik kodu sorgula</button>
+          <div data-ozet className="yazdirma self-end rounded-lg bg-marka-2 p-3.5 ring-1 ring-marka-cizgi md:p-5" aria-live="polite" aria-atomic="true">
+            {veri ? aday !== null ? <>
+              <p className="flex flex-wrap items-baseline gap-x-3"><b data-ustunde className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={ustunde} /></b>
+                <span className="text-sm leading-snug sm:text-base md:text-lg">kadro satırında {d.donem === ACIK ? "geçen dönem tabanının" : `${donemAdi(SONUC)} en düşük puanının`} <b>üstündesiniz</b></span></p>
+              <Dagilim t={dagilim} />
+              <p className="mt-2 hidden text-sm text-marka-soluk sm:block">Filtrelerinize uyan <b className="font-mono text-marka-metin"><Sayac n={havuz.length} /></b> satır · <b className="font-mono text-marka-metin"><Sayac n={toplamKadro} /></b> kadro</p>
+            </> : <>
+              <p className="flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={havuz.length} /></b>
+                <span className="text-base md:text-lg">kadro satırı · <b className="font-mono"><Sayac n={toplamKadro} /></b> kadro</span></p>
+              <p className="mt-2 text-sm text-marka-soluk">Puanınızı yazınca bunların kaçında tabanın üstünde olduğunuz burada görünür.</p>
+            </> : <p className="text-marka-soluk">{hata ? "Veri yüklenemedi." : "Kadrolar yükleniyor…"}</p>}
           </div>
-          <p id="puan-not" className={`mt-1.5 text-xs ${d.puan && aday === null ? "font-semibold text-bronz-marka" : "text-marka-soluk"}`}>
-            {d.puan && aday === null ? "Puanı 50 ile 100 arasında yazın (ör. 84,65)." : <>Puanınız yalnızca bu cihazda saklanır<span className="hidden sm:inline"> ve {sv.ad.toLocaleLowerCase("tr")} (KPSS{sv.puan}) kadrolarıyla karşılaştırılır</span>. Bağımsız bir bilgi aracıdır<span className="hidden sm:inline">; ÖSYM&apos;nin resmî sitesi değildir</span>.</>}</p>
         </div>
       </section>
 
-      <div className="yazdirma sticky top-0 z-20 border-y border-marka-cizgi bg-marka">
+      <div className="yazdirma sticky top-0 z-20 border-b border-cizgi bg-kart shadow-[0_1px_3px_rgb(16_36_56/.08)]">
         <div className="mx-auto max-w-7xl px-4 py-2">
           <label className="relative block"><span className="sr-only">Kurum, unvan, il veya kod ara</span>
             <Search size={20} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
-            <input ref={aramaRef} className="alan min-h-12 border-transparent pr-12 pl-10 text-base" type="search" placeholder="Kurum, unvan, il veya kod" value={d.q}
+            <input ref={aramaRef} className="alan min-h-12 bg-zemin pr-12 pl-10 text-base" type="search" placeholder="Kurum, unvan, il veya kadro kodu" value={d.q}
               onChange={(e) => guncelle({ q: e.target.value })} />
-            <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 border border-cizgi-koyu px-1.5 font-mono text-xs text-soluk md:block" aria-hidden>/</kbd>
+            <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-cizgi-koyu bg-kart px-1.5 font-mono text-xs text-soluk md:block" aria-hidden>/</kbd>
           </label>
           {cipler.length > 0 && <div className="relative mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Etkin filtreler" role="group">
-            {cipler.map((c) => <button key={c.ad} className="cip cip-giris shrink-0 whitespace-nowrap" onClick={c.kaldir} aria-label={`${c.ad} filtresini kaldır`}>{c.ad}<X size={14} aria-hidden /></button>)}
+            {cipler.map((c) => <button key={c.ad} className="cip cip-giris shrink-0 whitespace-nowrap border-lacivert bg-lacivert-acik" onClick={c.kaldir} aria-label={`${c.ad} filtresini kaldır`}>{c.ad}<X size={14} aria-hidden /></button>)}
             {tumunuTemizle}
           </div>}
         </div>
       </div>
-      <div className="yazdirma bg-marka-2 text-marka-metin">
-        <p data-ozet className="mx-auto max-w-7xl px-4 py-2 text-sm md:py-2.5 md:text-base" aria-live="polite" aria-atomic="true">
-          {veri ? <>
-            <b className="font-mono text-lg text-bronz-marka md:text-xl"><Sayac n={havuz.length} /></b> kadro satırı · <b className="font-mono"><Sayac n={toplamKadro} /></b> kadro
-            {aday !== null
-              ? <> · puanınızla <b data-ustunde className="font-mono text-lg text-bronz-marka md:text-xl"><Sayac n={ustunde} /></b> satırda {d.donem === ACIK ? "geçen dönem tabanının" : `${donemAdi(SONUC)} en düşük puanının`} üstündesiniz</>
-              : <span className="text-marka-soluk"> · puanınızı yazınca kaç kadroda tabanın üstünde olduğunuz görünür</span>}
-          </> : hata ? "Veri yüklenemedi." : "Kadrolar yükleniyor…"}
-        </p>
-      </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-3 md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:gap-6 md:py-6">
+      <div className="mx-auto max-w-7xl px-4 py-4 md:grid md:grid-cols-[17rem_minmax(0,1fr)] md:gap-6 md:py-6">
         <aside className="yazdirma hidden md:block" aria-label="Filtreler">
-          <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto pr-1">
-            <div className="mb-3 flex items-center justify-between border-b border-cizgi pb-2"><h2 className="font-semibold text-lacivert">Filtreler</h2><button className="dg px-2 text-bronz" onClick={temizle}>Tümünü temizle</button></div>
+          <div className="yuzey sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-4">
+            <div className="mb-4 flex items-center justify-between border-b border-cizgi pb-2"><h2 className="flex items-center gap-2 text-base font-semibold text-lacivert"><SlidersHorizontal size={17} aria-hidden />Filtreler</h2><button className="dg -mr-2 px-2 text-sm text-bronz underline-offset-4 hover:underline" onClick={temizle}>Temizle</button></div>
             {formu}
           </div>
         </aside>
@@ -364,17 +403,18 @@ export function Arama() {
             <div role="group" aria-label="Dönem" className="flex">
               {([[ACIK, "Açık kadrolar", "Açık"], [SONUC, "Yerleştirme sonuçları", "Sonuç"]] as const).map(([dn, ad, kisa]) => (
                 <button key={dn} aria-pressed={d.donem === dn} onClick={() => guncelle({ donem: dn })}
-                  className={`gecis -mb-px min-h-11 border-b-2 px-2.5 text-sm font-semibold sm:px-3 ${d.donem === dn ? "border-bronz-parlak text-lacivert" : "border-transparent text-soluk"}`}>
+                  className={`gecis -mb-px min-h-11 border-b-[3px] px-2.5 text-sm font-semibold sm:px-3 sm:text-base ${d.donem === dn ? "border-lacivert text-lacivert" : "border-transparent text-soluk hover:text-lacivert"}`}>
                   <span className="sm:hidden">{kisa}</span><span className="hidden sm:inline">{ad}</span> <span className="font-mono text-xs">{dn.replace("-", "/")}</span></button>))}
             </div>
-            <div role="group" aria-label="Görünüm" className="mb-1 flex border border-cizgi-koyu">
+            <div role="group" aria-label="Görünüm" className="mb-1.5 flex gap-0.5 rounded-md border border-cizgi bg-kart p-0.5">
               {([["kart", "Kart", LayoutGrid], ["tablo", "Tablo", Rows3]] as const).map(([g, ad, Ikon]) => (
                 <button key={g} aria-pressed={d.gorunum === g} onClick={() => guncelle({ gorunum: g })} aria-label={`${ad} görünümü`}
-                  className={`gecis flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2 text-sm font-semibold first:border-r first:border-cizgi-koyu ${d.gorunum === g ? "bg-ana text-ana-metin" : "text-soluk hover:text-lacivert"}`}>
+                  className={`gecis flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded px-2.5 text-sm font-semibold ${d.gorunum === g ? "bg-ana text-ana-metin" : "text-soluk hover:text-lacivert"}`}>
                   <Ikon size={17} aria-hidden /><span className="hidden sm:inline" aria-hidden>{ad}</span></button>))}
             </div>
           </div>
           <div role="group" aria-label="Tek dokunuş süzgeçler" className="mb-3 flex flex-wrap gap-1.5">
+            <button className="cip gecis md:hidden" onClick={() => setSorgu(true)}><FileSearch size={16} aria-hidden />Nitelik kodu sorgula</button>
             <button className="cip gecis" aria-pressed={d.yalniz} onClick={() => guncelle({ yalniz: !d.yalniz })}>Yalnızca {sv.genel}<span className="hidden text-xs opacity-80 sm:inline"> (her {sv.ad.toLocaleLowerCase("tr")} mezunu)</span></button>
             <button className="cip gecis" aria-pressed={d.yds} onClick={() => guncelle({ yds: !d.yds })} disabled={!sozluk}>YDS şartlıları gizle</button>
             {aday !== null && <button className="cip gecis" aria-pressed={d.uygun} onClick={() => guncelle({ uygun: !d.uygun })}>Puanıma uygun</button>}
@@ -383,9 +423,9 @@ export function Arama() {
             Seçili <span className="font-mono">{yersiz.join(", ")}</span> {yersiz.length > 1 ? "kodları" : "kodu"} {sv.ad.toLocaleLowerCase("tr")} kadrolarında geçmiyor; sonuçları daraltabilir.{" "}
             <button className="-my-3 min-h-11 font-semibold text-lacivert underline underline-offset-4" onClick={() => guncelle({ kod: d.kod.filter((k) => !yersiz.includes(k)) })}>Bu {yersiz.length > 1 ? "kodları" : "kodu"} kaldır</button></p>}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <p className="text-sm"><b data-sonuc className="font-mono text-base">{veri ? sayi(sonuc.length) : "…"}</b> sonuç{d.uygun && aday !== null && <span className="text-soluk"> · en düşük puanı {d.puan} ve altında</span>}</p>
+            <p className="text-base"><b data-sonuc className="font-mono text-lg">{veri ? sayi(sonuc.length) : "…"}</b> sonuç{d.uygun && aday !== null && <span className="text-soluk"> · tabanı {d.puan} ve altında ya da geçen dönem puanı olmayanlar</span>}</p>
             <div className="flex w-full gap-1.5 sm:w-auto">
-              <select aria-label="Sıralama ölçütü" className="min-h-11 min-w-0 flex-1 rounded-sm border bg-kart px-2 text-sm sm:flex-none" value={d.sira}
+              <select aria-label="Sıralama ölçütü" className="min-h-11 min-w-0 flex-1 rounded-md border bg-kart px-2 text-sm sm:flex-none" value={d.sira}
                 onChange={(e) => { const s = e.target.value as SiraAnahtari; guncelle({ sira: s, yon: varsayilanYon(s) }); }}>
                 {SIRALAR.map(([x, ad]) => <option key={x} value={x}>{ad}</option>)}
               </select>
@@ -393,15 +433,15 @@ export function Arama() {
                 {d.yon === "artan" ? <ArrowUp size={16} aria-hidden /> : <ArrowDown size={16} aria-hidden />}<span className="text-xs">{yonEtiketi}</span></button>
             </div>
           </div>
-          {hata && !veri && <div role="alert" className="border border-cizgi bg-kart p-5"><p className="mb-3">Kadro verisi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
+          {hata && !veri && <div role="alert" className="yuzey p-5"><p className="mb-3">Kadro verisi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
             <button className="dg-ana" onClick={() => { setHata(false); setDeneme((n) => n + 1); }}>Yeniden deneyin</button></div>}
-          {!veri && !hata && <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>{Array.from({ length: 6 }, (_, i) => <li key={i} className="h-56 border border-cizgi bg-kart motion-safe:animate-pulse" />)}</ul>}
+          {!veri && !hata && <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2" aria-hidden>{Array.from({ length: 6 }, (_, i) => <li key={i} className="yuzey h-52 motion-safe:animate-pulse" />)}</ul>}
           {veri && sonuc.length > 0 && (d.gorunum === "tablo"
             ? <KadroTablosu satirlar={sonuc.slice(0, adet)} aday={aday} donem={d.donem} sira={d.sira} yon={d.yon} sirala={sirala} listeKodlari={listeKodlari} listeDolu={listeDolu} ac={ayrintiAc} />
-            : <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            : <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                 {sonuc.slice(0, adet).map((k) => <KadroKarti key={k.donem + k.kod} k={k} aday={aday} listede={listeKodlari.has(k.kod)} listeDolu={listeDolu} ac={() => ayrintiAc(k)} />)}
               </ul>)}
-          {veri && !sonuc.length && <div data-bos className="flex flex-col items-start gap-4 border border-cizgi bg-kart p-5 sm:flex-row">
+          {veri && !sonuc.length && <div data-bos className="yuzey flex flex-col items-start gap-4 p-5 sm:flex-row">
             <BosCizim />
             <div className="min-w-0">
               <h2 className="font-semibold text-lacivert">Bu filtrelerle eşleşen kadro yok</h2>

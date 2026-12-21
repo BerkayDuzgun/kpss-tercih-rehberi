@@ -13,3 +13,25 @@ export function puanOku(s: string): number | null {
 }
 /** Uzun tarih: 21 Aralık 2026 */
 export const tarih = (d: Date) => d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+/** ÖSYM'nin BÜYÜK HARFLİ adlarını okunur hâle getirir (yalnızca gösterim; arama ve filtre değerleri değişmez):
+ *  "DEVLET DEMİRYOLLARI A.Ş GENEL MÜDÜRLÜĞÜ" → "Devlet Demiryolları A.Ş Genel Müdürlüğü" */
+const KISALTMA = new Set(["KİT", "TEİAŞ", "MSB", "TBMM", "TC", "PTT", "SGK", "TRT", "AFAD"]);
+const BAGLAC = new Set(["VE", "İLE", "VEYA", "İÇİN"]);
+export function okunur(s: string | null | undefined): string {
+  if (!s) return s ?? "";
+  if (s !== s.toLocaleUpperCase("tr-TR")) return s; // zaten karışık yazılmış
+  let ilk = true;
+  return s.replace(/[\p{L}.]+/gu, (w) => {
+    const bas = ilk; ilk = false;
+    const parca = w.split(".").filter(Boolean);
+    if (w.includes(".") && parca.every((p) => p.length <= 2)) return w; // A.Ş., T.C., M.S.B
+    const yalin = w.replace(/\./g, "");
+    if (KISALTMA.has(yalin) || /^(I{1,3}|IV|V|VI{1,3}|IX|X)$/.test(yalin)) return w; // kısaltma veya Roma rakamı
+    return w.split(".").map((p, i) => {
+      if (!p) return p;
+      const k = p.toLocaleLowerCase("tr-TR");
+      if (!(bas && i === 0) && BAGLAC.has(p)) return k;
+      return p.charAt(0) + k.slice(1);
+    }).join(".");
+  });
+}

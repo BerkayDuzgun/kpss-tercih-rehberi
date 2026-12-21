@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { DURUM_METNI, SONUC, donemAdi, fark, puan, puanDurumu, sayi, type Kadro } from "@/lib/veri";
 
 /* El yazımı SVG grafikler: kütüphane yok, renkler yalnızca tema token'larından (açık/koyu/yazdırma) */
@@ -33,8 +34,8 @@ export function AralikCubugu({ min, max, aday, kucuk }: { min: number | null; ma
     <div role="img" aria-label={etiket} className="min-w-0">
       <div className="relative" style={{ height: yukseklik }}>
         {!kucuk && xa !== null && (
-          <span aria-hidden className={`absolute top-0 font-mono text-[11px] leading-none font-semibold whitespace-nowrap ${durum === "ustunde" ? "text-ustunde" : "text-altinda"}`}
-            style={{ left: `${xa}%`, transform: hiza(xa) }}>Puanınız {puan(aday)}</span>
+          <span aria-hidden className={`absolute top-0 text-xs leading-none font-semibold whitespace-nowrap ${durum === "ustunde" ? "text-ustunde" : "text-altinda"}`}
+            style={{ left: `${xa}%`, transform: hiza(xa) }}>Puanınız <span className="font-mono">{puan(aday)}</span></span>
         )}
         <svg aria-hidden className="absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 100 ${yukseklik}`} preserveAspectRatio="none">
           <rect x={0} y={cubukY} width={100} height={cubukH} className="fill-cizgi" />
@@ -55,10 +56,10 @@ export function AralikCubugu({ min, max, aday, kucuk }: { min: number | null; ma
         )}
       </div>
       {!kucuk && (
-        <div aria-hidden className="mt-1 flex flex-wrap justify-between gap-x-3 font-mono text-xs text-soluk">
+        <div aria-hidden className="mt-1 flex flex-wrap justify-between gap-x-3 text-xs text-soluk">
           {tek
-            ? <span>Tek puan <b className="font-semibold text-metin">{puan(alt)}</b></span>
-            : <><span>En düşük <b className="font-semibold text-metin">{puan(alt)}</b></span><span>En yüksek <b className="font-semibold text-metin">{puan(ust)}</b></span></>}
+            ? <span>Tek puan <b className="font-mono font-semibold text-metin">{puan(alt)}</b></span>
+            : <><span>En düşük <b className="font-mono font-semibold text-metin">{puan(alt)}</b></span><span>En yüksek <b className="font-mono font-semibold text-metin">{puan(ust)}</b></span></>}
         </div>
       )}
     </div>
@@ -84,16 +85,23 @@ export function DolulukSeridi({ kadro, yerlesen }: { kadro: number; yerlesen: nu
             <rect x={0} y={0.5} width={100} height={15} className="fill-kart stroke-cizgi-koyu" strokeWidth={1} vectorEffect="non-scaling-stroke" />
             <rect x={0} y={0.5} width={(dolu / kadro) * 100} height={15} className="fill-lacivert" />
           </svg>}
-      <p aria-hidden className="mt-1 font-mono text-xs text-soluk">
+      <p aria-hidden className="mt-1 text-xs text-soluk">
         <b className="font-semibold text-metin">{sayi(dolu)}/{sayi(kadro)}</b> dolu · <b className="font-semibold text-metin">{sayi(bos)}</b> boş
       </p>
     </div>
   );
 }
 
-/** Puan durumu işareti: sitenin her yerinde bu tek bileşen (ince sol şerit + metin + fark) */
-export function DurumIsareti({ k, aday }: { k: Kadro; aday: number | null }) {
+/** Puan durumu rozeti: sitenin her yerinde bu tek bileşen (renkli zemin + simge + metin + işaretli fark) */
+export function DurumIsareti({ k, aday, kisa }: { k: Kadro; aday: number | null; kisa?: boolean }) {
   const d = puanDurumu(k, aday);
   if (!d) return null;
-  return <span className="durum" data-durum={d.durum}>{DURUM_METNI[d.durum]}<span className="font-mono font-medium">· {fark(d.fark)} puan</span></span>;
+  const Ikon = d.durum === "ustunde" ? CircleCheck : CircleAlert;
+  return (
+    <span className="durum" data-durum={d.durum}>
+      <Ikon size={16} aria-hidden className="shrink-0" />
+      <span className={kisa ? "sr-only" : undefined}>{DURUM_METNI[d.durum]}</span>
+      <span className="font-mono font-semibold tabular-nums">{d.durum === "ustunde" ? "+" : "−"}{fark(d.fark)}<span className="sr-only"> puan</span></span>
+    </span>
+  );
 }

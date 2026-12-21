@@ -4,7 +4,7 @@ export const metadata = pageMeta("Tercih taslağım – Kadro Yolu", "30 sıral�
 export default function Sayfa() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 print:max-w-none print:p-0">
-      <h1 className="font-serif text-3xl font-semibold text-lacivert print:hidden md:text-4xl">Tercih taslağım</h1>
+      <h1 className="text-3xl font-bold text-lacivert print:hidden md:text-4xl">Tercih taslağım</h1>
       <TercihListesi />
     </div>);
 }

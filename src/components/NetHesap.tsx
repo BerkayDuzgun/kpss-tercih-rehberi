@@ -10,7 +10,7 @@ import {
   type Deneme, type HesapSeviye, type HesapVerisi, type TestKodu,
 } from "@/lib/hesap";
 import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
-import { depodanOku, usePuanlar } from "@/lib/store";
+import { depodanOku, puanYaz, usePuanlar } from "@/lib/store";
 import { puanOku } from "@/lib/bicim";
 import { SITE } from "@/lib/site";
 
@@ -30,6 +30,9 @@ const KODLAYICI: UrlKodlayici<Durum> = {
   },
 };
 const tam = (s: string) => (s === "" ? 0 : Number(s));
+/** Resmî soru sayısı (hesap.json) gelene kadar test başına üst sınır: KPSS GY ve GK testleri 60'ar soruluk */
+const VARSAYILAN_SORU = 60;
+const sinirIcinde = (g: Girdi, soru: number | null) => tam(g.d) + tam(g.y) <= (soru ?? VARSAYILAN_SORU);
 
 /* --- Deneme deposu: kpss:denemeler (store.ts ile aynı desen, ayrı anahtar) --- */
 const dinleyen = new Set<() => void>();
@@ -68,23 +71,25 @@ function TestGirdisi({ k, g, soru, bolen, degis }: { k: TestKodu; g: Girdi; soru
   const id = useId();
   const n = net(tam(g.d), tam(g.y), soru, bolen);
   const b = bos(tam(g.d), tam(g.y), soru);
+  const asim = !sinirIcinde(g, soru);
   const temizle = (s: string) => s.replace(/\D/g, "").slice(0, 3);
   return (
-    <fieldset className="min-w-0 border border-cizgi bg-kart p-4">
-      <legend className="px-1 text-base font-semibold text-lacivert">{TEST_ADI[k]}</legend>
-      <div className="grid grid-cols-2 gap-3">
+    <fieldset className="yuzey min-w-0 p-4">
+      <legend className="sr-only">{TEST_ADI[k]}</legend>
+      <p aria-hidden className="text-base font-semibold text-lacivert">{TEST_ADI[k]}</p>
+      <div className="mt-3 grid grid-cols-2 gap-3">
         <label className="text-sm font-medium" htmlFor={`${id}-d`}>Doğru
-          <input id={`${id}-d`} className="alan mt-1 font-mono text-lg tabular-nums" inputMode="numeric" pattern="[0-9]*" autoComplete="off"
-            placeholder="0" value={g.d} aria-describedby={`${id}-net`} onChange={(e) => degis({ ...g, d: temizle(e.target.value) })} /></label>
+          <input id={`${id}-d`} className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="numeric" pattern="[0-9]*" autoComplete="off"
+            placeholder="0" value={g.d} aria-invalid={asim || undefined} aria-describedby={`${id}-net`} onChange={(e) => degis({ ...g, d: temizle(e.target.value) })} /></label>
         <label className="text-sm font-medium" htmlFor={`${id}-y`}>Yanlış
-          <input id={`${id}-y`} className="alan mt-1 font-mono text-lg tabular-nums" inputMode="numeric" pattern="[0-9]*" autoComplete="off"
-            placeholder="0" value={g.y} aria-describedby={`${id}-net`} onChange={(e) => degis({ ...g, y: temizle(e.target.value) })} /></label>
+          <input id={`${id}-y`} className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="numeric" pattern="[0-9]*" autoComplete="off"
+            placeholder="0" value={g.y} aria-invalid={asim || undefined} aria-describedby={`${id}-net`} onChange={(e) => degis({ ...g, y: temizle(e.target.value) })} /></label>
       </div>
       <div id={`${id}-net`} className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 border-t border-cizgi pt-3" aria-live="polite">
-        <p><span className="etiket">Net</span> <span className="font-mono text-2xl font-semibold tabular-nums text-lacivert">{netYaz(n)}</span></p>
+        <p><span className="etiket">Net</span> <span className="font-mono text-2xl font-semibold tabular-nums text-lacivert">{netYaz(asim ? null : n)}</span></p>
         <p className="text-sm text-soluk"><span className="etiket">Boş</span> <span className="font-mono tabular-nums">{b === null ? "—" : b}</span></p>
       </div>
-      {n === null && <p className="mt-2 border-l-[3px] border-altinda pl-2 text-sm text-altinda">Doğru ve yanlış toplamı soru sayısını ({soru}) aşamaz.</p>}
+      {(n === null || asim) && <p role="alert" className="mt-2 border-l-[3px] border-altinda pl-2 text-sm text-altinda">Doğru ve yanlış toplamı soru sayısını ({soru ?? VARSAYILAN_SORU}) aşamaz.{soru === null && " Resmî soru sayısı yayımlanana kadar test başına 60 soru varsayılır."}</p>}
     </fieldset>
   );
 }
@@ -98,7 +103,7 @@ function Trend({ degerler, ad, bicim }: { degerler: (number | null)[]; ad: strin
     <figure className="mt-4">
       <figcaption className="flex flex-wrap justify-between gap-x-4 text-sm"><span className="font-semibold">{ad}</span>
         <span className="font-mono text-xs text-soluk tabular-nums">en düşük {bicim(enAz)} · en yüksek {bicim(enCok)} · son {bicim(son.deger)}</span></figcaption>
-      <svg viewBox={`0 0 ${G} ${Y}`} className="mt-2 block h-24 w-full border border-cizgi bg-kart" preserveAspectRatio="none" role="img"
+      <svg viewBox={`0 0 ${G} ${Y}`} className="yuzey mt-2 block h-24 w-full" preserveAspectRatio="none" role="img"
         aria-label={`${ad}: ${p.length} deneme, ilk ${bicim(p[0]!.deger)}, son ${bicim(son.deger)}`}>
         <line x1="0" x2={G} y1={Y / 2} y2={Y / 2} stroke="var(--cizgi)" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
         <polyline points={p.map((x) => `${x.x},${x.y}`).join(" ")} fill="none" stroke="var(--lacivert)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
@@ -129,7 +134,10 @@ export function NetHesap() {
   const katsayi = hv?.puanTurleri[pt] ?? null;
   const bolen = hv?.yanlisBoleni ?? YANLIS_BOLENI;
   const soru: Record<TestKodu, number | null> = { gy: katsayi?.testler.gy.soru ?? null, gk: katsayi?.testler.gk.soru ?? null };
-  const netler: Record<TestKodu, number | null> = { gy: net(tam(d.gy.d), tam(d.gy.y), soru.gy, bolen), gk: net(tam(d.gk.d), tam(d.gk.y), soru.gk, bolen) };
+  const netler: Record<TestKodu, number | null> = {
+    gy: sinirIcinde(d.gy, soru.gy) ? net(tam(d.gy.d), tam(d.gy.y), soru.gy, bolen) : null,
+    gk: sinirIcinde(d.gk, soru.gk) ? net(tam(d.gk.d), tam(d.gk.y), soru.gk, bolen) : null,
+  };
   const toplam = netler.gy === null || netler.gk === null ? null : netler.gy + netler.gk;
   const sonuc = puanHesapla(netler, katsayi);
   const kayitli = kayitliPuanlar[d.d];
@@ -157,11 +165,11 @@ export function NetHesap() {
   return (
     <div className="mt-6 space-y-6">
       <section aria-labelledby="duzey-baslik">
-        <h2 id="duzey-baslik" className="etiket">Öğrenim düzeyi ve puan türü</h2>
-        <div role="group" aria-labelledby="duzey-baslik" className="mt-2 grid grid-cols-3 border border-cizgi-koyu bg-kart">
+        <h2 id="duzey-baslik" className="text-sm font-semibold">Öğrenim düzeyi ve puan türü</h2>
+        <div role="group" aria-labelledby="duzey-baslik" className="mt-2 grid grid-cols-3 gap-1 rounded-lg bg-kart p-1 ring-1 ring-cizgi">
           {SEVIYELER.map((s) => (
-            <button key={s} aria-pressed={d.d === s} onClick={() => guncelle({ d: s })}
-              className={`gecis min-h-12 border-l border-cizgi-koyu px-1 text-sm font-semibold first:border-l-0 sm:text-base ${d.d === s ? "bg-ana text-ana-metin" : "hover:bg-lacivert-acik"}`}>
+            <button key={s} aria-pressed={d.d === s} onClick={() => { guncelle({ d: s }); setPuanGir(null); }}
+              className={`gecis min-h-12 rounded-md px-1 text-sm font-semibold sm:text-base ${d.d === s ? "bg-ana text-ana-metin" : "text-soluk hover:bg-kart-2 hover:text-lacivert"}`}>
               {SEVIYE_ADI[s]} <span className="font-mono text-xs opacity-80 sm:text-sm">{SEVIYE_PUAN[s]}</span></button>))}
         </div>
         <Kaynak>KPSS-2026/1 Tercih Kılavuzu, madde 1.4: lisans KPSSP3, ön lisans KPSSP93, ortaöğretim KPSSP94.</Kaynak>
@@ -172,19 +180,19 @@ export function NetHesap() {
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           {TESTLER.map((k) => <TestGirdisi key={k} k={k} g={d[k]} soru={soru[k]} bolen={bolen} degis={(g) => guncelle({ [k]: g } as Partial<Durum>)} />)}
         </div>
-        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 bg-marka px-4 py-4 text-marka-metin">
-          <p><span className="font-mono text-[11px] font-semibold tracking-[.08em] text-marka-soluk uppercase">Toplam net</span>{" "}
-            <span className="font-mono text-3xl font-semibold tabular-nums" aria-live="polite">{netYaz(toplam)}</span></p>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 rounded-lg bg-marka p-4 text-marka-metin md:p-5">
+          <p><span className="block text-sm text-marka-soluk">Toplam net</span>
+            <span className="font-mono text-4xl leading-none font-semibold text-bronz-marka tabular-nums sm:text-5xl" aria-live="polite">{netYaz(toplam)}</span></p>
           <p className="text-sm text-marka-soluk">Genel Yetenek <span className="font-mono text-marka-metin tabular-nums">{netYaz(netler.gy)}</span> · Genel Kültür <span className="font-mono text-marka-metin tabular-nums">{netYaz(netler.gk)}</span></p>
         </div>
         <Kaynak>Net = doğru − yanlış / {bolen} ({bolen} yanlış 1 doğruyu götürür). Kural ÖSYM&apos;nin KPSS başvuru kılavuzuna dayanır; o belge bu sitenin arşivinde henüz bulunmadığından madde numarası verilemiyor, doğrulama bekleniyor. Soru sayıları resmî değerlendirme verisiyle eklenecek; o zamana kadar boş soru sayısı “—” gösterilir.</Kaynak>
       </section>
 
-      <section aria-labelledby="puan-baslik" className="border border-cizgi bg-kart p-4">
+      <section aria-labelledby="puan-baslik" className="yuzey p-4 md:p-5">
         <h2 id="puan-baslik" className="text-lg font-semibold text-lacivert">KPSS{pt} puanı</h2>
         {sonuc ? (
           <>
-            <p className="mt-2 font-mono text-4xl font-semibold tabular-nums text-lacivert">{puanYazi(sonuc.puan)}</p>
+            <p className="mt-2 font-mono text-4xl font-semibold tabular-nums text-lacivert sm:text-5xl">{puanYazi(sonuc.puan)}</p>
             <Kaynak>{hv?.kaynak}{katsayi?.oturum ? ` · ${katsayi.oturum}` : ""}</Kaynak>
           </>
         ) : (
@@ -195,8 +203,8 @@ export function NetHesap() {
         <div className="yazdirma mt-4 border-t border-cizgi pt-4">
           <h3 className="font-semibold">Puanınızı biliyorsanız</h3>
           <label className="mt-2 block max-w-[12rem] text-sm font-medium">KPSS{pt} puanınız
-            <input className="alan mt-1 font-mono text-lg tabular-nums" inputMode="decimal" autoComplete="off" placeholder="84,65" value={puanMetni}
-              aria-describedby="puan-ipucu" onChange={(e) => setPuanGir(e.target.value.replace(/[^\d.,]/g, "").slice(0, 9))} /></label>
+            <input className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="decimal" autoComplete="off" placeholder="84,65" value={puanMetni}
+              aria-describedby="puan-ipucu" onChange={(e) => { const v = e.target.value.replace(/[^\d.,]/g, "").slice(0, 9); setPuanGir(v); const p = puanOku(v); if (p !== null) puanYaz(d.d, p); }} /></label>
           <p id="puan-ipucu" className="mt-1 text-xs text-soluk">ÖSYM sonuç belgenizdeki puanı 50–100 arasında yazın.</p>
           {puanMetni && puanOku(puanMetni) === null && <p className="mt-1 text-sm text-altinda">Puan 50 ile 100 arasında olmalıdır.</p>}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -206,7 +214,7 @@ export function NetHesap() {
         </div>
       </section>
 
-      <details className="border border-cizgi bg-kart open:pb-4">
+      <details className="yuzey open:pb-4">
         <summary className="flex min-h-12 items-center px-4 font-semibold text-lacivert">Nasıl hesaplandı?</summary>
         <div className="space-y-3 px-4 text-sm leading-relaxed">
           <div>
@@ -238,12 +246,12 @@ export function NetHesap() {
         <p className="mt-1 text-sm text-soluk">Denemeler yalnızca bu tarayıcıda saklanır (en fazla {DENEME_SINIRI}).</p>
         <p className="mt-1 min-h-5 text-sm text-ustunde" role="status">{mesaj}</p>
         {denemeler.length === 0 ? (
-          <p className="mt-3 border border-dashed border-cizgi-koyu px-4 py-6 text-center text-sm text-soluk">Henüz kayıtlı deneme yok. Doğru ve yanlış sayılarınızı girip “Denemeyi kaydet”e dokunun.</p>
+          <p className="mt-3 rounded-lg border border-dashed border-cizgi-koyu px-4 py-6 text-center text-sm text-soluk">Henüz kayıtlı deneme yok. Doğru ve yanlış sayılarınızı girip “Denemeyi kaydet”e dokunun.</p>
         ) : (
           <>
             <Trend ad="Toplam net" degerler={denemeler.map((x) => toplamNet(x, { gy: null, gk: null }, bolen))} bicim={netYaz} />
             {puanlar.some((x) => x !== null) && <Trend ad="Puan" degerler={puanlar} bicim={puanYazi} />}
-            <div className="mt-4 overflow-x-auto border border-cizgi">
+            <div className="yuzey mt-4 overflow-x-auto">
               <table className="w-full border-collapse text-sm">
                 <caption className="sr-only">Kayıtlı denemeler, eskiden yeniye</caption>
                 <thead className="bg-kart-2 text-left">

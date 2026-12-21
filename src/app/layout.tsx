@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -8,7 +8,6 @@ import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const plex = IBM_Plex_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
-const kaynak = Source_Serif_4({ subsets: ["latin", "latin-ext"], weight: ["600", "700"], variable: "--font-kaynak", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin", "latin-ext"], weight: ["500", "600"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -25,7 +24,7 @@ const ALT = [["/kpss-nasil-isler/", "KPSS nasıl işler?"], ["/kadro-robotu/", "
 
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr" className={`${plex.variable} ${mono.variable} ${kaynak.variable}`}>
+    <html lang="tr" className={`${plex.variable} ${mono.variable}`}>
       <body className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] font-sans md:pb-0">
         <a href="#icerik" className="yazdirma fixed -top-24 left-2 z-50 inline-flex min-h-11 items-center border border-lacivert bg-kart px-4 font-semibold text-lacivert focus:top-2">İçeriğe geç</a>
         <CerezBandi />

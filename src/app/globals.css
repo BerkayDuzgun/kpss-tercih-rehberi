@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
-/* Kadro Yolu: lacivert marka yüzeyi, arşiv taşı zemin, bronz vurgu. Açık ve (sistem tercihine göre) koyu tema */
+/* Kadro Yolu (Yenileme 5): lacivert marka yüzeyi, açık taş zemin, beyaz kartlar, bronz vurgu; gövde sans, mono yalnızca sayılarda. Açık ve (sistem tercihine göre) koyu tema */
 :root {
-  --zemin: #f4f2ec; --kart: #fff; --kart-2: #fbfaf7; --metin: #102438; --soluk: #545c66; --cizgi: #d6d1c7; --cizgi-koyu: #bdb6a8;
-  --kenar-alan: #857f73; --lacivert: #102438; --lacivert-acik: #ebe8e0;
+  --zemin: #eef0f2; --kart: #fff; --kart-2: #f7f8f9; --metin: #102438; --soluk: #545c66; --cizgi: #dde1e6; --cizgi-koyu: #b9c0c9;
+  --kenar-alan: #7b8591; --lacivert: #102438; --lacivert-acik: #e4e9ef;
   --ana: #102438; --ana-metin: #fff; --ana-hover: #1d3a55;
-  --marka: #102438; --marka-2: #182f47; --marka-metin: #f4f2ec; --marka-soluk: #b9c2cc; --marka-cizgi: #2b4560;
+  --marka: #102438; --marka-2: #182f47; --marka-metin: #f4f2ec; --marka-soluk: #b9c5d1; --marka-cizgi: #2b4560;
   --bronz: #8c6239; --bronz-parlak: #b07a45; --bronz-zemin: #f3ece2; --bronz-marka: #c49a6c;
   --zumrut: #3c7f60; --zumrut-koyu: #2e6a4f; --zumrut-zemin: #e5eee8; --kehribar: #9a4a12; --kehribar-zemin: #f7e9dc;
   /* Puan durumu: her yerde aynı iki renk + metin */
   --ustunde: #2e6a4f; --ustunde-zemin: #e5eee8; --altinda: #9a4a12; --altinda-zemin: #f7e9dc;
   --sure: 180ms;
+  /* Marka yüzeyi üstündeki durum renkleri (koyu zeminde okunur tonlar) */
+  --marka-ustunde: #6fbf97; --marka-altinda: #e8a06a;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -39,11 +41,11 @@
   --color-ustunde: var(--ustunde); --color-ustunde-zemin: var(--ustunde-zemin); --color-altinda: var(--altinda); --color-altinda-zemin: var(--altinda-zemin);
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  --font-serif: var(--font-kaynak), Georgia, serif;
+  --font-serif: var(--font-plex), system-ui, sans-serif;
 }
 @layer base {
   body { background: var(--zemin); color: var(--metin); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.012em; }
   button, select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: .45; }
   input, select { font-size: 16px; }
@@ -55,23 +57,26 @@
   select { border-color: var(--kenar-alan) !important; }
 }
 @layer components {
-  .dg, .dg-ana, .dg-sade, .dg-zumrut, .dg-bronz { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-4 text-sm font-semibold; }
+  .dg, .dg-ana, .dg-sade, .dg-zumrut, .dg-bronz { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold; }
   .dg-ana { @apply bg-ana text-ana-metin hover:bg-ana-hover; }
   .dg-bronz { @apply bg-bronz-parlak text-[#102438] hover:bg-bronz-marka; }
   .dg-zumrut { @apply bg-zumrut-koyu text-ana-metin hover:bg-zumrut; }
   .dg-sade { @apply border border-cizgi-koyu bg-kart text-metin hover:border-lacivert; }
-  .alan { @apply min-h-11 w-full rounded-sm border border-kenar bg-kart px-3 text-metin; }
-  .cip { @apply inline-flex min-h-11 max-w-full shrink-0 items-center gap-1 rounded-sm border border-cizgi-koyu bg-kart px-3 text-left text-sm font-medium; }
+  .alan { @apply min-h-11 w-full rounded-md border border-kenar bg-kart px-3 text-metin; }
+  .cip { @apply inline-flex min-h-11 max-w-full shrink-0 items-center gap-1 rounded-full border border-cizgi-koyu bg-kart px-3.5 text-left text-sm font-medium; }
   .cip[aria-pressed="true"] { @apply border-ana bg-ana text-ana-metin; }
-  .kod { @apply inline-flex min-h-11 min-w-14 items-center justify-center rounded-sm border border-cizgi-koyu bg-kart px-2 font-mono text-sm font-semibold text-lacivert hover:border-lacivert; }
+  .kod { @apply inline-flex min-h-11 min-w-14 items-center justify-center rounded-md border border-cizgi-koyu bg-kart px-2 font-mono text-sm font-semibold text-lacivert hover:border-lacivert; }
   .kod[data-secili="true"] { @apply border-bronz bg-bronz-zemin text-bronz; }
-  /* Puan durumu işareti: ince sol şerit + metin; renk tek başına anlam taşımaz */
-  .durum { @apply inline-flex items-center gap-1 border-l-[3px] py-0.5 pl-1.5 text-xs font-semibold; }
-  .durum[data-durum="ustunde"] { @apply border-ustunde text-ustunde; }
-  .durum[data-durum="altinda"] { @apply border-altinda text-altinda; }
-  .etiket { @apply font-mono text-[11px] font-semibold tracking-[.08em] text-soluk uppercase; }
+  /* Puan durumu rozeti: renkli zemin + simge + metin + fark; renk tek başına anlam taşımaz */
+  .durum { @apply inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold; }
+  .durum[data-durum="ustunde"] { @apply bg-ustunde-zemin text-ustunde; }
+  .durum[data-durum="altinda"] { @apply bg-altinda-zemin text-altinda; }
+  /* Küçük alan başlığı: sans, normal büyük/küçük harf */
+  .etiket { @apply text-xs font-medium text-soluk; }
+  /* Beyaz yüzey: kart, panel, filtre kutusu */
+  .yuzey { @apply rounded-lg border border-cizgi bg-kart shadow-[0_1px_2px_rgb(16_36_56/.05)]; }
   .yazi { @apply mx-auto max-w-3xl px-4 py-8 leading-relaxed; }
-  .yazi h1 { @apply mb-4 font-serif text-3xl font-semibold text-lacivert md:text-4xl; }
+  .yazi h1 { @apply mb-4 text-3xl font-bold text-lacivert md:text-4xl; }
   .yazi h2 { @apply mt-8 mb-2 border-b border-cizgi pb-1 text-lg font-semibold text-lacivert; }
   .yazi p, .yazi ul, .yazi ol { @apply mb-3; }
   .yazi ul { @apply list-disc pl-5; }

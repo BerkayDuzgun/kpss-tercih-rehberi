@@ -132,7 +132,7 @@ export default function Sayfa() {
         </section>
       ))}
 
-      <aside aria-labelledby="karisanlar" className="mt-10 border border-cizgi bg-kart p-4">
+      <aside aria-labelledby="karisanlar" className="yuzey mt-10 p-4">
         <h2 id="karisanlar" className="mt-0!">Sık karıştırılanlar</h2>
         <ul className="mb-0! list-none! pl-0!">
           {KARISANLAR.map(([b, a]) => <li key={b} className="border-t border-cizgi py-2 first:border-t-0"><strong className="text-lacivert">{b}</strong> {a}</li>)}

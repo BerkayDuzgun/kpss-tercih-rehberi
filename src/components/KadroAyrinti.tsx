@@ -2,7 +2,7 @@
 import { Check, Copy, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { listeDegistir, TERCIH_SINIRI, useListe } from "@/lib/store";
-import { ACIK, SEVIYE, SONUC, donemAdi, kodGrubu, puan, sayi, taban, yer, type Kadro } from "@/lib/veri";
+import { ACIK, SEVIYE, SONUC, donemAdi, kodGrubu, puan, sayi, taban, okunur, yer, type Kadro } from "@/lib/veri";
 import { AralikCubugu, DolulukSeridi, DurumIsareti } from "./Grafikler";
 import { KodRozeti, kodTuru, useSozluk } from "./Kodlar";
 
@@ -62,7 +62,7 @@ function Bilgi({ ad, deger, genis }: { ad: string; deger: ReactNode; genis?: boo
 
 function Kutu({ ad, deger, genis }: { ad: string; deger: string; genis?: boolean }) {
   return (
-    <div className={`gecis min-w-0 bg-kart p-3 ${genis ? "col-span-2 lg:col-span-1" : ""}`}>
+    <div className={`yuzey gecis min-w-0 bg-kart-2 p-3 ${genis ? "col-span-2 lg:col-span-1" : ""}`}>
       <dt className="etiket">{ad}</dt>
       <dd className="mt-1 font-mono text-xl font-semibold text-lacivert sm:text-2xl">{deger}</dd>
     </div>
@@ -174,27 +174,27 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
       {/* Künye */}
       <header className="min-w-0">
         <p className="etiket flex flex-wrap gap-x-2">
-          <span className="text-metin">{k.kod}</span><span aria-hidden>·</span><span>{donemAdi(k.donem)}{acik ? " · tercihler açık" : ""}</span><span aria-hidden>·</span><span>{puanTuru}</span>
+          <span className="font-mono text-metin">{k.kod}</span><span aria-hidden>·</span><span>{donemAdi(k.donem)}{acik ? " · tercihler açık" : ""}</span><span aria-hidden>·</span><span>{puanTuru}</span>
         </p>
-        <h2 className="mt-2 font-serif text-2xl font-semibold text-lacivert md:text-3xl">{k.unvan}</h2>
-        <p className="mt-1 text-base font-medium">{k.kurum}</p>
-        <p className="mt-0.5 text-sm text-soluk">{yer(k)} · {k.istihdam}</p>
+        <h2 className="mt-2 text-2xl leading-tight font-bold text-lacivert md:text-3xl">{okunur(k.unvan)}</h2>
+        <p className="mt-1 text-base font-medium">{okunur(k.kurum)}</p>
+        <p className="mt-0.5 text-sm text-soluk">{yer(k)} · {okunur(k.istihdam)}</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {acik && <ListeDugmesi k={k} />}
           <KopyalaDugmesi metin={k.kod} ad={`${k.kod} kadro kodunu`} />
-          <PaylasDugmesi baslik={`${k.unvan} · ${k.kurum}`} />
+          <PaylasDugmesi baslik={`${okunur(k.unvan)} · ${okunur(k.kurum)}`} />
         </div>
       </header>
 
       {/* İstatistik kutuları */}
-      <dl className="mt-5 grid grid-cols-2 gap-px border border-cizgi bg-cizgi sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         <Kutu ad="En düşük" deger={refYok ? "Yerleşen yok" : puan(min)} />
         <Kutu ad="En yüksek" deger={puan(max)} />
         <Kutu ad="Kadro" deger={sayi(k.adet)} />
         <Kutu ad="Yerleşen" deger={sayi(yerlesen)} />
         <Kutu ad="Boş kalan" deger={sayi(bos)} genis />
       </dl>
-      {acik && <p className="mt-1 text-xs text-soluk">En düşük ve en yüksek: {donemAdi(SONUC)} aynı kurum-unvan-il. Yerleşen ve boş kalan bu dönem için henüz yok.</p>}
+      {acik && <p className="mt-1 text-xs text-soluk">En düşük ve en yüksek: {donemAdi(SONUC)} {k.ref?.yaklasik ? "aynı kurum-unvan-il (aynı bölüm kodlu karşılık bulunamadığı için yaklaşık)" : "aynı kurum, unvan, il ve bölüm kodları"}. Yerleşen ve boş kalan bu dönem için henüz yok.</p>}
       <div className="mt-2"><DurumIsareti k={k} aday={aday} /></div>
 
       {/* Sekmeler */}
@@ -203,7 +203,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
           <button key={s.id} ref={(el) => { sekmeRef.current[i] = el; }} type="button" role="tab" id={`${kimlik}-t-${s.id}`}
             aria-selected={sekme === s.id} aria-controls={`${kimlik}-p-${s.id}`} tabIndex={sekme === s.id ? 0 : -1}
             onClick={() => sec(s.id)} onKeyDown={(e) => tus(e, i)}
-            className={`gecis -mb-px min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold whitespace-nowrap ${sekme === s.id ? "border-bronz text-lacivert" : "border-transparent text-soluk hover:text-metin"}`}>
+            className={`gecis -mb-px min-h-11 shrink-0 border-b-[3px] px-3 text-sm font-semibold whitespace-nowrap ${sekme === s.id ? "border-lacivert text-lacivert" : "border-transparent text-soluk hover:text-metin"}`}>
             {s.ad}{sayac(s.id)}
           </button>
         ))}
@@ -216,12 +216,12 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
               <Bilgi ad="Dönem" deger={donemAdi(k.donem)} />
               <Bilgi ad="Puan türü" deger={<span className="font-mono">{puanTuru}</span>} />
               <Bilgi ad="İl / ilçe" deger={yer(k)} />
-              <Bilgi ad="İstihdam şekli" deger={k.istihdam} />
-              <Bilgi ad="Teşkilat" deger={k.teskilat} />
-              <Bilgi ad="Birim" deger={k.birim} genis />
+              <Bilgi ad="İstihdam şekli" deger={okunur(k.istihdam)} />
+              <Bilgi ad="Teşkilat" deger={okunur(k.teskilat)} />
+              <Bilgi ad="Birim" deger={okunur(k.birim)} genis />
             </dl>
             <section className="mt-5">
-              <h3 className="text-sm font-semibold text-lacivert">{donemAdi(SONUC)} puan aralığı{acik ? " · aynı kurum, unvan ve il" : ""}</h3>
+              <h3 className="text-sm font-semibold text-lacivert">{donemAdi(SONUC)} puan aralığı{acik ? (k.ref?.yaklasik ? " · aynı kurum, unvan ve il (yaklaşık)" : " · aynı kurum, unvan, il ve bölüm kodları") : ""}</h3>
               {min !== null && max !== null
                 ? <div className="mt-2"><AralikCubugu min={min} max={max} aday={aday} /></div>
                 : <p className="mt-1 text-sm text-soluk">{acik && !k.ref ? "Geçen dönem aynı kurum, unvan ve ilde eşleşen kadro yoktu." : "Bu kadroya yerleşen olmadığı için puan oluşmadı."}</p>}
@@ -234,7 +234,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
             )}
             <p className="mt-5 text-sm text-soluk">
               {acik
-                ? `Puanlar ${donemAdi(SONUC)} dönemindeki aynı kurum, unvan ve il kadrolarından gelir. Kontenjan, nitelik ve aday sayısı değiştiği için geçen dönem puanı garanti değildir.`
+                ? `Puanlar ${donemAdi(SONUC)} dönemindeki ${k.ref?.yaklasik ? "aynı kurum, unvan ve il" : "aynı kurum, unvan, il ve bölüm kodlu"} kadrolardan gelir. Kontenjan, nitelik ve aday sayısı değiştiği için geçen dönem puanı garanti değildir.`
                 : `Bu değerler ${donemAdi(SONUC)} yerleştirme sonuçlarıdır; sonraki dönemler için garanti değildir.`}
               {" "}Kesin koşullar için {donemAdi(k.donem)} tercih kılavuzunu okuyun.
             </p>
@@ -278,7 +278,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
                       <button type="button" onClick={() => ac(x)}
                         className="gecis grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-1 py-2 text-left hover:bg-kart-2">
                         <span className="min-w-0">
-                          <span className="block font-medium">{x.kurum}</span>
+                          <span className="block font-medium">{okunur(x.kurum)}</span>
                           <span className="block text-xs text-soluk">{yer(x)} · <span className="font-mono">{x.kod}</span></span>
                         </span>
                         <span className="text-right font-mono text-sm font-semibold">{puan(taban(x))}</span>
