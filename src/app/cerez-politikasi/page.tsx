@@ -10,7 +10,8 @@ export default function Sayfa() {
     {SITE.adClient
       ? <><p>Reklamlar Google AdSense ile sunulur. Google ve iş ortakları, bildirimdeki “Kabul et” düğmesine bastıktan sonra reklam göstermek, ölçmek ve kişiselleştirmek için çerez kullanabilir. Üçüncü taraf satıcılar da dahil olmak üzere Google, önceki ziyaretlerinize dayalı reklam sunmak için çerez kullanır.</p>
         <p>“Reddet” seçeneğinde reklam betiği hiç yüklenmez ve reklam alanı gösterilmez. Kişiselleştirilmiş reklamları <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google reklam ayarlarından</a> kapatabilirsiniz; Google&apos;ın çerez kullanımı <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google reklam politikasında</a> açıklanır.</p></>
-      : <p>Sitede şu anda reklam, analiz veya sosyal medya çerezi yoktur; reklam çerezi kullanılmaz.</p>}
+      : <p>Sitede şu anda reklam, analiz veya sosyal medya çerezi yoktur.</p>}
+    <p>Ziyaret sayıları Cloudflare Web Analytics ile toplu olarak ölçülür; bu araç çerez veya yerel depolama kullanmaz.</p>
     <h2>3. Onayınızı değiştirme</h2>
     <p>Aşağıdaki düğmeyle bildirimi yeniden açabilirsiniz. Tüm kayıtları silmek için tarayıcınızın site verileri ayarını kullanın; bu işlem tercih taslağınızı da siler.</p>
     <OnayiSifirla /></article>;
