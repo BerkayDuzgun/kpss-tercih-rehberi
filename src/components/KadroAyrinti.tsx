@@ -167,7 +167,15 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
     sec(SEKMELER[j]!.id);
     sekmeRef.current[j]?.focus();
   };
-  const sayac = (s: Sekme) => (s === "benzer" ? ` (${sayi(benzer.length)})` : s === "gecen" && eslesen.length ? ` (${sayi(eslesen.length)})` : "");
+  const sayac = (s: Sekme) => (s === "benzer" ? sayi(benzer.length) : s === "gecen" && eslesen.length ? sayi(eslesen.length) : "");
+  // Seçili sekme her zaman görünür alanda: satır taşarsa yalnızca yatayda kaydırılır (pencere dikeyde oynamaz)
+  useEffect(() => {
+    const t = sekmeRef.current[SEKMELER.findIndex((x) => x.id === sekme)], l = t?.parentElement;
+    if (!t || !l || l.scrollWidth <= l.clientWidth) return;
+    const sol = t.offsetLeft - l.offsetLeft, sag = sol + t.offsetWidth;
+    if (sol < l.scrollLeft) l.scrollLeft = sol - 16;
+    else if (sag > l.scrollLeft + l.clientWidth) l.scrollLeft = sag - l.clientWidth + 16;
+  }, [sekme]);
 
   return (
     <article className="min-w-0">
@@ -194,17 +202,18 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
         <Kutu ad="Yerleşen" deger={sayi(yerlesen)} />
         <Kutu ad="Boş kalan" deger={sayi(bos)} genis />
       </dl>
-      {acik && <p className="mt-1 text-xs text-soluk">En düşük ve en yüksek: {donemAdi(SONUC)} {k.ref?.yaklasik ? "aynı kurum, unvan ve il (aynı bölüm kodlu karşılık bulunamadığı için yaklaşık)" : `${refKapsami(k.ref ?? null)} kadrolar`}. Yerleşen ve boş kalan bu dönem için henüz yok.</p>}
+      {acik && <p className="mt-1 text-xs text-soluk">En düşük ve en yüksek: {donemAdi(SONUC)} {!k.ref ? "eşleşen kadro olmadığı için yok" : k.ref.yaklasik ? "aynı kurum, unvan ve ildeki kadrolar (aynı bölüm kodlu karşılık bulunamadığı için yaklaşık)" : `${refKapsami(k.ref)} kadrolar`}. Yerleşen ve boş kalan bu dönem için henüz yok.</p>}
       <div className="mt-2"><DurumIsareti k={k} aday={aday} /></div>
 
       {/* Sekmeler */}
-      <div role="tablist" aria-label="Kadro ayrıntısı" className="relative mt-6 flex overflow-x-auto border-b border-cizgi">
+      {/* Dar ekranda dört eşit sütun: hepsi sığar, ad iki satıra inebilir; geniş ekranda tek satır */}
+      <div role="tablist" aria-label="Kadro ayrıntısı" className="relative mt-6 grid grid-cols-4 border-b border-cizgi sm:flex sm:overflow-x-auto">
         {SEKMELER.map((s, i) => (
           <button key={s.id} ref={(el) => { sekmeRef.current[i] = el; }} type="button" role="tab" id={`${kimlik}-t-${s.id}`}
             aria-selected={sekme === s.id} aria-controls={`${kimlik}-p-${s.id}`} tabIndex={sekme === s.id ? 0 : -1}
             onClick={() => sec(s.id)} onKeyDown={(e) => tus(e, i)}
-            className={`gecis -mb-px min-h-11 shrink-0 border-b-[3px] px-3 text-sm font-semibold whitespace-nowrap ${sekme === s.id ? "border-lacivert text-lacivert" : "border-transparent text-soluk hover:text-metin"}`}>
-            {s.ad}{sayac(s.id)}
+            className={`gecis -mb-px flex min-h-12 min-w-0 flex-col items-center justify-center border-b-[3px] px-1 py-1 text-center text-[13px] leading-tight font-semibold sm:min-h-11 sm:shrink-0 sm:flex-row sm:gap-1 sm:px-3 sm:text-sm sm:whitespace-nowrap ${sekme === s.id ? "border-lacivert text-lacivert" : "border-transparent text-soluk hover:text-metin"}`}>
+            <span>{s.ad}</span>{sayac(s.id) && <span className="font-mono text-xs font-medium tabular-nums">({sayac(s.id)})</span>}
           </button>
         ))}
       </div>
@@ -221,7 +230,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
               <Bilgi ad="Birim" deger={okunur(k.birim)} genis />
             </dl>
             <section className="mt-5">
-              <h3 className="text-sm font-semibold text-lacivert">{donemAdi(SONUC)} puan aralığı{acik ? ` · ${refKapsami(k.ref ?? null)}${k.ref?.yaklasik ? " (yaklaşık)" : ""}` : ""}</h3>
+              <h3 className="text-sm font-semibold text-lacivert">{donemAdi(SONUC)} puan aralığı{acik ? ` · ${refKapsami(k.ref ?? null)} kadrolar${k.ref?.yaklasik ? " (yaklaşık)" : ""}` : ""}</h3>
               {min !== null && max !== null
                 ? <div className="mt-2"><AralikCubugu min={min} max={max} aday={aday} /></div>
                 : <p className="mt-1 text-sm text-soluk">{acik && !k.ref ? "Geçen dönem aynı kurum, unvan ve ilde eşleşen kadro yoktu." : "Bu kadroya yerleşen olmadığı için puan oluşmadı."}</p>}
@@ -234,7 +243,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
             )}
             <p className="mt-5 text-sm text-soluk">
               {acik
-                ? `Puanlar ${donemAdi(SONUC)} dönemindeki ${refKapsami(k.ref ?? null)} kadrolardan gelir. Kontenjan, nitelik ve aday sayısı değiştiği için geçen dönem puanı garanti değildir.`
+                ? `Puanlar ${donemAdi(SONUC)} sonuçlarından, ${refKapsami(k.ref ?? null)} kadrolardan gelir. Kontenjan, nitelik ve aday sayısı değiştiği için geçen dönem puanı garanti değildir.`
                 : `Bu değerler ${donemAdi(SONUC)} yerleştirme sonuçlarıdır; sonraki dönemler için garanti değildir.`}
               {" "}Kesin koşullar için {donemAdi(k.donem)} tercih kılavuzunu okuyun.
             </p>

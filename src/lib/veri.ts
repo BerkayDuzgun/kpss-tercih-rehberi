@@ -25,9 +25,9 @@ interface Ham {
  * ilceli: aynı kurum, unvan, il, ilçe ve öğrenim kodları; yaklasik: aynı (ve aynı anlamlı) öğrenim kodlu karşılık yok, yalnızca kurum-unvan-il eşleşti.
  */
 export interface Referans { min: number | null; max: number | null; kadro: number; bos: number; yaklasik: boolean; ilceli: boolean }
-/** Referansın kapsamını anlatan ortak metin (“… kadrolar”) */
+/** Referansın kapsamını anlatan ortak metin; arkasına “kadrolar” gelir */
 export const refKapsami = (r: Referans | null) =>
-  !r || r.yaklasik ? "aynı kurum, unvan ve il" : r.ilceli ? "aynı kurum, unvan, il, ilçe ve bölüm kodlu" : "aynı kurum, unvan, il ve bölüm kodlu";
+  !r || r.yaklasik ? "aynı kurum, unvan ve ildeki" : r.ilceli ? "aynı kurum, unvan, il, ilçe ve bölüm kodlu" : "aynı kurum, unvan, il ve bölüm kodlu";
 export interface Kadro extends Ham { seviye: Seviye; ref: Referans | null; ara: string }
 
 /** Türkçe harf, şapka ve büyük/küçük farkını yok sayan arama anahtarı */
