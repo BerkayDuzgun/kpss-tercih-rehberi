@@ -3,7 +3,7 @@ import { Check, Copy, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { listeDegistir, TERCIH_SINIRI, useListe } from "@/lib/store";
 import { ACIK, SEVIYE, SONUC, donemAdi, kodGrubu, puan, sayi, taban, okunur, refKapsami, yer, type Kadro } from "@/lib/veri";
-import { AralikCubugu, DolulukSeridi, DurumIsareti } from "./Grafikler";
+import { AralikCubugu, DolulukSeridi, DurumIsareti, SeyirTablosu } from "./Grafikler";
 import { KodRozeti, kodTuru, useSozluk } from "./Kodlar";
 
 /** 2 saniyelik “Kopyalandı” durumu */
@@ -235,6 +235,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
                 ? <div className="mt-2"><AralikCubugu min={min} max={max} aday={aday} /></div>
                 : <p className="mt-1 text-sm text-soluk">{acik && !k.ref ? "Geçen dönem aynı kurum, unvan ve ilde eşleşen kadro yoktu." : "Bu kadroya yerleşen olmadığı için puan oluşmadı."}</p>}
             </section>
+            <SeyirTablosu k={k} />
             {!acik && k.yer !== null && (
               <section className="mt-5">
                 <h3 className="text-sm font-semibold text-lacivert">Doluluk</h3>

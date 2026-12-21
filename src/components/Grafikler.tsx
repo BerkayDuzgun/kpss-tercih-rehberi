@@ -1,5 +1,5 @@
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { DURUM_METNI, SONUC, donemAdi, fark, puan, puanDurumu, sayi, type Kadro } from "@/lib/veri";
+import { DURUM_METNI, SONUC, donemAdi, fark, puan, puanDurumu, sayi, seyirFarki, type Kadro } from "@/lib/veri";
 
 /* El yazımı SVG grafikler: kütüphane yok, renkler yalnızca tema token'larından (açık/koyu/yazdırma) */
 
@@ -103,5 +103,57 @@ export function DurumIsareti({ k, aday, kisa }: { k: Kadro; aday: number | null;
       <span className={kisa ? "sr-only" : undefined}>{DURUM_METNI[d.durum]}</span>
       <span className="font-mono font-semibold tabular-nums">{d.durum === "ustunde" ? "+" : "−"}{fark(d.fark)}<span className="sr-only"> puan</span></span>
     </span>
+  );
+}
+
+/** Dönem başına “2025/2” gibi kısa ad */
+const kisaDonem = (d: string) => d.replace("-", "/");
+const isaretli = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : "±"}${fark(Math.abs(n))}`;
+
+/** Kartta tek satır: önceki dönemden son döneme en düşük puan değişimi. Yaklaşık eşleşme ≈ ile işaretlenir. */
+export function SeyirSatiri({ k }: { k: Kadro }) {
+  const s = seyirFarki(k);
+  if (!s) return null;
+  const y = (d: { yaklasik: boolean }) => (d.yaklasik ? "≈" : "");
+  return (
+    <p className="text-xs text-soluk" data-seyir>
+      <span className="etiket">Seyir</span>{" "}
+      <span className="font-mono tabular-nums">{kisaDonem(s.onceki.donem)} {y(s.onceki)}{puan(s.onceki.min!)} → {kisaDonem(s.son.donem)} {y(s.son)}{puan(s.son.min!)}</span>{" "}
+      <b className="font-mono font-semibold text-metin tabular-nums">({isaretli(s.fark)})</b>
+      <span className="sr-only">. ≈ yaklaşık eşleşme demektir.</span>
+    </p>
+  );
+}
+
+/** Ayrıntıda dönemlere göre en küçük / en büyük puan tablosu ve iki dönem arası fark */
+export function SeyirTablosu({ k }: { k: Kadro }) {
+  if (!k.seyir.length) return null;
+  return (
+    <section className="mt-5" data-seyir-tablo>
+      <h3 className="text-sm font-semibold text-lacivert">Dönemlere göre en düşük puan</h3>
+      <div className="mt-2 overflow-x-auto" role="region" aria-label="Dönemlere göre en düşük puan" tabIndex={0}>
+        <table className="w-full min-w-[20rem] text-sm">
+          <thead className="text-left text-xs text-soluk">
+            <tr><th scope="col" className="py-1 pr-3 font-medium">Dönem</th><th scope="col" className="py-1 pr-3 font-medium">Eşleşme</th>
+              <th scope="col" className="py-1 pr-3 text-right font-medium">En düşük</th><th scope="col" className="py-1 pr-3 text-right font-medium">En yüksek</th><th scope="col" className="py-1 text-right font-medium">Fark</th></tr>
+          </thead>
+          <tbody className="divide-y divide-cizgi border-t border-cizgi">
+            {k.seyir.map((d, i) => {
+              const o = k.seyir[i - 1];
+              const f = o && o.min !== null && d.min !== null ? d.min - o.min : null;
+              return (
+                <tr key={d.donem}>
+                  <th scope="row" className="py-1.5 pr-3 text-left font-mono font-semibold">{kisaDonem(d.donem)}</th>
+                  <td className="py-1.5 pr-3 text-xs text-soluk">{k.donem === d.donem ? "bu kadro" : d.yaklasik ? "≈ kurum, unvan, il" : d.ilceli ? "aynı bölüm kodu ve ilçe" : "aynı bölüm kodlu"}{d.kadro > 1 ? ` · ${sayi(d.kadro)} kadro` : ""}</td>
+                  <td className="py-1.5 pr-3 text-right font-mono tabular-nums">{d.min === null ? "—" : puan(d.min)}</td>
+                  <td className="py-1.5 pr-3 text-right font-mono tabular-nums">{d.max === null ? "—" : puan(d.max)}</td>
+                  <td className="py-1.5 text-right font-mono tabular-nums">{f === null ? "—" : isaretli(f)}</td>
+                </tr>);
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-1 text-xs text-soluk">2025/2 değerleri ÖSYM KPSS-2025/2 en küçük ve en büyük puan listesinden, bölüm kodları aynı dönemin kadro tablosundan gelir. Önce aynı kurum, unvan, il ve aynı anlamlı bölüm kodlu kadro aranır; bulunamazsa yalnızca kurum, unvan ve il eşleşir ve değer ≈ ile işaretlenir.</p>
+    </section>
   );
 }

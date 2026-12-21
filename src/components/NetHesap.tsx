@@ -1,13 +1,14 @@
 "use client";
-// KPSS net → puan hesaplayıcı. Net canlı hesaplanır; puan, resmî katsayılar (public/data/hesap.json)
-// yayımlanana kadar pasiftir. Tüm girişler adres çubuğundadır: /puan-hesapla/?d=lisans&gy=40-8&gk=35-10
+// KPSS net → standart değer hesaplayıcı. Net canlı hesaplanır; z, ağırlıklı değer ve "1 net" karşılaştırması
+// public/data/hesap.json'daki ÖSYM ortalama/standart sapmalarıyla yapılır. 100'lük puan tahmini PUAN_TAHMINI ile kapalıdır. Tüm girişler adres çubuğundadır: /puan-hesapla/?d=lisans&gy=40-8&gk=35-10
 import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { Printer, Save, Trash2 } from "lucide-react";
 import {
-  DENEME_ANAHTARI, DENEME_SINIRI, HESAP_URL, HESAP_VAR, SEVIYE_ADI, SEVIYE_PUAN, TESTLER, TEST_ADI, YANLIS_BOLENI,
-  bos, denemeEkle, denemeleriCoz, denemeSil, dyOku, hesapVerisiMi, net, puanHesapla, seviyeMi, toplamNet, trendNoktalari,
-  type Deneme, type HesapSeviye, type HesapVerisi, type TestKodu,
+  DENEME_ANAHTARI, DENEME_SINIRI, EN_AZ_NET, HESAP_URL, KILAVUZ_SORU, HESAP_VAR, PUAN_TAHMINI, PUAN_TAHMINI_YOK, SEVIYE_ADI, SEVIYE_PUAN, TESTLER, TEST_ADI,
+  YANLIS_BOLENI, agirlikliZ, birNetDegeri, birNetKarsilastir, bos, denemeEkle, denemeleriCoz, denemeSil, dyOku, hesapVerisiMi, net,
+  olcekVar, puanHesapla, seviyeMi, toplamNet, trendNoktalari, zDegerleri,
+  type Deneme, type HesapSeviye, type HesapVerisi, type PuanTuruKatsayi, type TestKodu,
 } from "@/lib/hesap";
 import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import { depodanOku, puanYaz, usePuanlar } from "@/lib/store";
@@ -30,7 +31,11 @@ const KODLAYICI: UrlKodlayici<Durum> = {
   },
 };
 const tam = (s: string) => (s === "" ? 0 : Number(s));
-/** Resmî soru sayısı (hesap.json) gelene kadar test başına üst sınır: KPSS GY ve GK testleri 60'ar soruluk */
+/**
+ * Soru sayısı bilinmeyen düzeylerde (ön lisans, ortaöğretim) test başına üst sınır.
+ * Lisans için 60 soru 2026-KPSS Lisans Kılavuzu madde 3.1'de (s. 16) yazılıdır (KILAVUZ_SORU);
+ * ön lisans/ortaöğretim kılavuzu arşivimizde olmadığından orada bu değer bir varsayımdır.
+ */
 const VARSAYILAN_SORU = 60;
 const sinirIcinde = (g: Girdi, soru: number | null) => tam(g.d) + tam(g.y) <= (soru ?? VARSAYILAN_SORU);
 
@@ -61,6 +66,9 @@ const useDenemeler = () => useSyncExternalStore(abone, denemeOku, () => BOS_LIST
 /* --- Biçim --- */
 const netYaz = (n: number | null) => (n === null ? "—" : n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const puanYazi = (n: number | null) => (n === null ? "—" : n.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 5 }));
+const zYaz = (n: number | null) => (n === null ? "—" : n.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3, signDisplay: "exceptZero" }));
+const ondalik = (n: number, b = 5) => n.toLocaleString("tr-TR", { minimumFractionDigits: b, maximumFractionDigits: b });
+const SAYISAL_KAYNAK = "ÖSYM, 2026-KPSS Lisans Sınavı Sonuçlarına İlişkin Sayısal Bilgiler, Tablo 2 (s. 2)";
 const kisaTarih = (s: string) => new Date(s).toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "2-digit" });
 
 function Kaynak({ children }: { children: React.ReactNode }) {
@@ -89,7 +97,7 @@ function TestGirdisi({ k, g, soru, bolen, degis }: { k: TestKodu; g: Girdi; soru
         <p><span className="etiket">Net</span> <span className="font-mono text-2xl font-semibold tabular-nums text-lacivert">{netYaz(asim ? null : n)}</span></p>
         <p className="text-sm text-soluk"><span className="etiket">Boş</span> <span className="font-mono tabular-nums">{b === null ? "—" : b}</span></p>
       </div>
-      {(n === null || asim) && <p role="alert" className="mt-2 border-l-[3px] border-altinda pl-2 text-sm text-altinda">Doğru ve yanlış toplamı soru sayısını ({soru ?? VARSAYILAN_SORU}) aşamaz.{soru === null && " Resmî soru sayısı yayımlanana kadar test başına 60 soru varsayılır."}</p>}
+      {(n === null || asim) && <p role="alert" className="mt-2 border-l-[3px] border-altinda pl-2 text-sm text-altinda">Doğru ve yanlış toplamı soru sayısını ({soru ?? VARSAYILAN_SORU}) aşamaz.{soru === null && " Bu düzeyin kılavuzu arşivimizde olmadığından test başına 60 soru varsayılır."}</p>}
     </fieldset>
   );
 }
@@ -113,6 +121,103 @@ function Trend({ degerler, ad, bicim }: { degerler: (number | null)[]; ad: strin
   );
 }
 
+/** Formül satırı: dar ekranda yatay kaydırılabilir, klavyeyle odaklanabilir bölge */
+function Formul({ ad, children }: { ad: string; children: React.ReactNode }) {
+  return (
+    <div role="region" aria-label={ad} tabIndex={0} className="mt-2 max-w-full overflow-x-auto border border-cizgi bg-kart-2 px-3 py-2">
+      <p className="font-mono text-xs whitespace-nowrap tabular-nums sm:text-sm">{children}</p>
+    </div>
+  );
+}
+
+/** Test başına z, ağırlıklı standart değer ve "1 net" karşılaştırması (yalnızca katsayı varsa) */
+function StandartDeger({ k, netler, enAz }: { k: PuanTuruKatsayi; netler: Record<TestKodu, number | null>; enAz: number }) {
+  const z = zDegerleri(netler, k, enAz);
+  const toplam = agirlikliZ(netler, k, enAz);
+  const deger = birNetDegeri(k);
+  const kars = birNetKarsilastir(k);
+  const olcek = PUAN_TAHMINI && olcekVar(k) ? k.olcek as { carpan: number; sabit: number } : null;
+  const eksik = TESTLER.filter((t) => netler[t] !== null && netler[t]! < enAz);
+  return (
+    <>
+      <section aria-labelledby="z-baslik" className="yuzey p-4 md:p-5">
+        <h2 id="z-baslik" className="text-lg font-semibold text-lacivert">Standart değeriniz (z)</h2>
+        <p className="mt-1 text-sm leading-relaxed text-soluk">z, netinizin o testteki 2026 ortalamasından kaç standart sapma uzakta olduğunu gösterir: 0 ortalamada, +1 ortalamanın bir standart sapma üstünde, −1 bir standart sapma altında demektir. ÖSYM&apos;nin standart puanı bu değerden hesaplanır; ancak kullandığı ölçek kaynaklarda yazmadığından burada z gösterilir.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2" aria-live="polite">
+          {TESTLER.map((t) => {
+            const x = k.testler[t];
+            return (
+              <div key={t} className="min-w-0 border border-cizgi p-3">
+                <p className="text-sm font-semibold">{TEST_ADI[t]}</p>
+                <p className="mt-1"><span className="etiket">z</span> <span className="font-mono text-2xl font-semibold tabular-nums text-lacivert">{zYaz(z[t])}</span></p>
+                <Formul ad={`${TEST_ADI[t]} z hesabı`}>({netYaz(netler[t])} − {ondalik(x.ort!)}) / {ondalik(x.ss!)} = {zYaz(z[t])}</Formul>
+                {netler[t] !== null && netler[t]! < enAz && <p className="mt-1 text-sm text-altinda">En az {enAz} net gerekir; bu testin standart puanı hesaplanmaz.</p>}
+              </div>);
+          })}
+        </div>
+        <div className="mt-3 border-t border-cizgi pt-3" aria-live="polite">
+          <p><span className="etiket">Ağırlıklı standart değer (Σ w·z)</span>{" "}
+            <span className="font-mono text-2xl font-semibold tabular-nums text-lacivert">{zYaz(toplam)}</span></p>
+          <Formul ad="Ağırlıklı standart değer hesabı">
+            Σ w·z = {TESTLER.map((t, i) => <span key={t}>{i > 0 && " + "}{ondalik(k.testler[t].agirlik!, 2)} × ({zYaz(z[t])})</span>)} = {zYaz(toplam)}
+          </Formul>
+          <p className="mt-2 text-sm text-soluk">Bu değer, kılavuzdaki ağırlıklı standart puanın (ASP) z cinsinden karşılığıdır; resmî ASP değildir. İki testte de ortalamada olan adayın değeri 0 olur.</p>
+          {eksik.length > 0 && <p className="mt-2 border-l-[3px] border-altinda pl-2 text-sm text-altinda">{eksik.map((t) => TEST_ADI[t]).join(" ve ")} testinde en az {enAz} netiniz olmadığı için KPSSP3 hesaplanmaz (kılavuz madde 3.10).</p>}
+        </div>
+        <Kaynak>z = (net − ortalama) / standart sapma; ortalama ve standart sapma: {SAYISAL_KAYNAK}, ham puan sütunları. Ağırlıklar: 2026 KPSS Kılavuzu (Lisans), Tablo-2, s. 36. En az {enAz} net kuralı: aynı kılavuz, madde 3.10, s. 22.</Kaynak>
+      </section>
+
+      {kars && deger.gy !== null && deger.gk !== null && (
+        <section aria-labelledby="birnet-baslik" className="yuzey p-4 md:p-5">
+          <h2 id="birnet-baslik" className="text-lg font-semibold text-lacivert">Hangi testin 1 neti daha değerli?</h2>
+          <p className="mt-2 leading-relaxed">
+            <strong>{TEST_ADI[kars.buyuk]}</strong> testinde 1 net, {TEST_ADI[kars.kucuk]} testindeki 1 netin yaklaşık{" "}
+            <span className="font-mono font-semibold tabular-nums text-lacivert">{ondalik(kars.oran, 2)}</span> katı kadar etkilidir.
+          </p>
+          <p className="mt-1 text-sm text-soluk">İki testin ağırlığı eşit (0,50) olduğundan fark standart sapmalardan gelir: dağılımı daha dar olan testte her net sizi ortalamadan daha çok uzaklaştırır.</p>
+          <Formul ad="Bir netin değeri hesabı">
+            {TESTLER.map((t) => <span key={t} className="block">{TEST_ADI[t]}: w / ss = {ondalik(k.testler[t].agirlik!, 2)} / {ondalik(k.testler[t].ss!)} = {ondalik(deger[t]!)}</span>)}
+            <span className="block">Oran: {ondalik(deger[kars.buyuk]!)} / {ondalik(deger[kars.kucuk]!)} = {ondalik(kars.oran, 4)}</span>
+            {olcek && TESTLER.map((t) => <span key={`p-${t}`} className="block">{TEST_ADI[t]} 1 net ≈ {ondalik(olcek.carpan * deger[t]!, 3)} KPSSP3 puanı</span>)}
+          </Formul>
+          <Kaynak>Ağırlıklar: 2026 KPSS Kılavuzu (Lisans), Tablo-2, s. 36. Standart sapmalar: {SAYISAL_KAYNAK}. Oran ölçekten bağımsızdır; kılavuzdaki formüle göre KPSS puanı ASP&apos;ye göre doğrusaldır. Her testin standart puanının aynı ölçekle hesaplandığı varsayılırsa puana etkisi de aynı orandadır; kılavuz bu ölçeği yazmaz.</Kaynak>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** 2026 test ortalamaları ve standart sapmaları */
+export function TestIstatistik({ k }: { k: PuanTuruKatsayi }) {
+  return (
+    <div className="mt-3 max-w-full overflow-x-auto" role="region" aria-label="2026 test ortalamaları ve standart sapmaları" tabIndex={0}>
+      <table className="w-full border-collapse border border-cizgi text-sm">
+        <caption className="py-1 text-left text-xs text-soluk">2026-KPSS Lisans, Genel Yetenek - Genel Kültür oturumu (en az 1 neti olan adaylar)</caption>
+        <thead className="bg-kart-2 text-left">
+          <tr className="border-b border-cizgi">
+            <th scope="col" className="etiket px-2 py-1.5">Test</th>
+            <th scope="col" className="etiket px-2 py-1.5 text-right">Aday</th>
+            <th scope="col" className="etiket px-2 py-1.5 text-right">Net ort.</th>
+            <th scope="col" className="etiket px-2 py-1.5 text-right">Std. sapma</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TESTLER.map((t) => {
+            const x = k.testler[t];
+            return (
+              <tr key={t} className="border-b border-cizgi last:border-b-0">
+                <th scope="row" className="px-2 py-1.5 text-left font-normal">{TEST_ADI[t]}</th>
+                <td className="px-2 py-1.5 text-right font-mono whitespace-nowrap tabular-nums">{x.aday == null ? "—" : x.aday.toLocaleString("tr-TR")}</td>
+                <td className="px-2 py-1.5 text-right font-mono whitespace-nowrap tabular-nums">{x.ort === null ? "—" : ondalik(x.ort)}</td>
+                <td className="px-2 py-1.5 text-right font-mono whitespace-nowrap tabular-nums">{x.ss === null ? "—" : ondalik(x.ss)}</td>
+              </tr>);
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function NetHesap() {
   const [d, setD] = useUrlDurum<Durum>(VARSAYILAN, KODLAYICI);
   const [hv, setHv] = useState<HesapVerisi | null>(null);
@@ -133,13 +238,19 @@ export function NetHesap() {
   const pt = SEVIYE_PUAN[d.d];
   const katsayi = hv?.puanTurleri[pt] ?? null;
   const bolen = hv?.yanlisBoleni ?? YANLIS_BOLENI;
-  const soru: Record<TestKodu, number | null> = { gy: katsayi?.testler.gy.soru ?? null, gk: katsayi?.testler.gk.soru ?? null };
+  const enAz = hv?.enAzNet ?? EN_AZ_NET;
+  const soru: Record<TestKodu, number | null> = { gy: katsayi?.testler.gy.soru ?? KILAVUZ_SORU[d.d].gy, gk: katsayi?.testler.gk.soru ?? KILAVUZ_SORU[d.d].gk };
+  const lisans = d.d === "lisans";
   const netler: Record<TestKodu, number | null> = {
     gy: sinirIcinde(d.gy, soru.gy) ? net(tam(d.gy.d), tam(d.gy.y), soru.gy, bolen) : null,
     gk: sinirIcinde(d.gk, soru.gk) ? net(tam(d.gk.d), tam(d.gk.y), soru.gk, bolen) : null,
   };
+  // Henüz doldurulmamış test 0 net sayılmaz: standart değer "—" kalır, "en az 1 net" uyarısı çıkmaz
+  const girilen: Record<TestKodu, number | null> = { gy: d.gy.d || d.gy.y ? netler.gy : null, gk: d.gk.d || d.gk.y ? netler.gk : null };
   const toplam = netler.gy === null || netler.gk === null ? null : netler.gy + netler.gk;
-  const sonuc = puanHesapla(netler, katsayi);
+  // Puan tahmini kapalıyken (PUAN_TAHMINI = false) hesap.json'da ölçek olsa bile puan gösterilmez
+  const sonuc = PUAN_TAHMINI ? puanHesapla(netler, katsayi, enAz) : null;
+  const kal = katsayi?.kalibrasyon ?? null;
   const kayitli = kayitliPuanlar[d.d];
   const puanMetni = puanGir ?? (kayitli !== undefined ? String(kayitli).replace(".", ",") : "");
   const bilinenPuan = puanOku(puanMetni) ?? sonuc?.puan ?? null;
@@ -156,9 +267,9 @@ export function NetHesap() {
   };
   const denemePuani = (x: Deneme) => {
     const k = hv?.puanTurleri[SEVIYE_PUAN[x.seviye]] ?? null;
-    if (!k) return null;
+    if (!k || !PUAN_TAHMINI) return null;
     const s = { gy: k.testler.gy.soru, gk: k.testler.gk.soru };
-    return puanHesapla({ gy: net(x.gy.d, x.gy.y, s.gy, bolen), gk: net(x.gk.d, x.gk.y, s.gk, bolen) }, k)?.puan ?? null;
+    return puanHesapla({ gy: net(x.gy.d, x.gy.y, s.gy, bolen), gk: net(x.gk.d, x.gk.y, s.gk, bolen) }, k, enAz)?.puan ?? null;
   };
   const puanlar = denemeler.map(denemePuani);
 
@@ -185,19 +296,29 @@ export function NetHesap() {
             <span className="font-mono text-4xl leading-none font-semibold text-bronz-marka tabular-nums sm:text-5xl" aria-live="polite">{netYaz(toplam)}</span></p>
           <p className="text-sm text-marka-soluk">Genel Yetenek <span className="font-mono text-marka-metin tabular-nums">{netYaz(netler.gy)}</span> · Genel Kültür <span className="font-mono text-marka-metin tabular-nums">{netYaz(netler.gk)}</span></p>
         </div>
-        <Kaynak>Net = doğru − yanlış / {bolen} ({bolen} yanlış 1 doğruyu götürür). Kural ÖSYM&apos;nin KPSS başvuru kılavuzuna dayanır; o belge bu sitenin arşivinde henüz bulunmadığından madde numarası verilemiyor, doğrulama bekleniyor. Soru sayıları resmî değerlendirme verisiyle eklenecek; o zamana kadar boş soru sayısı “—” gösterilir.</Kaynak>
+        {lisans ? (
+          <Kaynak>Net = doğru − yanlış / {bolen}: “doğru cevap sayısından yanlış cevap sayısının dörtte biri çıkarılarak ham puanlar bulunacak” (2026 KPSS Kılavuzu (Lisans), madde 3.10, s. 22). Genel Yetenek 60, Genel Kültür 60 soru (aynı kılavuz, madde 3.1, s. 16).</Kaynak>
+        ) : (
+          <Kaynak>Net = doğru − yanlış / {bolen}. Bu kural ve 60&apos;ar soru 2026 KPSS Kılavuzu&apos;nda (Lisans) lisans düzeyi için yazılıdır (madde 3.10, s. 22; madde 3.1, s. 16). Ortaöğretim/ön lisans kılavuzu ayrıca hazırlanır (madde 1.4, s. 1) ve arşivimizde olmadığından {SEVIYE_ADI[d.d].toLocaleLowerCase("tr-TR")} için doğrulama bekleniyor; boş soru sayısı “—” gösterilir.</Kaynak>
+        )}
       </section>
+
+      {katsayi ? <StandartDeger k={katsayi} netler={girilen} enAz={enAz} /> : hv && (
+        <p className="border-l-[3px] border-cizgi-koyu bg-kart px-3 py-2 text-sm leading-relaxed">
+          <strong>{SEVIYE_ADI[d.d]} (KPSS{pt}):</strong> bu oturumun test ortalamaları ve standart sapmaları arşivimizde yok. Standart değer yalnızca lisans (KPSSP3) için, ÖSYM&apos;nin 2026-KPSS Lisans sayısal bilgilerinden hesaplanır.
+        </p>
+      )}
 
       <section aria-labelledby="puan-baslik" className="yuzey p-4 md:p-5">
         <h2 id="puan-baslik" className="text-lg font-semibold text-lacivert">KPSS{pt} puanı</h2>
         {sonuc ? (
           <>
             <p className="mt-2 font-mono text-4xl font-semibold tabular-nums text-lacivert sm:text-5xl">{puanYazi(sonuc.puan)}</p>
-            <Kaynak>{hv?.kaynak}{katsayi?.oturum ? ` · ${katsayi.oturum}` : ""}</Kaynak>
+            <Kaynak>{hv?.kaynak}{katsayi?.oturum ? ` · ${katsayi.oturum}` : ""}{kal ? ` · Ölçek ${kal.ornek} gerçek sonuç belgesi örneğiyle bulundu${kal.denetlendi && kal.enBuyukArtik !== null ? `, en büyük sapma ${ondalik(kal.enBuyukArtik)}` : " (doğrulama için en az 3 örnek gerekir)"}.` : ""}</Kaynak>
           </>
         ) : (
           <p className="mt-2 border-l-[3px] border-bronz bg-bronz-zemin px-3 py-2 text-sm leading-relaxed">
-            <strong>Resmî katsayılar bekleniyor:</strong> ÖSYM&apos;nin KPSS değerlendirme açıklaması yayımlandığında puanınız burada hesaplanır.
+            <strong>Puan tahmini yapılmıyor:</strong> {PUAN_TAHMINI_YOK}{katsayi ? " Yukarıdaki standart değer, netlerinizin 2026 ortalamalarına göre nerede olduğunu gösterir; puan veya sıralama değildir." : ` ${SEVIYE_ADI[d.d]} düzeyinin test ortalamaları ve standart sapmaları da arşivimizde yok.`} Sonuç belgenizdeki puanı aşağıya yazabilirsiniz.
           </p>
         )}
         <div className="yazdirma mt-4 border-t border-cizgi pt-4">
@@ -221,15 +342,25 @@ export function NetHesap() {
             <h3 className="font-semibold">1. Net</h3>
             <p className="font-mono tabular-nums">Genel Yetenek: {tam(d.gy.d)} − {tam(d.gy.y)} / {bolen} = {netYaz(netler.gy)}</p>
             <p className="font-mono tabular-nums">Genel Kültür: {tam(d.gk.d)} − {tam(d.gk.y)} / {bolen} = {netYaz(netler.gk)}</p>
-            <Kaynak>ÖSYM KPSS başvuru kılavuzundaki yanlış cevap kuralı (belge arşivimizde değil, doğrulama bekleniyor).</Kaynak>
+            <Kaynak>{lisans ? "2026 KPSS Kılavuzu (Lisans), madde 3.10, s. 22." : "Lisans kılavuzundaki kural (madde 3.10, s. 22); bu düzey için doğrulama bekleniyor."}</Kaynak>
           </div>
           <div>
-            <h3 className="font-semibold">2. Puan</h3>
+            <h3 className="font-semibold">2. Standart değer (z)</h3>
+            {katsayi ? (
+              <>
+                <p>Her testin neti, 2026 ortalaması ve standart sapmasıyla standartlaştırılır: z = (net − ortalama) / standart sapma. En az {enAz} neti olmayan teste standart puan hesaplanmaz. Ardından KPSSP3 ağırlıklarıyla (0,50 + 0,50) Σ w·z bulunur.</p>
+                <TestIstatistik k={katsayi} />
+                <Kaynak>{SAYISAL_KAYNAK}, ham puan ortalaması ve standart sapması. Ağırlıklar: 2026 KPSS Kılavuzu (Lisans), Tablo-2, s. 36.</Kaynak>
+              </>
+            ) : <p>Bu düzeyin test ortalamaları ve standart sapmaları arşivimizde yok.</p>}
+          </div>
+          <div>
+            <h3 className="font-semibold">3. Puan</h3>
             {sonuc ? (
               <><ol className="list-decimal space-y-1 pl-5 font-mono text-xs tabular-nums">{sonuc.adimlar.map((a) => <li key={a}>{a}</li>)}</ol>
                 <Kaynak>{hv?.kaynak}</Kaynak></>
             ) : (
-              <p>ÖSYM puanı ham netten doğrudan çıkarmaz. Her testin neti, o oturuma giren adayların ortalaması ve standart sapmasıyla standart puana çevrilir (50 + 10 × (net − ortalama) / standart sapma), standart puanlar puan türüne göre ağırlıklandırılıp 100&apos;lük ölçeğe dönüştürülür. Bu ortalama, standart sapma ve ağırlıklar her sınavdan sonra ÖSYM tarafından açıklanır; açıklanmadan puan hesaplamıyoruz.</p>
+              <p>ÖSYM standart puanları ağırlıklandırıp 100 üzerinden KPSS puanına dönüştürür. {PUAN_TAHMINI_YOK} Kılavuz standart puanın ölçeğini de yazmaz. Yöntemin ayrıntısı aşağıdaki <a className="underline underline-offset-2" href="#nasil-hesaplanir">“KPSS puanı nasıl hesaplanır?”</a> bölümündedir.</p>
             )}
           </div>
         </div>

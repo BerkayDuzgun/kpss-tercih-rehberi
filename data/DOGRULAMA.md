@@ -172,9 +172,49 @@ Son durum (düzeltilmiş veri ve yukarıdaki sıra):
 3. Boşluk, noktalama ve `A.Ş.` normalleştirmesi 0 kazanç sağladığı için eklenmedi.
 4. Üst küme, alt küme ve kısmi örtüşme satırları ≈ olarak kaldı.
 
+## 2025/2 dönemi: sonuç dosyası, kadro tablosu ve nitelik kodları
+
+Kaynak: `data/raw/kpss_2025-2_{lisans,onlisans,ortaogretim}_minmax.pdf` (ÖSYM asıl adları `minmaxlisans07012026.pdf`, `minmaxonl07012026.pdf`, `minmaxort07012025.pdf`; sha256 değerleri `data/raw/manifest.json` içinde). Ortaöğretim dosyasının adında 2025 yazmasına karşın PDF oluşturma tarihi 2026-01-06'dır (lisans ve ön lisans dosyalarıyla aynı gün), kod serisi /2 dönemidir (102…) ve 2025/2 tercih kılavuzunun TCDD Taşımacılık “Vagon Teknisyeni” özel notu dosyadaki kadrolarla örtüşür; bu yüzden 2025/2 olarak kullanıldı. Bu karar kadro tablosuyla kesinleşti: `kpss2025-2_tablo_ortaogretim.pdf` içindeki 248 kodun 248'i sonuç dosyasındadır; unvan, il ve kadro adedi de 248 kaydın tümünde aynıdır.
+
+| Denetim | Karşılaştırılan | Fark |
+|---|---|---|
+| Ana okuyucu: tablo bulucu ile satır metni (`scores()`) | 1.808 kayıt; kontenjan, yerleşen, en küçük, en büyük | **0** (`parse_and_build.py` farkta durur) |
+| Ana okuyucu ile bağımsız okuyucu (sözcük kutuları) | 1.808 kayıt, 16.272 alan (kurum, il, teşkilat, unvan, kontenjan, yerleşen, boş, en küçük, en büyük) | **0** |
+| 2025/2 kadro tablosu ile sonuç dosyası (`parse_and_build.py`) | 990 + 570 + 248 kod; unvan, il, adet | **0** |
+| 2025/2 kadro tablosu, ana okuyucu ile bağımsız okuyucu | 1.808 kayıt, 9.040 alan (ilçe, nitelik kodları, unvan, il, adet) | **0** |
+| 2025/2 nitelik sözlüğü, iki okuyucu | 935 kod metni | **0** |
+| Yerleşen + boş = kontenjan, puanlar 50–100 (`validate_data.py`) | 990 + 570 + 248 | **0** |
+
+Sonuç dosyasında bölüm (nitelik) kodu yoktur; ilçe ve nitelik kodları aynı kodlu kadro tablosu satırından alınır. Eşleşme sırası: (1) kurum, unvan, il, ilçe ve öğrenim kodları; (2) ilçe dışında aynısı; (3) yalnızca kurum, unvan, il (arayüzde “≈”). İlk iki basamak, öğrenim kodlarının sözlük metni iki dönemde de aynıysa kullanılır. Kurum adlarındaki yazım farkları yok sayılır. Aynı anahtara birden çok satır düşerse en küçüklerin en küçüğü gösterilir. Diğer şart kodları (1xxx, 6xxx, 7xxx) eşleşmede kullanılmaz; 2025/2 özel koşul listesi arşivde yoktur.
+
+| Düzey | Dönem | Kadro | İlçe + bölüm kodu | Bölüm kodu | ≈ kurum, unvan, il | Karşılığı yok |
+|---|---|---|---|---|---|---|
+| Lisans | 2026/2 | 982 | 215 | 25 | 159 | 583 |
+| Lisans | 2026/1 | 555 | 108 | 25 | 67 | 355 |
+| Ön lisans | 2026/2 | 656 | 41 | 46 | 32 | 537 |
+| Ön lisans | 2026/1 | 410 | 76 | 25 | 17 | 292 |
+| Ortaöğretim | 2026/2 | 184 | 55 | 4 | 7 | 118 |
+| Ortaöğretim | 2026/1 | 141 | 47 | 2 | 16 | 76 |
+
+### 10 rastgele 2025/2 kaydı (tohum 20261221)
+
+| Kod | Düzey | Sayfa | Ham PDF satırı (bağımsız okuyucu) | Yayımlanan (`onceki_*.json`) | Sonuç |
+|---|---|---|---|---|---|
+| 302010773 | Lisans | 3 | 302010773 · ÇEVRE, ŞEHİRCİLİK VE İKLİM DEĞİŞİKLİĞİ BAKANLIĞI / KARAMAN / TAŞRA · MİMAR · 1 · 1 · 0 · 90,34785 · 90,34785 | ÇEVRE, ŞEHİRCİLİK VE İKLİM DEĞİŞİKLİĞİ BAKANLIĞI / KARAMAN / TAŞRA / MİMAR / 1 / 1 / 0 / 90.34785 / 90.34785 | Eşleşti |
+| 302011053 | Lisans | 4 | 302011053 · ÇEVRE, ŞEHİRCİLİK VE İKLİM DEĞİŞİKLİĞİ BAKANLIĞI / ARTVİN / TAŞRA · MÜHENDİS · 1 · 1 · 0 · 83,83631 · 83,83631 | ÇEVRE, ŞEHİRCİLİK VE İKLİM DEĞİŞİKLİĞİ BAKANLIĞI / ARTVİN / TAŞRA / MÜHENDİS / 1 / 1 / 0 / 83.83631 / 83.83631 | Eşleşti |
+| 302011109 | Lisans | 4 | 302011109 · ÇEVRE, ŞEHİRCİLİK VE İKLİM DEĞİŞİKLİĞİ BAKANLIĞI / BARTIN / TAŞRA · MÜHENDİS · 1 · 1 · 0 · 81,09132 · 81,09132 | ÇEVRE, ŞEHİRCİLİK VE İKLİM DEĞİŞİKLİĞİ BAKANLIĞI / BARTIN / TAŞRA / MÜHENDİS / 1 / 1 / 0 / 81.09132 / 81.09132 | Eşleşti |
+| 302011984 | Lisans | 7 | 302011984 · ÇEVRE, ŞEHİRCİLİK VE İKLİM DEĞİŞİKLİĞİ BAKANLIĞI / MUŞ / TAŞRA · MÜHENDİS · 1 · 1 · 0 · 73,44927 · 73,44927 | ÇEVRE, ŞEHİRCİLİK VE İKLİM DEĞİŞİKLİĞİ BAKANLIĞI / MUŞ / TAŞRA / MÜHENDİS / 1 / 1 / 0 / 73.44927 / 73.44927 | Eşleşti |
+| 302013454 | Lisans | 13 | 302013454 · DEVLET SU İŞLERİ GENEL MÜDÜRLÜĞÜ / SİVAS / TAŞRA · MÜHENDİS · 2 · 2 · 0 · 78,60489 · 78,83381 | DEVLET SU İŞLERİ GENEL MÜDÜRLÜĞÜ / SİVAS / TAŞRA / MÜHENDİS / 2 / 2 / 0 / 78.60489 / 78.83381 | Eşleşti |
+| 302013482 | Lisans | 13 | 302013482 · DEVLET SU İŞLERİ GENEL MÜDÜRLÜĞÜ / TOKAT / TAŞRA · MÜHENDİS · 2 · 2 · 0 · 88,91386 · 90,53840 | DEVLET SU İŞLERİ GENEL MÜDÜRLÜĞÜ / TOKAT / TAŞRA / MÜHENDİS / 2 / 2 / 0 / 88.91386 / 90.5384 | Eşleşti |
+| 302016499 | Lisans | 24 | 302016499 · TÜRKİYE İSTATİSTİK KURUMU BAŞKANLIĞI / MALATYA / TAŞRA · DİĞER TEKNİK HİZMET PERSONELİ · 1 · 1 · 0 · 74,28568 · 74,28568 | TÜRKİYE İSTATİSTİK KURUMU BAŞKANLIĞI / MALATYA / TAŞRA / DİĞER TEKNİK HİZMET PERSONELİ / 1 / 1 / 0 / 74.28568 / 74.28568 | Eşleşti |
+| 202011207 | Ön lisans | 5 | 202011207 · ESKİŞEHİR OSMANGAZİ ÜNİVERSİTESİ / ESKİŞEHİR / MERKEZ · SAĞLIK TEKNİKERİ · 2 · 2 · 0 · 84,19667 · 84,31839 | ESKİŞEHİR OSMANGAZİ ÜNİVERSİTESİ / ESKİŞEHİR / MERKEZ / SAĞLIK TEKNİKERİ / 2 / 2 / 0 / 84.19667 / 84.31839 | Eşleşti |
+| 202012887 | Ön lisans | 11 | 202012887 · SOSYAL GÜVENLİK KURUMU BAŞKANLIĞI / DENİZLİ / TAŞRA · KORUMA VE GÜVENLİK GÖREVLİSİ · 1 · 1 · 0 · 72,41139 · 72,41139 | SOSYAL GÜVENLİK KURUMU BAŞKANLIĞI / DENİZLİ / TAŞRA / KORUMA VE GÜVENLİK GÖREVLİSİ / 1 / 1 / 0 / 72.41139 / 72.41139 | Eşleşti |
+| 202012943 | Ön lisans | 11 | 202012943 · SOSYAL GÜVENLİK KURUMU BAŞKANLIĞI / KAYSERİ / TAŞRA · KORUMA VE GÜVENLİK GÖREVLİSİ · 2 · 2 · 0 · 71,84263 · 72,76578 | SOSYAL GÜVENLİK KURUMU BAŞKANLIĞI / KAYSERİ / TAŞRA / KORUMA VE GÜVENLİK GÖREVLİSİ / 2 / 2 / 0 / 71.84263 / 72.76578 | Eşleşti |
+
 ## Sonuç
 
 - Kadro ve puan verisi: iki bağımsız okuma arasında **0 fark** (2.928 kayıt, 40.992 alan). 50 rastgele kaydın 50'si eşleşti.
 - Nitelik sözlüğü: 2.410 metnin **2.410'u** PDF ile aynı (12 eksik boşluk düzeltildi).
 - Kesik basılmış 74 kurum adı, aynı kodun puan tablosundaki resmî tam adıyla tamamlandı.
+- 2025/2: 1.808 kayıt (puan, ilçe, nitelik kodları) ve 935 kod metni, iki okuyucu arasında 0 fark; puanlarda 10 rastgele kaydın 10'u eşleşti.
 - `npm run validate-data`: BAŞARILI. `py -I scripts/bagimsiz_dogrula.py`: çıkış kodu 0.

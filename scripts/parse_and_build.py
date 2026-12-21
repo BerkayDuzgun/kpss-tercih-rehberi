@@ -10,7 +10,7 @@ import pymupdf
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW, OUT, PUB = ROOT / "data/raw", ROOT / "data/processed", ROOT / "public/data"
 LEVELS = ("lisans", "onlisans", "ortaogretim")
-PERIODS = ("2026-2", "2026-1", "2025-2")
+PERIODS = ("2026-2", "2026-1")  # ana kayıtlar; geçmiş dönemler aşağıdaki GECMIS ile ayrı dosyaya yazılır
 CODE = re.compile(r"\d{9}")
 key = lambda s: re.sub(r"[\W_]", "", s)
 clean = lambda s: re.sub(r"\s+", " ", s or "").strip()
@@ -38,6 +38,34 @@ def scores(path: str) -> dict:
     return out
 
 
+# Geçmiş dönemler: sonuç (en küçük / en büyük puan) dosyası esas; aynı dönemin kadro tablosu ve nitelik sözlüğü
+# varsa ilçe ve nitelik kodları koda göre eklenir (kod kümeleri, unvan, il ve adet birebir tutmalı).
+GECMIS = {"2025-2": "kpss_2025-2_{}_minmax.pdf"}
+
+
+def minmax(path: str) -> dict:
+    """ÖSYM yerleştirme sonuçları en küçük/en büyük puan tablosu: hücreler tablo bulucuyla okunur, puan satırı ayrıca scores() ile denetlenir."""
+    out = {}
+    for page in pymupdf.open(path):
+        for tb in page.find_tables().tables:
+            for r in tb.extract():
+                c = [clean(x) for x in r]
+                if len(c) != 8 or not CODE.fullmatch(c[0]):
+                    continue
+                parca = [clean(x) for x in c[1].rsplit(" / ", 2)]
+                assert len(parca) == 3 and c[0] not in out, f"{path}: {c}"
+                f = lambda v: None if not v or v.startswith("-") else float(v.replace(",", "."))
+                out[c[0]] = dict(kurum=parca[0], il=parca[1], teskilat=parca[2], unvan=c[2], kont=int(c[3]), yer=int(c[4]),
+                                 bos=int(c[5]), min=f(c[6]), max=f(c[7]))
+    sc = scores(path)  # ikinci okuma: satır metninden
+    assert set(sc) == set(out), f"{path}: kod kümeleri farklı"
+    for k, v in out.items():
+        s = sc[k]
+        assert (s["kont"], s["yer"], s["min"], s["max"]) == (v["kont"], v["yer"], v["min"], v["max"]), f"{path} {k}: {s} / {v}"
+        assert v["yer"] + v["bos"] == v["kont"], f"{path} {k}: yerleşen + boş ≠ kontenjan"
+    return out
+
+
 def posts(path: str) -> dict:
     """Kadro tablosu. Sütunlar başlık adından bulunur; dönemler arasında sayıları değişiyor."""
     out, cols, seen = {}, None, set()
@@ -55,7 +83,8 @@ def posts(path: str) -> dict:
                     unvan = next(n for n in cols if re.search(r"[UÜ]NVAN", n))
                 elif cols and CODE.fullmatch(c[0]):
                     g = lambda *n: next((c[cols[k]] for k in n if k in cols and c[cols[k]] not in ("", "-")), None)
-                    nit = re.findall(r"\d{4}", " ".join(c[cols["Nit1"]:]))
+                    # Nitelik sütunlarının başlığı dönemden döneme "Nit1" ya da yalnızca "1"
+                    nit = re.findall(r"\d{4}", " ".join(c[cols["Nit1" if "Nit1" in cols else "1"]:]))
                     out[c[0]] = dict(kurum=g("KURUM ADI"), istihdam=g("İSTİHDAM ŞEKLİ"), unvan=g(unvan),
                                      il=g("İL"), ilce=g("İLÇE"), birim=g("BİRİM ADI"),
                                      teskilat=g("TEŞKİLAT"), adet=int(g("ADET")), nitelik=nit)
@@ -117,6 +146,14 @@ def main() -> int:
                         jobs[p, kind, n] = ex.submit(fn, str(path))
                     elif not p.startswith("2025"):
                         missing.append(path.name)
+        for p, ad in GECMIS.items():
+            for n in LEVELS:
+                for kind, fn, path in (("minmax", minmax, RAW / ad.format(n)), ("tablo", posts, RAW / f"kpss{p}_tablo_{n}.pdf"),
+                                       ("nitelik", codes, RAW / f"kpss{p}_nitelik_{n}.pdf")):
+                    if path.exists():
+                        jobs[p, kind, n] = ex.submit(fn, str(path))
+                    else:
+                        missing.append(path.name)
         data = {k: f.result() for k, f in jobs.items()}
     words = {}  # dönem -> kod -> metin; aynı kod dönemden döneme farklı anlam taşıyabiliyor
     for (p, kind, n), d in data.items():
@@ -148,10 +185,26 @@ def main() -> int:
         total[lv] = len(rows)
         for d in (OUT, PUB):
             (d / f"{lv}.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    gecmis = {}
+    for lv in LEVELS:
+        satir = []
+        for p in GECMIS:
+            mm, tb = data.get((p, "minmax", lv), {}), data.get((p, "tablo", lv), {})
+            assert not tb or set(tb) == set(mm), f"{p} {lv}: kadro tablosu ve sonuç dosyası kodları farklı"
+            for k, v in sorted(mm.items()):
+                t = tb.get(k)
+                if t:
+                    assert key(t["unvan"]) == key(v["unvan"]) and key(t["il"]) == key(v["il"]) and t["adet"] == v["kont"], f"{p} {k}: {t} / {v}"
+                    assert all(n in words.get(p, {}) for n in t["nitelik"] if re.fullmatch(r"[234]\d{3}", n)), f"{p} {k}: öğrenim kodu sözlükte yok"
+                # Kurum adı sonuç dosyasından (kadro tablosunda kesik basılabiliyor); ilçe ve nitelik kodları kadro tablosundan
+                satir.append(dict(donem=p, kod=k, **v, ilce=t and t["ilce"], nitelik=t["nitelik"] if t else None))
+        gecmis[lv] = len(satir)
+        for d in (OUT, PUB):
+            (d / f"onceki_{lv}.json").write_text(json.dumps(satir, ensure_ascii=False, separators=(",", ":")), "utf-8")
     for d in (OUT, PUB):
         (d / "nitelik_kodlari.json").write_text(
             json.dumps({p: dict(sorted(w.items())) for p, w in words.items()}, ensure_ascii=False, separators=(",", ":")), "utf-8")
-    print("kayıt", total, "| nitelik kodu", {p: len(w) for p, w in words.items()}, "| puan tablosundan tamamlanan kurum adı", duzeltilen)
+    print("kayıt", total, "| nitelik kodu", {p: len(w) for p, w in words.items()}, "| puan tablosundan tamamlanan kurum adı", duzeltilen, "| geçmiş dönem sonuç satırı", gecmis)
     if missing:
         print("EKSİK RESMİ DOSYALAR (data/raw/):", *missing, sep="\n  ")
     return 1 if missing else 0

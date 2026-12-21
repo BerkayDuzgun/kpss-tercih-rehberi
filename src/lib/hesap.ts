@@ -2,10 +2,18 @@
 // böylece `node --test --experimental-strip-types src/lib/hesap.test.ts` dosyayı doğrudan çalıştırır.
 
 /**
- * Resmî katsayı dosyası (public/data/hesap.json) yayımlandığında koordinatör bunu `true` yapar.
- * `false` iken arayüz dosyayı hiç istemez: tarayıcıda 404 veya ağ hatası oluşmaz.
+ * public/data/hesap.json yayımlandı (scripts/build_hesap.py üretir): arayüz dosyayı yükler.
+ * 100'lük puanın gösterilip gösterilemeyeceği ayrıca olcekVar() ile denetlenir.
  */
-export const HESAP_VAR = false;
+export const HESAP_VAR = true;
+/**
+ * Netten 100'lük KPSS puanı tahmini kapalı. ÖSYM, ASP dağılımının ortalamasını (X), standart sapmasını (S) ve en yüksek
+ * değerini (B) arşivdeki belgelerinde vermiyor; kalibrasyon için gerçek sonuç belgesi örneği de yok. Arayüz, hesap.json'da ölçek bulunsa bile
+ * bu bayrak true yapılmadan puan göstermez. Kalibrasyon altyapısı (scripts/build_hesap.py) hazır bekler.
+ */
+export const PUAN_TAHMINI = false;
+/** Puan tahmini kapalıyken puan-hesapla ve kpss-nasil-isler sayfalarında gösterilen açıklama */
+export const PUAN_TAHMINI_YOK = "Ağırlıklı standart puan (ASP) dağılımının ortalaması, standart sapması ve en yüksek değeri arşivimizdeki ÖSYM belgelerinde yer almıyor; bu nedenle net sayınızdan KPSS puanı tahmini yapmıyoruz.";
 export const HESAP_URL = "/data/hesap.json";
 
 /** Arayüzdeki düzey anahtarları (src/lib/veri.ts SEVIYELER ile aynı) */
@@ -21,72 +29,119 @@ export const SEVIYE_ADI: Record<HesapSeviye, string> = { lisans: "Lisans", onlis
 export const seviyeMi = (x: unknown): x is HesapSeviye => x === "lisans" || x === "onlisans" || x === "ortaogretim";
 
 /**
- * Kaç yanlışın bir doğruyu götürdüğü. Görev tanımındaki kural (net = doğru − yanlış/4).
- * Elimizdeki KPSS-2026/1 Tercih Kılavuzu bu kuralı içermez; hesap.json içindeki `yanlisBoleni` doluysa o kullanılır.
+ * Kaç yanlışın bir doğruyu götürdüğü. 2026-KPSS Lisans Kılavuzu, madde 3.10 (s. 22):
+ * "doğru cevap sayısından yanlış cevap sayısının dörtte biri çıkarılarak ham puanlar bulunacak".
+ * Bu kılavuz yalnızca lisans düzeyini kapsar; ortaöğretim/ön lisans kılavuzu ayrıca hazırlanır (madde 1.4, s. 1).
+ * hesap.json içindeki `yanlisBoleni` doluysa o kullanılır.
  */
 export const YANLIS_BOLENI = 4;
 
+/**
+ * Test başına soru sayısı. Lisans: 2026-KPSS Lisans Kılavuzu, madde 3.1 (s. 16) tablosu
+ * "Genel Yetenek (60) ve Genel Kültür (60)", toplam 120 soru, 130 dakika.
+ * Ön lisans ve ortaöğretim bu kılavuzun kapsamında değildir (madde 1.4, s. 1): null.
+ */
+export const KILAVUZ_SORU: Record<HesapSeviye, Record<TestKodu, number | null>> = {
+  lisans: { gy: 60, gk: 60 },
+  onlisans: { gy: null, gk: null },
+  ortaogretim: { gy: null, gk: null },
+};
+
+/**
+ * KPSSP3 ağırlıkları: 2026-KPSS Lisans Kılavuzu, Tablo-2 "KPSS Puan Türleri" (s. 36):
+ * Genel Yetenek 0,50 · Genel Kültür 0,50. P93 ve P94 bu tabloda yer almaz.
+ * hesap.json içindeki P3 ağırlıkları scripts/build_hesap.py ile aynı tablodan okunur ve bununla eşit olmalıdır.
+ */
+export const P3_AGIRLIK: Readonly<Record<TestKodu, number>> = { gy: 0.5, gk: 0.5 };
+
 /* ------------------------------------------------------------------ */
-/* hesap.json şeması                                                   */
+/* hesap.json şeması (üretici: scripts/build_hesap.py)                 */
 /* ------------------------------------------------------------------ */
 
 /** Bir testin (Genel Yetenek veya Genel Kültür) ÖSYM değerlendirmesindeki değerleri */
 export interface TestKatsayi {
-  /** Testteki soru sayısı (ÖSYM sınav kılavuzundan). Bilinmiyorsa null: arayüz boş soru sayısını göstermez, üst sınır denetimi yapılmaz. */
+  /** Testteki soru sayısı (kılavuz madde 3.1 ve sayısal bilgiler Tablo 2). Bilinmiyorsa null. */
   soru: number | null;
-  /** O oturuma giren adayların bu testteki net ortalaması (ÖSYM sayısal bilgiler belgesi). */
+  /** Ortalama ve standart sapmanın hesaplandığı aday sayısı (yalnızca en az 1 neti olanlar). */
+  aday?: number | null;
+  /** Bu testteki ham puan (net) ortalaması (ÖSYM sayısal bilgiler, Tablo 2). */
   ort: number | null;
   /** Aynı dağılımın standart sapması; 0'dan büyük olmalı. */
   ss: number | null;
-  /** Bu puan türünde testin standart puanının ağırlığı (ör. 0,5 için 0.5). */
+  /** Bu puan türünde testin standart puanının ağırlığı (kılavuz Tablo-2; ör. 0,50 için 0.5). */
   agirlik: number | null;
+}
+
+/** Gerçek sonuç belgesi örnekleriyle yapılan ölçek kalibrasyonunun özeti */
+export interface Kalibrasyon {
+  /** Kullanılan örnek sayısı (data/raw/sb/kalibrasyon.json) */
+  ornek: number;
+  /** En büyük |resmî puan − hesaplanan puan|; örnek yoksa null */
+  enBuyukArtik: number | null;
+  /** En az 3 örnekle artık denetimi yapıldıysa true (2 örnek her zaman tam oturur, denetim sayılmaz) */
+  denetlendi: boolean;
+  dosya: string | null;
 }
 
 /** Bir puan türünün (P3, P93, P94) hesap adımları için gereken değerler */
 export interface PuanTuruKatsayi {
-  /** Puan türünün dayandığı oturum, ör. "2026-KPSS Lisans (GY-GK)". Arayüzde kaynak notu olarak gösterilir. */
+  /** Puan türünün dayandığı oturum, ör. "2026-KPSS Lisans, Genel Yetenek - Genel Kültür oturumu". */
   oturum: string;
-  /** Test başına değerler. Lisans, ön lisans ve ortaöğretim ayrı oturumlar olduğundan her puan türü kendi değerlerini taşır. */
   testler: Record<TestKodu, TestKatsayi>;
   /**
-   * İsteğe bağlı ikinci standartlaştırma: ağırlıklı toplamın ortalaması ve standart sapması.
-   * Doluysa ara değer 50 + 10·(toplam − ort)/ss olur; null ise ağırlıklı toplam doğrudan ölçeklenir.
+   * 100'lük ölçek: puan = sabit + carpan · Σ w·z. Kılavuz standart puanın ölçeğini (ör. 50 + 10·z) yazmaz;
+   * KPSS formülü ASP'ye, standart puan z'ye göre doğrusal olduğundan bu iki sabit ancak gerçek sonuç belgesi
+   * örnekleriyle (kalibrasyon) bulunur. Örnek yoksa ikisi de null ve 100'lük puan gösterilmez.
    */
-  toplam: { ort: number | null; ss: number | null } | null;
-  /** 100'lük ölçeğe doğrusal dönüşüm: puan = carpan · ara değer + sabit. */
   olcek: { carpan: number | null; sabit: number | null };
+  kalibrasyon?: Kalibrasyon | null;
 }
+
+export interface HesapKaynagi { ad: string; dosya: string; sha256: string; yer: string; icerik: string }
 
 /** public/data/hesap.json dosyasının tamamı */
 export interface HesapVerisi {
-  /** Kaynak belgenin adı ve bağlantısı, ör. "ÖSYM, 2026-KPSS Sayısal Bilgiler – https://…". */
+  /** Kaynak belgelerin kısa adı (arayüzde Kaynak satırı). */
   kaynak: string;
   /** Değerlerin okunduğu tarih (YYYY-AA-GG). */
   okundu: string;
   /** Kaç yanlışın bir doğruyu götürdüğü (sınav kılavuzundan). null ise YANLIS_BOLENI kullanılır. */
   yanlisBoleni: number | null;
-  /** Puan türü başına değerler; henüz açıklanmamış tür null kalır. */
+  /** Standart puan hesaplanması için bir testte gereken en az net (madde 3.10). null ise EN_AZ_NET. */
+  enAzNet?: number | null;
+  /** Kaynaklarda standart puanın ölçeğini anlatan bir ifade bulunduysa o ifade; bulunmadıysa null. */
+  spOlcegi?: string | null;
+  /** Her değerin dosya, sayfa ve tablo/madde künyesi */
+  kaynaklar?: HesapKaynagi[];
+  /** Puan türü başına değerler; arşivde kaynağı olmayan tür null kalır. */
   puanTurleri: Record<PuanTuru, PuanTuruKatsayi | null>;
 }
 
 const sonlu = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
 const sayiVeyaNull = (x: unknown) => x === null || sonlu(x);
+const istegeBagliSayi = (x: unknown) => x === undefined || sayiVeyaNull(x);
 
-/** Dosyadan gelen değerin biçimini denetler; bozuk dosya arayüzü çökertmesin diye */
+/** Dosyadan gelen değerin biçimini denetler; bozuk dosya arayüzü çökertmesin diye (scripts/validate_hesap.py ile aynı kurallar) */
 export function hesapVerisiMi(x: unknown): x is HesapVerisi {
   if (!x || typeof x !== "object") return false;
   const v = x as Partial<HesapVerisi>;
-  if (typeof v.kaynak !== "string" || !sayiVeyaNull(v.yanlisBoleni ?? null) || !v.puanTurleri || typeof v.puanTurleri !== "object") return false;
+  if (typeof v.kaynak !== "string" || !sayiVeyaNull(v.yanlisBoleni ?? null) || !istegeBagliSayi(v.enAzNet)) return false;
+  if (!(v.spOlcegi === undefined || v.spOlcegi === null || typeof v.spOlcegi === "string")) return false;
+  if (v.kaynaklar !== undefined && !(Array.isArray(v.kaynaklar) && v.kaynaklar.every((k) =>
+    !!k && typeof k === "object" && (["ad", "dosya", "sha256", "yer", "icerik"] as const).every((a) => typeof k[a] === "string")))) return false;
+  if (!v.puanTurleri || typeof v.puanTurleri !== "object") return false;
   return (["P3", "P93", "P94"] as const).every((t) => {
     const p = v.puanTurleri![t];
     if (p === null || p === undefined) return true;
     if (!p.testler || !p.olcek) return false;
     const testOk = TESTLER.every((k) => {
       const s = p.testler[k];
-      return !!s && sayiVeyaNull(s.soru) && sayiVeyaNull(s.ort) && sayiVeyaNull(s.ss) && sayiVeyaNull(s.agirlik);
+      return !!s && sayiVeyaNull(s.soru) && sayiVeyaNull(s.ort) && sayiVeyaNull(s.ss) && sayiVeyaNull(s.agirlik) && istegeBagliSayi(s.aday);
     });
-    return testOk && sayiVeyaNull(p.olcek.carpan) && sayiVeyaNull(p.olcek.sabit)
-      && (p.toplam === null || p.toplam === undefined || (sayiVeyaNull(p.toplam.ort) && sayiVeyaNull(p.toplam.ss)));
+    const kal = p.kalibrasyon;
+    const kalOk = kal === undefined || kal === null
+      || (Number.isInteger(kal.ornek) && sayiVeyaNull(kal.enBuyukArtik) && typeof kal.denetlendi === "boolean");
+    return testOk && kalOk && sayiVeyaNull(p.olcek.carpan) && sayiVeyaNull(p.olcek.sabit);
   });
 }
 
@@ -114,8 +169,70 @@ export function bos(d: number, y: number, soru: number | null): number | null {
 }
 
 /* ------------------------------------------------------------------ */
-/* Puan                                                                */
+/* Standart değer (z), ağırlıklı toplam ve puan                        */
 /* ------------------------------------------------------------------ */
+
+/**
+ * 2026-KPSS Lisans Kılavuzu madde 3.10 (s. 22): "Bir testte, en az 1 ham puanı (net) bulunmayan adaylar
+ * bu test için yapılacak hesaplamalara alınmayacaklar ve bu adaylara bu test için standart puan hesaplanmayacaktır."
+ * Sayısal bilgiler Tablo 2'nin ortalama/standart sapması da yalnızca bu koşulu sağlayan adaylardan hesaplanmıştır.
+ */
+export const EN_AZ_NET = 1;
+
+/**
+ * Testin standart değeri z = (net − ort) / ss: netin, o testin ortalamasından kaç standart sapma uzakta olduğu.
+ * Net en az EN_AZ_NET değilse, net geçersizse ya da ort/ss yoksa null (kılavuz madde 3.10).
+ * ÖSYM'nin standart puanı (SP) z'nin doğrusal bir dönüşümüdür; dönüşümün sabitleri kaynaklarda yazmaz.
+ */
+export function zDegeri(n: number | null, t: TestKatsayi | null | undefined, enAz: number = EN_AZ_NET): number | null {
+  if (!sonlu(n) || !t || n < enAz || !sonlu(t.ort) || !sonlu(t.ss) || t.ss <= 0) return null;
+  return (n - t.ort) / t.ss;
+}
+
+/** Her test için z (null olabilir) */
+export function zDegerleri(netler: Record<TestKodu, number | null>, k: PuanTuruKatsayi | null, enAz: number = EN_AZ_NET): Record<TestKodu, number | null> {
+  return { gy: zDegeri(netler.gy, k?.testler.gy, enAz), gk: zDegeri(netler.gk, k?.testler.gk, enAz) };
+}
+
+/**
+ * Ağırlıklı standart değer Σ w·z (kılavuzdaki ASP'nin z cinsinden karşılığı). Herhangi bir z null ise null:
+ * "ASP'nin hesaplanabilmesi için ... standart puanların tümünün olması gerekir" (madde 3.10, s. 22).
+ */
+export function agirlikliZ(netler: Record<TestKodu, number | null>, k: PuanTuruKatsayi | null, enAz: number = EN_AZ_NET): number | null {
+  if (!k) return null;
+  const z = zDegerleri(netler, k, enAz);
+  let toplam = 0;
+  for (const t of TESTLER) {
+    const w = k.testler[t].agirlik, zt = z[t];
+    if (zt === null || !sonlu(w)) return null;
+    toplam += w * zt;
+  }
+  return toplam;
+}
+
+/** 100'lük puan için ölçek (kalibrasyon) var mı? */
+export function olcekVar(k: PuanTuruKatsayi | null | undefined): boolean {
+  return !!k && sonlu(k.olcek.carpan) && sonlu(k.olcek.sabit) && k.olcek.carpan > 0;
+}
+
+/**
+ * Bir testte 1 net artışın Σ w·z'yi ne kadar artırdığı: w / ss. Ölçekten bağımsızdır ve tamamen kaynaklıdır.
+ * Her testin SP'si aynı doğrusal ölçekle hesaplanıyorsa (varsayım; kılavuz ölçeği yazmaz) puana etkinin oranı da aynıdır.
+ */
+export function birNetDegeri(k: PuanTuruKatsayi | null): Record<TestKodu, number | null> {
+  const f = (t: TestKodu) => {
+    const x = k?.testler[t];
+    return x && sonlu(x.agirlik) && sonlu(x.ss) && x.ss > 0 ? x.agirlik / x.ss : null;
+  };
+  return { gy: f("gy"), gk: f("gk") };
+}
+
+/** Hangi testin 1 neti daha değerli ve kaç kat? Eşitse veya değer yoksa null. */
+export function birNetKarsilastir(k: PuanTuruKatsayi | null): { buyuk: TestKodu; kucuk: TestKodu; oran: number } | null {
+  const d = birNetDegeri(k);
+  if (d.gy === null || d.gk === null || d.gy === d.gk) return null;
+  return d.gy > d.gk ? { buyuk: "gy", kucuk: "gk", oran: d.gy / d.gk } : { buyuk: "gk", kucuk: "gy", oran: d.gk / d.gy };
+}
 
 export interface PuanSonucu {
   puan: number;
@@ -126,33 +243,24 @@ export interface PuanSonucu {
 const yaz = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 5 });
 
 /**
- * Standart puana dayalı genel hesap: her testin standart puanı 50 + 10·(net − ort)/ss,
- * ağırlıklı toplam, isteğe bağlı ikinci standartlaştırma, doğrusal 100'lük ölçek.
- * Katsayı yoksa veya gereken alanlardan biri boşsa null döner; hiçbir değer varsayılmaz.
+ * 100'lük KPSS puanı: puan = sabit + carpan · Σ w·z. Yalnızca ölçek (kalibrasyon) varsa ve her testte
+ * net ≥ EN_AZ_NET ise hesaplanır; aksi halde null döner, hiçbir değer varsayılmaz.
+ * Kılavuzdaki formül 70 + 30·[2(ASP − X) − S] / ([2(B − X)] − S) ASP'ye göre doğrusaldır ve her testin
+ * standart puanının aynı doğrusal ölçekle z'den elde edildiği varsayımıyla puan Σ w·z'nin doğrusal bir işlevidir.
  */
-export function puanHesapla(netler: Record<TestKodu, number | null>, katsayi: PuanTuruKatsayi | null): PuanSonucu | null {
-  if (!katsayi) return null;
-  const adimlar: string[] = [];
-  let toplam = 0;
-  for (const k of TESTLER) {
-    const n = netler[k], t = katsayi.testler[k];
-    if (!sonlu(n) || !t || !sonlu(t.ort) || !sonlu(t.ss) || t.ss <= 0 || !sonlu(t.agirlik)) return null;
-    const sp = 50 + (10 * (n - t.ort)) / t.ss;
-    adimlar.push(`${TEST_ADI[k]} standart puanı: 50 + 10 × (${yaz(n)} − ${yaz(t.ort)}) / ${yaz(t.ss)} = ${yaz(sp)}`);
-    toplam += t.agirlik * sp;
-  }
-  adimlar.push(`Ağırlıklı toplam: ${TESTLER.map((k) => `${yaz(katsayi.testler[k].agirlik!)} × ${TEST_ADI[k]}`).join(" + ")} = ${yaz(toplam)}`);
-  let ara = toplam;
-  if (katsayi.toplam) {
-    const { ort, ss } = katsayi.toplam;
-    if (!sonlu(ort) || !sonlu(ss) || ss <= 0) return null;
-    ara = 50 + (10 * (toplam - ort)) / ss;
-    adimlar.push(`Toplamın standart puanı: 50 + 10 × (${yaz(toplam)} − ${yaz(ort)}) / ${yaz(ss)} = ${yaz(ara)}`);
-  }
-  const { carpan, sabit } = katsayi.olcek;
-  if (!sonlu(carpan) || !sonlu(sabit)) return null;
-  const puan = carpan * ara + sabit;
-  adimlar.push(`100'lük ölçek: ${yaz(carpan)} × ${yaz(ara)} + ${yaz(sabit)} = ${yaz(puan)}`);
+export function puanHesapla(netler: Record<TestKodu, number | null>, katsayi: PuanTuruKatsayi | null, enAz: number = EN_AZ_NET): PuanSonucu | null {
+  if (!katsayi || !olcekVar(katsayi)) return null;
+  const z = zDegerleri(netler, katsayi, enAz);
+  const toplam = agirlikliZ(netler, katsayi, enAz);
+  if (toplam === null) return null;
+  const adimlar = TESTLER.map((k) => {
+    const t = katsayi.testler[k];
+    return `${TEST_ADI[k]} z: (${yaz(netler[k]!)} − ${yaz(t.ort!)}) / ${yaz(t.ss!)} = ${yaz(z[k]!)}`;
+  });
+  adimlar.push(`Ağırlıklı standart değer: ${TESTLER.map((k) => `${yaz(katsayi.testler[k].agirlik!)} × ${yaz(z[k]!)}`).join(" + ")} = ${yaz(toplam)}`);
+  const { carpan, sabit } = katsayi.olcek as { carpan: number; sabit: number };
+  const puan = sabit + carpan * toplam;
+  adimlar.push(`100'lük ölçek: ${yaz(sabit)} + ${yaz(carpan)} × ${yaz(toplam)} = ${yaz(puan)}`);
   return { puan, adimlar };
 }
 

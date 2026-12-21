@@ -142,5 +142,134 @@
   "bytes": 790576,
   "sha256": "1056f09adf0c99776b0b336fe2e9f91b22684df353ed75b83702acbcf55d7962",
   "downloaded": "2026-12-20T22:43:00"
+ },
+ {
+  "file": "kpss_2025-2_lisans_minmax.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 Yerleştirme en küçük/en büyük puanlar (lisans)",
+  "bytes": 855823,
+  "sha256": "47ddb7205cdb24ba360333f0416e96ee7298428356bab3b42c5de5622e997970",
+  "downloaded": "2026-12-21T22:29:57",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)",
+  "asil_ad": "minmaxlisans07012026.pdf"
+ },
+ {
+  "file": "kpss_2025-2_onlisans_minmax.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 Yerleştirme en küçük/en büyük puanlar (ön lisans)",
+  "bytes": 521139,
+  "sha256": "21c1ac61b2cd3fd743718977376d2030dfa0dcd16dc58d763f12f277381cd919",
+  "downloaded": "2026-12-21T22:30:09",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)",
+  "asil_ad": "minmaxonl07012026.pdf"
+ },
+ {
+  "file": "kpss_2025-2_ortaogretim_minmax.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 Yerleştirme en küçük/en büyük puanlar (ortaöğretim); asıl adındaki tarih 2025 yazıyor, PDF oluşturma tarihi 2026-01-06",
+  "bytes": 286471,
+  "sha256": "8da522dfd7474030a6c1bac0251ecdc6209fb60f9d9600390eff08869e1ffc2b",
+  "downloaded": "2026-12-21T22:30:15",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)",
+  "asil_ad": "minmaxort07012025.pdf"
+ },
+ {
+  "file": "kpss_2025-2_tercih_kilavuz.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 Tercih Kılavuzu (genel bölüm, tablo ekleri yok)",
+  "bytes": 777206,
+  "sha256": "44b516e91e19e38fdc1b5863e88f33b3d6d091c4f00754ffca1677c5d81012d0",
+  "downloaded": "2026-12-21T22:28:37",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "sb/kpss2026_lisans_kilavuzu.pdf",
+  "url": null,
+  "title": "2026 KPSS Kılavuzu (Lisans)",
+  "bytes": 2116171,
+  "sha256": "56529c57f0de5065db4695f3ba0c177fbea1e46a4799dc05c719757cfab70dd9",
+  "downloaded": "2026-12-21T22:27:00",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "sb/kpss2026_lisans_degerlendirme.pdf",
+  "url": null,
+  "title": "2026-KPSS Lisans değerlendirme işlemlerine ilişkin açıklama",
+  "bytes": 170129,
+  "sha256": "8c9306430beead93ed5bbcc0209d2ba45abcdc7f1de2539eb4292fd3ab7525e6",
+  "downloaded": "2026-12-21T22:27:15",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "sb/kpss2026-1_yerlestirme_sayisal.pdf",
+  "url": null,
+  "title": "KPSS-2026/1 yerleştirme sonuçlarına ilişkin sayısal bilgiler",
+  "bytes": 179880,
+  "sha256": "1b26a33eb99cc6078e2e054443d4f8cb0fcb76368aac96fedb294215cced6951",
+  "downloaded": "2026-12-21T22:27:26",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "kpss2025-2_tablo_lisans.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 tercih kılavuzu kadro tablosu (lisans)",
+  "bytes": 1961052,
+  "sha256": "d45fcbba697e20b17c4473585de1aa666483eb998faac1abb0bf02bebff0e02a",
+  "downloaded": "2026-12-21T22:41:35",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "kpss2025-2_tablo_onlisans.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 tercih kılavuzu kadro tablosu (ön lisans)",
+  "bytes": 996194,
+  "sha256": "0cb1c30ad8c1644a1cfe9b8b96deb09e84065a85b49d133f02d8466b25137234",
+  "downloaded": "2026-12-21T22:41:40",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "kpss2025-2_tablo_ortaogretim.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 tercih kılavuzu kadro tablosu (ortaöğretim)",
+  "bytes": 438538,
+  "sha256": "171568aa4a0b1f84771b9de230c25e0889dc3cbbe516c265fb3698e6f169f8aa",
+  "downloaded": "2026-12-21T22:41:44",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "kpss2025-2_nitelik_lisans.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 tercih kılavuzu nitelik kodları (lisans)",
+  "bytes": 581926,
+  "sha256": "82b55df6970e010df3e1b652b379526fb5fbe28e418ba9799ea24060d04fba5c",
+  "downloaded": "2026-12-21T22:41:49",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "kpss2025-2_nitelik_onlisans.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 tercih kılavuzu nitelik kodları (ön lisans)",
+  "bytes": 407702,
+  "sha256": "6620957be83739808da8a1720d6bd0ea6ebf1b58750bdb8dddd72ac217ff63bd",
+  "downloaded": "2026-12-21T22:41:53",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "kpss2025-2_nitelik_ortaogretim.pdf",
+  "url": null,
+  "title": "KPSS-2025/2 tercih kılavuzu nitelik kodları (ortaöğretim)",
+  "bytes": 172991,
+  "sha256": "bc3a607c6a382d32540417dfe09e653c6900181abf789d839d39763ba904f980",
+  "downloaded": "2026-12-21T22:41:58",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "sb/kpss2026_lisans_sayisal.pdf",
+  "url": null,
+  "title": "2026-KPSS Lisans sınavı sonuçlarına ilişkin sayısal bilgiler",
+  "bytes": 474241,
+  "sha256": "7c7c8e70cb83751963479fed5b909cd682f8eacc7b4379beb2e07bf05482c3d2",
+  "downloaded": "2026-12-21T22:40:19",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
  }
 ]

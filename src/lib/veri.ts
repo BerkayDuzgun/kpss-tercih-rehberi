@@ -14,7 +14,7 @@ export const SONUC = "2026-1";
 export type Donem = typeof ACIK | typeof SONUC;
 export const donemAdi = (d: string) => `KPSS-${d.replace("-", "/")}`;
 
-interface Ham {
+export interface Ham {
   donem: Donem; kod: string; kurum: string; istihdam: string; unvan: string; il: string; ilce: string | null;
   birim: string | null; teskilat: string | null; adet: number; nitelik: string[];
   yer: number | null; min: number | null; max: number | null;
@@ -28,7 +28,18 @@ export interface Referans { min: number | null; max: number | null; kadro: numbe
 /** Referansın kapsamını anlatan ortak metin; arkasına “kadrolar” gelir */
 export const refKapsami = (r: Referans | null) =>
   !r || r.yaklasik ? "aynı kurum, unvan ve ildeki" : r.ilceli ? "aynı kurum, unvan, il, ilçe ve bölüm kodlu" : "aynı kurum, unvan, il ve bölüm kodlu";
-export interface Kadro extends Ham { seviye: Seviye; ref: Referans | null; ara: string }
+/** Bir dönemin en küçük / en büyük yerleştirme puanı. yaklasik: aynı (ve aynı anlamlı) bölüm kodlu karşılık yok, yalnızca kurum, unvan ve ile göre eşleşti; ilceli: ilçe de aynı */
+export interface DonemPuani { donem: string; min: number | null; max: number | null; kadro: number; bos: number; yaklasik: boolean; ilceli?: boolean }
+export interface Kadro extends Ham { seviye: Seviye; ref: Referans | null; ara: string; /** eskiden yeniye dönem puanları */ seyir: DonemPuani[] }
+/** Geçmiş dönem: sonuç (min-max) dosyası ve kadro tablosundan ilçe ile nitelik kodları */
+export const GECMIS = "2025-2";
+export interface GecmisHam {
+  donem: string; kod: string; kurum: string; il: string; teskilat: string; unvan: string; kont: number; yer: number; bos: number;
+  min: number | null; max: number | null; ilce: string | null; nitelik: string[] | null;
+}
+/** Kurum adlarında dönemler arası yazım farkı (“A.Ş” / “A.Ş.”, boşluk) eşleşmeyi bozmasın */
+const ad = (x: string) => x.toLocaleUpperCase("tr-TR").replace(/[^0-9A-ZÇĞİÖŞÜ]/g, "");
+const gecmisAnahtar = (r: { kurum: string; unvan: string; il: string }) => `${ad(r.kurum)}|${ad(r.unvan)}|${ad(r.il)}`;
 
 /** Türkçe harf, şapka ve büyük/küçük farkını yok sayan arama anahtarı */
 export const sade = (s: string) =>
@@ -54,39 +65,81 @@ export const nitelikler = () => json<Sozluk>("nitelik_kodlari");
 const anahtar = (k: Pick<Ham, "kurum" | "unvan" | "il">) => `${k.kurum}|${k.unvan}|${k.il}`;
 /** Daha sıkı eşleşme: aynı kurum-unvan-il ve aynı öğrenim (bölüm) kodları */
 const tamAnahtar = (k: Pick<Ham, "kurum" | "unvan" | "il" | "nitelik">) => `${anahtar(k)}|${k.nitelik.filter((n) => ogrenimKodu(n)).sort().join(",")}`;
+/** Ham satırlardan kadroları kurar: 2026/1 referansı ve dönemlik seyir. Tarayıcıdaki arama ile derlemedeki açılış sayfaları aynı işlevi kullanır */
+export function kadroKur(s: Seviye, rows: Ham[], soz: Sozluk, onceki: GecmisHam[]): Kadro[] {
+  const ref = new Map<string, Referans>(), tam = new Map<string, Referans>(), ilceli = new Map<string, Referans>();
+  const ekle = (m: Map<string, Referans>, k: string, r: Ham, yaklasik: boolean, ilce = false) => {
+    const v = m.get(k) ?? { min: null, max: null, kadro: 0, bos: 0, yaklasik, ilceli: ilce };
+    v.kadro++;
+    if (r.min === null) v.bos++;
+    else { v.min = v.min === null ? r.min : Math.min(v.min, r.min); v.max = Math.max(v.max ?? 0, r.max ?? r.min); }
+    m.set(k, v);
+  };
+  for (const r of rows) {
+    if (r.donem !== SONUC) continue;
+    ekle(ilceli, `${tamAnahtar(r)}|${r.ilce ?? ""}`, r, false, true);
+    ekle(tam, tamAnahtar(r), r, false);
+    ekle(ref, anahtar(r), r, true);
+  }
+  // Kod numarası aynı kalıp anlamı değişebilir (ör. 3313): öğrenim kodlarının iki dönemdeki metni aynı değilse tam eşleşme sayılmaz
+  const metin = (d: string, n: string) => (soz[d]?.[n] ?? "").replace(/\s+/g, "").replace(/\.$/, ""); // boşluk ve sondaki nokta anlam taşımaz
+  const ayniAnlam = (r: Ham) => r.nitelik.filter(ogrenimKodu).every((n) => metin(ACIK, n) !== "" && metin(ACIK, n) === metin(SONUC, n));
+  // Önce aynı ilçe + bölüm kodlu karşılık, sonra aynı bölüm kodlu; yoksa kurum-unvan-il geneli (yaklaşık diye işaretli)
+  const bul = (r: Ham) => (ayniAnlam(r) ? ilceli.get(`${tamAnahtar(r)}|${r.ilce ?? ""}`) ?? tam.get(tamAnahtar(r)) : undefined) ?? ref.get(anahtar(r)) ?? null;
+  // Geçmiş dönem: 2026 eşleşmesiyle aynı sıra (ilçe + bölüm kodu, bölüm kodu, kurum-unvan-il). Kurum adları yazım farkına karşı sadeleştirilir.
+  const gBolum = (n: string[] | null) => (n ?? []).filter(ogrenimKodu).sort().join(",");
+  const gIlce = new Map<string, DonemPuani>(), gTam = new Map<string, DonemPuani>(), gGenel = new Map<string, DonemPuani>();
+  const gEkle = (m: Map<string, DonemPuani>, k: string, g: GecmisHam, yaklasik: boolean, ilceli: boolean) => {
+    const v = m.get(k) ?? { donem: g.donem, min: null, max: null, kadro: 0, bos: 0, yaklasik, ilceli };
+    v.kadro++;
+    if (g.min === null) v.bos++;
+    else { v.min = v.min === null ? g.min : Math.min(v.min, g.min); v.max = Math.max(v.max ?? 0, g.max ?? g.min); }
+    m.set(k, v);
+  };
+  for (const g of onceki) {
+    const k = gecmisAnahtar(g);
+    if (g.nitelik) { gEkle(gIlce, `${k}|${gBolum(g.nitelik)}|${ad(g.ilce ?? "")}`, g, false, true); gEkle(gTam, `${k}|${gBolum(g.nitelik)}`, g, false, false); }
+    gEkle(gGenel, k, g, true, false);
+  }
+  const gecmisBul = (r: Ham) => {
+    const k = gecmisAnahtar(r), b = gBolum(r.nitelik);
+    const ayni = r.nitelik.filter(ogrenimKodu).every((n) => metin(r.donem, n) !== "" && metin(r.donem, n) === metin(GECMIS, n));
+    return (ayni ? gIlce.get(`${k}|${b}|${ad(r.ilce ?? "")}`) ?? gTam.get(`${k}|${b}`) : undefined) ?? gGenel.get(k);
+  };
+  const seyir = (r: Ham, ref: Referans | null): DonemPuani[] => {
+    const l: DonemPuani[] = [];
+    const g = gecmisBul(r);
+    if (g) l.push(g);
+    if (r.donem === SONUC) l.push({ donem: SONUC, min: r.min, max: r.max, kadro: 1, bos: r.min === null ? r.adet : 0, yaklasik: false });
+    else if (ref) l.push({ donem: SONUC, min: ref.min, max: ref.max, kadro: ref.kadro, bos: ref.bos, yaklasik: ref.yaklasik, ilceli: ref.ilceli });
+    return l;
+  };
+  return rows.map((r) => {
+    const ref = r.donem === ACIK ? bul(r) : null;
+    return {
+    ...r, seviye: s, ref, seyir: seyir(r, ref),
+    ara: sade(`${r.kod} ${r.kurum} ${r.unvan} ${r.il} ${r.ilce ?? ""} ${r.birim ?? ""} ${r.nitelik.join(" ")} ${r.nitelik.map((n) => soz[r.donem]?.[n] ?? "").join(" ")}`),
+  };
+  });
+}
 const kadroBellek = new Map<Seviye, Promise<Kadro[]>>();
 export function kadrolar(s: Seviye): Promise<Kadro[]> {
   let p = kadroBellek.get(s);
   if (!p) {
-    p = Promise.all([json<Ham[]>(s), nitelikler()]).then(([rows, soz]) => {
-      const ref = new Map<string, Referans>(), tam = new Map<string, Referans>(), ilceli = new Map<string, Referans>();
-      const ekle = (m: Map<string, Referans>, k: string, r: Ham, yaklasik: boolean, ilce = false) => {
-        const v = m.get(k) ?? { min: null, max: null, kadro: 0, bos: 0, yaklasik, ilceli: ilce };
-        v.kadro++;
-        if (r.min === null) v.bos++;
-        else { v.min = v.min === null ? r.min : Math.min(v.min, r.min); v.max = Math.max(v.max ?? 0, r.max ?? r.min); }
-        m.set(k, v);
-      };
-      for (const r of rows) {
-        if (r.donem !== SONUC) continue;
-        ekle(ilceli, `${tamAnahtar(r)}|${r.ilce ?? ""}`, r, false, true);
-        ekle(tam, tamAnahtar(r), r, false);
-        ekle(ref, anahtar(r), r, true);
-      }
-      // Kod numarası aynı kalıp anlamı değişebilir (ör. 3313): öğrenim kodlarının iki dönemdeki metni aynı değilse tam eşleşme sayılmaz
-      const metin = (d: string, n: string) => (soz[d]?.[n] ?? "").replace(/\s+/g, "").replace(/\.$/, ""); // boşluk ve sondaki nokta anlam taşımaz
-      const ayniAnlam = (r: Ham) => r.nitelik.filter(ogrenimKodu).every((n) => metin(ACIK, n) !== "" && metin(ACIK, n) === metin(SONUC, n));
-      // Önce aynı ilçe + bölüm kodlu karşılık, sonra aynı bölüm kodlu; yoksa kurum-unvan-il geneli (yaklaşık diye işaretli)
-      const bul = (r: Ham) => (ayniAnlam(r) ? ilceli.get(`${tamAnahtar(r)}|${r.ilce ?? ""}`) ?? tam.get(tamAnahtar(r)) : undefined) ?? ref.get(anahtar(r)) ?? null;
-      return rows.map((r) => ({
-        ...r, seviye: s, ref: r.donem === ACIK ? bul(r) : null,
-        ara: sade(`${r.kod} ${r.kurum} ${r.unvan} ${r.il} ${r.ilce ?? ""} ${r.birim ?? ""} ${r.nitelik.join(" ")} ${r.nitelik.map((n) => soz[r.donem]?.[n] ?? "").join(" ")}`),
-      }));
-    });
+    // Geçmiş dönem dosyası yüklenemezse seyir yalnızca 2026/1 ile kalır; arama bozulmaz
+    p = Promise.all([json<Ham[]>(s), nitelikler(), json<GecmisHam[]>(`onceki_${s}`).catch(() => [] as GecmisHam[])]).then(([rows, soz, onceki]) => kadroKur(s, rows, soz, onceki));
     p.catch(() => kadroBellek.delete(s));
     kadroBellek.set(s, p);
   }
   return p;
+}
+
+/** Son iki dönemin en küçük puanları arasındaki değişim (ikisi de varsa) */
+export function seyirFarki(k: Pick<Kadro, "seyir">): { onceki: DonemPuani; son: DonemPuani; fark: number } | null {
+  const l = k.seyir.filter((x) => x.min !== null);
+  if (l.length < 2) return null;
+  const onceki = l[l.length - 2]!, son = l[l.length - 1]!;
+  return { onceki, son, fark: son.min! - onceki.min! };
 }
 
 /** Karşılaştırma ve listeleme için kadronun “taban” puanı: sonuç döneminde kendi puanı, açık dönemde referansı */

@@ -3,6 +3,7 @@ import hashlib
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -47,9 +48,22 @@ for ad, esik in ESIK.items():
             or x["min"] is not None and not 50 <= x["min"] <= x["max"] <= 100]
     kontrol(puanli and not kotu, f"{ad}: puanlar 50-100 arasında ve tutarlı {kotu[:5]}")
 kontrol(len({(x["donem"], x["kod"]) for x in hepsi}) == len(hepsi), "kadro kodları tekil")
+# Geçmiş dönem (yalnızca sonuç dosyası): 2025/2 en küçük / en büyük puanlar
+for ad in ESIK:
+    g = oku(f"onceki_{ad}.json")
+    kontrol(len(g) > 100 and {x["donem"] for x in g} == {"2025-2"}, f"onceki_{ad}: {len(g)} satır, dönem 2025-2")
+    kontrol(all(re.fullmatch(r"\d{9}", x["kod"]) and x["kod"][0] == ONEK[ad] and x["kod"][1:3] == "02" for x in g), f"onceki_{ad}: kod biçimi /2 dönemi")
+    kotu = [x["kod"] for x in g if not (x["kurum"] and x["unvan"] and x["il"] and x["teskilat"] in TESKILAT) or x["yer"] + x["bos"] != x["kont"]
+            or (x["yer"] > 0) != (x["min"] is not None) or x["min"] is not None and not 50 <= x["min"] <= x["max"] <= 100]
+    kontrol(not kotu, f"onceki_{ad}: alanlar dolu, yerleşen + boş = kontenjan, puanlar 50-100 {kotu[:5]}")
+    kontrol(len({x["kod"] for x in g}) == len(g), f"onceki_{ad}: kodlar tekil")
+    kotu = [x["kod"] for x in g if not x.get("nitelik") or not all(re.fullmatch(r"\d{4}", n) for n in x["nitelik"])
+            or not all(n in nit["2025-2"] for n in x["nitelik"] if n[0] in "234")]
+    kontrol(not kotu, f"onceki_{ad}: nitelik kodları dolu, öğrenim kodları 2025-2 sözlüğünde {kotu[:5]}")
+    kontrol(not ({x["il"] for x in g} - {x["il"] for x in hepsi}), f"onceki_{ad}: il adları 2026 verisiyle aynı yazımda")
 bozuk = [(d, k) for d, w in nit.items() for k, v in w.items() if v.count("mezun olmak") > 1 or not v[:1].isupper() or v == v.upper()]
 kontrol(not bozuk, f"nitelik metinleri bozulmamış (yinelenen/yapışmış metin yok) {bozuk[:5]}")
-ADLAR = ("lisans.json", "onlisans.json", "ortaogretim.json", "nitelik_kodlari.json")
+ADLAR = ("lisans.json", "onlisans.json", "ortaogretim.json", "nitelik_kodlari.json", "onceki_lisans.json", "onceki_onlisans.json", "onceki_ortaogretim.json")
 kontrol(all((ROOT / "data/processed" / f).read_bytes() == (ROOT / "public/data" / f).read_bytes() for f in ADLAR), "data/processed ile public/data aynı")
 man = json.loads((ROOT / "data/raw/manifest.json").read_text("utf-8"))
 kotu_ham = [e["file"] for e in man if not (ROOT / "data/raw" / e["file"]).exists()
@@ -60,5 +74,7 @@ metin = json.dumps(hepsi, ensure_ascii=False) + json.dumps(nit, ensure_ascii=Fal
 kontrol(not re.search("\ufffd|Ã.|Ä.|Å.|\u0307", metin) and all(c in metin for c in "ğüşıİöç"), "Türkçe karakterler sağlam")
 for p in (ROOT / "public/data").glob("*.json"):
     kontrol(0 < p.stat().st_size < 25_000_000, f"{p.name} {p.stat().st_size / 1e6:.2f} MB")
+hs = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/validate_hesap.py")], capture_output=True, text=True, encoding="utf-8")
+kontrol(hs.returncode == 0, "hesap.json (validate_hesap.py) " + (hs.stdout + hs.stderr if hs.returncode else ""))
 print("SONUÇ:", "BAŞARILI" if not hata else f"{len(hata)} HATA")
 sys.exit(bool(hata))

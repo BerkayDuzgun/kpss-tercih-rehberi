@@ -1,0 +1,70 @@
+{
+ "kaynak": "ÖSYM, 2026-KPSS Lisans Sınavı Sonuçlarına İlişkin Sayısal Bilgiler, Tablo 2; 2026 KPSS Kılavuzu (Lisans), madde 3.1, 3.10 ve Tablo-2",
+ "okundu": "2026-12-21",
+ "yanlisBoleni": 4,
+ "enAzNet": 1,
+ "spOlcegi": null,
+ "kaynaklar": [
+  {
+   "ad": "ÖSYM, 2026-KPSS Lisans Sınavı Sonuçlarına İlişkin Sayısal Bilgiler",
+   "dosya": "data/raw/sb/kpss2026_lisans_sayisal.pdf",
+   "sha256": "7c7c8e70cb83751963479fed5b909cd682f8eacc7b4379beb2e07bf05482c3d2",
+   "yer": "s. 2, Tablo 2",
+   "icerik": "Genel Yetenek ve Genel Kültür: aday sayısı, soru sayısı, ham puan (net) ortalaması ve standart sapması; yalnızca en az 1 neti olan adaylar"
+  },
+  {
+   "ad": "2026 KPSS Kılavuzu (Lisans)",
+   "dosya": "data/raw/sb/kpss2026_lisans_kilavuzu.pdf",
+   "sha256": "56529c57f0de5065db4695f3ba0c177fbea1e46a4799dc05c719757cfab70dd9",
+   "yer": "madde 3.1, s. 16",
+   "icerik": "Genel Yetenek 60, Genel Kültür 60 soru"
+  },
+  {
+   "ad": "2026 KPSS Kılavuzu (Lisans)",
+   "dosya": "data/raw/sb/kpss2026_lisans_kilavuzu.pdf",
+   "sha256": "56529c57f0de5065db4695f3ba0c177fbea1e46a4799dc05c719757cfab70dd9",
+   "yer": "madde 3.10, s. 22–23",
+   "icerik": "net = doğru − yanlış/4; net < 1 ise o testin standart puanı ve o testi içeren puan türü hesaplanmaz; KPSS formülü"
+  },
+  {
+   "ad": "2026 KPSS Kılavuzu (Lisans)",
+   "dosya": "data/raw/sb/kpss2026_lisans_kilavuzu.pdf",
+   "sha256": "56529c57f0de5065db4695f3ba0c177fbea1e46a4799dc05c719757cfab70dd9",
+   "yer": "Tablo-2, s. 36",
+   "icerik": "KPSSP3 = Genel Yetenek 0,50 + Genel Kültür 0,50"
+  }
+ ],
+ "puanTurleri": {
+  "P3": {
+   "oturum": "2026-KPSS Lisans, Genel Yetenek - Genel Kültür oturumu",
+   "testler": {
+    "gy": {
+     "soru": 60,
+     "aday": 1583435,
+     "ort": 19.43895,
+     "ss": 8.86348,
+     "agirlik": 0.5
+    },
+    "gk": {
+     "soru": 60,
+     "aday": 1571127,
+     "ort": 20.07724,
+     "ss": 12.15079,
+     "agirlik": 0.5
+    }
+   },
+   "olcek": {
+    "carpan": null,
+    "sabit": null
+   },
+   "kalibrasyon": {
+    "ornek": 0,
+    "enBuyukArtik": null,
+    "denetlendi": false,
+    "dosya": null
+   }
+  },
+  "P93": null,
+  "P94": null
+ }
+}

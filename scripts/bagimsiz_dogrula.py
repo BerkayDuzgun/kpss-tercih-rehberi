@@ -21,6 +21,7 @@ import json
 import pathlib
 import random
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
 
@@ -28,6 +29,7 @@ import pymupdf
 
 KOK = pathlib.Path(__file__).resolve().parent.parent
 HAM, YAYIN = KOK / "data/raw", KOK / "public/data"
+KOK_HESAP = pathlib.Path(__file__).with_name("bagimsiz_hesap.py")
 DUZEYLER = ("lisans", "onlisans", "ortaogretim")
 DONEMLER = ("2026-2", "2026-1")
 ALANLAR = ("kurum", "istihdam", "unvan", "il", "ilce", "birim", "teskilat", "adet", "nitelik", "yer", "min", "max")
@@ -157,8 +159,9 @@ def kadro_tablosu(yol):
     for pno, sayfa in enumerate(pymupdf.open(yol), 1):
         xs, _ = cizgiler(sayfa)
         ws = sozcukler(sayfa)
-        nit1 = [w for w in ws if w[4] == "Nit1"]
-        if nit1:  # başlık: Nit1 ile aynı bantta (±8 pt) kalan sözcükler, x aralığına göre sütunlara
+        # başlık çapası: 2026 dosyalarında "Nit1", 2025/2 dosyalarında nitelik sütunları yalnızca "1".."19" ve çapa "ADET"
+        nit1 = [w for w in ws if w[4] == "Nit1"] or [w for w in ws if w[4] == "ADET"]
+        if nit1:  # başlık: çapa ile aynı bantta (±8 pt) kalan sözcükler, x aralığına göre sütunlara
             yb = nit1[0][6]
             bas = defaultdict(list)
             for w in ws:
@@ -169,7 +172,7 @@ def kadro_tablosu(yol):
             sutunlar, nitler = {}, []
             for i, bw in bas.items():
                 ad = satir_metni(sorted(bw, key=lambda w: (w[1], w[0])))
-                if re.fullmatch(r"Nit\d+", ad):
+                if re.fullmatch(r"Nit\d+|\d{1,2}", ad):
                     nitler.append(i)
                 elif ad == "İL":
                     sutunlar["il"] = i
@@ -326,6 +329,71 @@ def main():
     for x in fark[:40]:
         print("  FARK", x)
 
+    # geçmiş dönem: 2025/2 en küçük / en büyük puan dosyaları (kadro tablosu arşivde yok)
+    gfark, gkayit, gorn = [], 0, []
+    with cf.ProcessPoolExecutor(3) as ex:
+        gv = {lv: ex.submit(puan_tablosu, str(HAM / f"kpss_2025-2_{lv}_minmax.pdf")) for lv in DUZEYLER if (HAM / f"kpss_2025-2_{lv}_minmax.pdf").exists()}
+        gv = {lv: f.result() for lv, f in gv.items()}
+    for lv, (pt, y) in gv.items():
+        yetimler += y
+        yay = {r["kod"]: r for r in json.loads((YAYIN / f"onceki_{lv}.json").read_text("utf-8"))}
+        for k in sorted(set(yay) ^ set(pt)):
+            gfark.append((lv, k, "KAYIT", k in yay, k in pt))
+        for k in sorted(set(yay) & set(pt)):
+            gkayit += 1
+            x = pt[k]
+            parca = [" ".join(t.split()) for t in x["ad"].rsplit(" / ", 2)]
+            ben = dict(kurum=parca[0], il=parca[1] if len(parca) > 1 else None, teskilat=parca[2] if len(parca) > 2 else None,
+                       unvan=x["unvan"], kont=x["kont"], yer=x["yer"], bos=x["bos"], min=x["min"], max=x["max"])
+            for alan_adi, deger in ben.items():
+                if yay[k].get(alan_adi) != deger:
+                    gfark.append((lv, k, alan_adi, yay[k].get(alan_adi), deger))
+            gorn.append((lv, k, x["_sayfa"], x["_ham"], yay[k]))
+    print(f"GEÇMİŞ (2025/2 min-max): {gkayit} kayıt, {gkayit * 9} alan karşılaştırıldı, {len(gfark)} fark")
+    # 2025/2 kadro tablosu (ilçe, nitelik kodları) ve nitelik sözlüğü: yayındaki onceki_* ve nitelik_kodlari["2025-2"] ile
+    with cf.ProcessPoolExecutor(6) as ex:
+        gt = {lv: ex.submit(kadro_tablosu, str(HAM / f"kpss2025-2_tablo_{lv}.pdf")) for lv in DUZEYLER}
+        gn = {lv: ex.submit(sozluk, str(HAM / f"kpss2025-2_nitelik_{lv}.pdf")) for lv in DUZEYLER}
+        gt = {lv: f.result() for lv, f in gt.items()}
+        gn = {lv: f.result() for lv, f in gn.items()}
+    tf0 = len(gfark)
+    tkayit = 0
+    for lv, (tb, y) in gt.items():
+        yetimler += y
+        yay = {r["kod"]: r for r in json.loads((YAYIN / f"onceki_{lv}.json").read_text("utf-8"))}
+        for k in sorted(set(yay) ^ set(tb)):
+            gfark.append((lv, "2025-2 tablo", k, "KAYIT", k in yay, k in tb))
+        for k in sorted(set(yay) & set(tb)):
+            tkayit += 1
+            r = tb[k]
+            if r["_diger"]:
+                gfark.append((lv, "2025-2 tablo", k, "Nit sütununda 4 haneli olmayan", r["_diger"]))
+            for alan_adi, deger in (("ilce", r["ilce"]), ("nitelik", r["nitelik"])):
+                if yay[k].get(alan_adi) != deger:
+                    gfark.append((lv, "2025-2 tablo", k, alan_adi, yay[k].get(alan_adi), deger))
+            # kurumdan bağımsız alanlar sonuç dosyasıyla da tutmalı
+            if (r["unvan"], r["il"], r["adet"]) != (yay[k]["unvan"], yay[k]["il"], yay[k]["kont"]):
+                gfark.append((lv, "2025-2 tablo", k, "unvan/il/adet", (yay[k]["unvan"], yay[k]["il"], yay[k]["kont"]), (r["unvan"], r["il"], r["adet"])))
+    w25 = {}
+    for lv, (d, u) in gn.items():
+        yetimler += u
+        for kod, gec in d.items():
+            t = nitelik_metni(gec)
+            if t is not None:
+                w25.setdefault(kod, t)
+    yn25 = json.loads((YAYIN / "nitelik_kodlari.json").read_text("utf-8")).get("2025-2", {})
+    for kod in sorted(set(yn25) | set(w25)):
+        if yn25.get(kod) != w25.get(kod):
+            gfark.append(("2025-2 nitelik", kod, yn25.get(kod), w25.get(kod)))
+    print(f"GEÇMİŞ (2025/2 kadro tablosu): {tkayit} kayıt, {tkayit * 5} alan (ilçe, nitelik, unvan, il, adet); sözlük {len(set(yn25) | set(w25))} kod; {len(gfark) - tf0} fark")
+    for x in gfark[:20]:
+        print("  FARK", x)
+    fark += gfark
+    if a.dok:
+        rnd = random.Random(a.tohum)
+        for lv, k, sayfa, ham, r in sorted(rnd.sample(gorn, min(10, len(gorn)))):
+            print(f"GORNEK|{lv}|{k}|{sayfa}|{ham}|{r['kurum']} / {r['il']} / {r['teskilat']} / {r['unvan']} / {r['kont']} / {r['yer']} / {r['bos']} / {r['min']} / {r['max']}")
+
     # nitelik sözlüğü
     yn = json.loads((YAYIN / "nitelik_kodlari.json").read_text("utf-8"))
     nf, nk, uyarilar, cakisma = [], 0, [], []
@@ -393,7 +461,9 @@ def main():
             kadro=[dict(x, seviye=k[0]) for k, x in bagimsiz.items()],
             nitelik={p: {k: dict(metin=t[0], dosya=t[1], sayfa=t[2], satirlar=t[3]) for k, t in w.items()} for p, w in sozluk_ben.items()},
         ), ensure_ascii=False), "utf-8")
-    return 1 if fark or nf else 0
+    hs = subprocess.run([sys.executable, "-I", str(KOK_HESAP)], capture_output=True, text=True, encoding="utf-8")
+    print("HESAP (bagimsiz_hesap.py):", "0 fark" if hs.returncode == 0 else hs.stdout + hs.stderr)
+    return 1 if fark or nf or hs.returncode else 0
 
 
 if __name__ == "__main__":

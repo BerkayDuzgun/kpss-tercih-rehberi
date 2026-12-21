@@ -18,8 +18,7 @@ const YAPAY_TEST_KATSAYISI: import("./hesap").PuanTuruKatsayi = {
     gy: { soru: 60, ort: 20, ss: 10, agirlik: 0.5 },
     gk: { soru: 60, ort: 30, ss: 5, agirlik: 0.5 },
   },
-  toplam: { ort: 50, ss: 10 },
-  olcek: { carpan: 0.5, sabit: 45 },
+  olcek: { carpan: 10, sabit: 60 },
 };
 
 test("net: 0 doğru 0 yanlış = 0", () => assert.equal(h.net(0, 0), 0));
@@ -58,32 +57,28 @@ test("puanHesapla: eksik alan varsa null (değer varsayılmaz)", () => {
   sifirSs.testler.gy.ss = 0;
   assert.equal(h.puanHesapla({ gy: 30, gk: 30 }, sifirSs), null);
   assert.equal(h.puanHesapla({ gy: null, gk: 30 }, YAPAY_TEST_KATSAYISI), null);
+  const olceksiz = { ...YAPAY_TEST_KATSAYISI, olcek: { carpan: null, sabit: null } };
+  assert.equal(h.olcekVar(olceksiz), false);
+  assert.equal(h.puanHesapla({ gy: 30, gk: 35 }, olceksiz), null);
 });
 test("puanHesapla: yapay katsayıyla aritmetik", () => {
-  // GY SP = 50 + 10·(30−20)/10 = 60; GK SP = 50 + 10·(35−30)/5 = 60
-  // toplam = 0,5·60 + 0,5·60 = 60; ikinci SP = 50 + 10·(60−50)/10 = 60; puan = 0,5·60 + 45 = 75
+  // GY z = (30−20)/10 = 1; GK z = (35−30)/5 = 1; Σw·z = 1; puan = 60 + 10·1 = 70
   const r = h.puanHesapla({ gy: 30, gk: 35 }, YAPAY_TEST_KATSAYISI);
   assert.ok(r);
-  assert.ok(Math.abs(r.puan - 75) < 1e-9);
-  assert.equal(r.adimlar.length, 5);
-});
-test("puanHesapla: toplam standartlaştırması yoksa ağırlıklı toplam doğrudan ölçeklenir", () => {
-  const k = { ...YAPAY_TEST_KATSAYISI, toplam: null };
-  const r = h.puanHesapla({ gy: 30, gk: 35 }, k);
-  assert.ok(r);
-  assert.ok(Math.abs(r.puan - (0.5 * 60 + 45)) < 1e-9);
+  assert.ok(Math.abs(r.puan - 70) < 1e-9);
   assert.equal(r.adimlar.length, 4);
+});
+test("puanHesapla: bir testte net < 1 ise puan yok (madde 3.10)", () => {
+  assert.equal(h.puanHesapla({ gy: 0.75, gk: 35 }, YAPAY_TEST_KATSAYISI), null);
+  assert.ok(h.puanHesapla({ gy: 1, gk: 35 }, YAPAY_TEST_KATSAYISI));
 });
 test("puanHesapla: daha fazla net daha yüksek puan (monotonluk)", () => {
   let onceki = -Infinity;
-  for (let n = -15; n <= 60; n += 0.25) {
+  for (let n = 1; n <= 60; n += 0.25) {
     const r = h.puanHesapla({ gy: n, gk: 30 }, YAPAY_TEST_KATSAYISI);
     assert.ok(r && r.puan > onceki);
     onceki = r.puan;
   }
-  const a = h.puanHesapla({ gy: 30, gk: 30 }, YAPAY_TEST_KATSAYISI)!;
-  const b = h.puanHesapla({ gy: 30, gk: 31 }, YAPAY_TEST_KATSAYISI)!;
-  assert.ok(b.puan > a.puan);
 });
 
 test("hesapVerisiMi: biçim denetimi", () => {
@@ -91,6 +86,68 @@ test("hesapVerisiMi: biçim denetimi", () => {
   assert.equal(h.hesapVerisiMi({ kaynak: "x", okundu: "", yanlisBoleni: null, puanTurleri: { P3: null, P93: null, P94: null } }), true);
   assert.equal(h.hesapVerisiMi({ kaynak: "x", okundu: "", yanlisBoleni: null, puanTurleri: { P3: YAPAY_TEST_KATSAYISI, P93: null, P94: null } }), true);
   assert.equal(h.hesapVerisiMi({ kaynak: "x", puanTurleri: { P3: { testler: {}, olcek: {} } } }), false);
+  assert.equal(h.hesapVerisiMi({ kaynak: "x", yanlisBoleni: 4, kaynaklar: [{ ad: "a" }], puanTurleri: { P3: null, P93: null, P94: null } }), false);
+  assert.equal(h.hesapVerisiMi({ kaynak: "x", yanlisBoleni: 4, enAzNet: "1", puanTurleri: { P3: null, P93: null, P94: null } }), false);
+});
+
+/*
+ * Gerçek değerler: ÖSYM, 2026-KPSS Lisans Sınavı Sonuçlarına İlişkin Sayısal Bilgiler, s. 2, Tablo 2
+ * (Genel Yetenek: 1.583.435 aday, 60 soru, ham puan ort 19,43895, SS 8,86348;
+ *  Genel Kültür: 1.571.127 aday, 60 soru, ham puan ort 20,07724, SS 12,15079)
+ * ve 2026 KPSS Kılavuzu (Lisans) Tablo-2, s. 36 (KPSSP3: 0,50 + 0,50). Dosya: public/data/hesap.json.
+ */
+const { readFileSync } = await import("node:fs");
+const hv: unknown = JSON.parse(readFileSync(new URL("../../public/data/hesap.json", import.meta.url), "utf-8"));
+test("hesap.json: biçim ve PDF değerleri", () => {
+  assert.ok(h.hesapVerisiMi(hv));
+  const p3 = hv.puanTurleri.P3!;
+  assert.deepEqual(p3.testler.gy, { soru: 60, aday: 1583435, ort: 19.43895, ss: 8.86348, agirlik: 0.5 });
+  assert.deepEqual(p3.testler.gk, { soru: 60, aday: 1571127, ort: 20.07724, ss: 12.15079, agirlik: 0.5 });
+  assert.equal(hv.yanlisBoleni, 4);
+  assert.equal(hv.enAzNet, 1);
+  assert.equal(hv.puanTurleri.P93, null);
+  assert.equal(hv.puanTurleri.P94, null);
+  assert.deepEqual({ gy: p3.testler.gy.agirlik, gk: p3.testler.gk.agirlik }, h.P3_AGIRLIK);
+});
+test("zDegeri: net = ortalama → 0; ±1 SS → ±1; net < 1 → null", () => {
+  assert.ok(h.hesapVerisiMi(hv));
+  const { gy, gk } = hv.puanTurleri.P3!.testler;
+  assert.equal(h.zDegeri(19.43895, gy), 0);
+  assert.equal(h.zDegeri(20.07724, gk), 0);
+  assert.ok(Math.abs(h.zDegeri(19.43895 + 8.86348, gy)! - 1) < 1e-12);
+  assert.ok(Math.abs(h.zDegeri(20.07724 - 12.15079, gk)! + 1) < 1e-12);
+  assert.equal(h.zDegeri(0.75, gy), null);
+  assert.equal(h.zDegeri(-3, gk), null);
+  assert.ok(Math.abs(h.zDegeri(1, gy)! - (1 - 19.43895) / 8.86348) < 1e-12);
+  assert.equal(h.zDegeri(null, gy), null);
+  assert.equal(h.zDegeri(30, { soru: 60, ort: null, ss: 5, agirlik: 0.5 }), null);
+});
+test("agirlikliZ: ortalamada 0, bir z null ise null", () => {
+  assert.ok(h.hesapVerisiMi(hv));
+  const p3 = hv.puanTurleri.P3!;
+  assert.equal(h.agirlikliZ({ gy: 19.43895, gk: 20.07724 }, p3), 0);
+  assert.equal(h.agirlikliZ({ gy: 0.5, gk: 40 }, p3), null);
+  assert.equal(h.agirlikliZ({ gy: 30, gk: null }, p3), null);
+  const x = h.agirlikliZ({ gy: 40, gk: 30 }, p3)!;
+  assert.ok(Math.abs(x - (0.5 * (40 - 19.43895) / 8.86348 + 0.5 * (30 - 20.07724) / 12.15079)) < 1e-12);
+  // Ölçek yok (kalibrasyon örneği eklenmedi): 100'lük puan hesaplanmaz
+  if (!h.olcekVar(p3)) assert.equal(h.puanHesapla({ gy: 40, gk: 30 }, p3), null);
+});
+test("birNetDegeri: w/ss; Genel Yetenek'te 1 net ≈ 1,37 kat", () => {
+  assert.ok(h.hesapVerisiMi(hv));
+  const p3 = hv.puanTurleri.P3!;
+  const d = h.birNetDegeri(p3);
+  assert.ok(Math.abs(d.gy! - 0.5 / 8.86348) < 1e-15);
+  assert.ok(Math.abs(d.gk! - 0.5 / 12.15079) < 1e-15);
+  const k = h.birNetKarsilastir(p3)!;
+  assert.equal(k.buyuk, "gy");
+  assert.equal(k.kucuk, "gk");
+  assert.ok(Math.abs(k.oran - 12.15079 / 8.86348) < 1e-12);
+  assert.equal(k.oran.toFixed(2), "1.37");
+  // Σw·z farkı, net farkının w/ss katıdır
+  const a = h.agirlikliZ({ gy: 30, gk: 30 }, p3)!, b = h.agirlikliZ({ gy: 31, gk: 30 }, p3)!;
+  assert.ok(Math.abs(b - a - d.gy!) < 1e-12);
+  assert.equal(h.birNetKarsilastir(null), null);
 });
 
 const ornek = (gyD: number, i = 0): import("./hesap").Deneme =>
@@ -137,5 +194,18 @@ test("dyOku / dyYaz", () => {
 });
 test("düzey → puan türü (kılavuz madde 1.4)", () => {
   assert.deepEqual(h.SEVIYE_PUAN, { lisans: "P3", onlisans: "P93", ortaogretim: "P94" });
-  assert.equal(h.HESAP_VAR, false);
+  assert.equal(h.HESAP_VAR, true);
+  assert.equal(h.PUAN_TAHMINI, false); // resmî sonuç belgesi örneği yok: puan tahmini kapalı
+});
+test("2026-KPSS Lisans Kılavuzu değerleri (madde 3.1 s. 16, madde 3.10 s. 22, Tablo-2 s. 36)", () => {
+  // Tablo-2: KPSSP3 = Genel Yetenek 0,50 + Genel Kültür 0,50
+  assert.deepEqual(h.P3_AGIRLIK, { gy: 0.5, gk: 0.5 });
+  // Madde 3.1: Genel Yetenek (60) ve Genel Kültür (60), toplam 120
+  assert.deepEqual(h.KILAVUZ_SORU.lisans, { gy: 60, gk: 60 });
+  // Ön lisans / ortaöğretim bu kılavuzun kapsamında değil: değer varsayılmaz
+  assert.deepEqual(h.KILAVUZ_SORU.onlisans, { gy: null, gk: null });
+  assert.deepEqual(h.KILAVUZ_SORU.ortaogretim, { gy: null, gk: null });
+  // Madde 3.10: yanlış cevap sayısının dörtte biri doğrudan düşülür
+  assert.equal(h.YANLIS_BOLENI, 4);
+  assert.equal(h.bos(40, 8, h.KILAVUZ_SORU.lisans.gy), 12);
 });

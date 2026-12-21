@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Check, ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
 import { TERCIH_SINIRI, listeDegistir } from "@/lib/store";
 import { ACIK, SONUC, kodGrubu, puan, puanDurumu, sayi, okunur, yer, type Kadro } from "@/lib/veri";
-import { AralikCubugu, DurumIsareti } from "./Grafikler";
+import { AralikCubugu, DurumIsareti, SeyirSatiri } from "./Grafikler";
 import { useKodSecimi } from "./KodSecimi";
 
 export type SiraAnahtari = "puan" | "kadro" | "kurum" | "il" | "unvan" | "kod";
@@ -68,6 +68,7 @@ export function KadroKarti({ k, aday, listede, listeDolu, ac }: { k: Kadro; aday
           <DurumIsareti k={k} aday={aday} />
           <div className="min-w-[8rem] flex-1"><AralikCubugu min={a.min} max={a.max} aday={aday} kucuk /></div>
         </div>}
+        {k.seyir.length > 1 && <div className="mt-2"><SeyirSatiri k={k} /></div>}
         <div className="mt-3"><KodOzeti k={k} /></div>
         <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-cizgi pt-3">
           <span className="mr-auto text-xs text-soluk">Kadro kodu <span className="font-mono text-sm font-semibold text-metin">{k.kod}</span></span>

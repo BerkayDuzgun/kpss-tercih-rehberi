@@ -4,6 +4,9 @@ import { AdSlot } from "@/components/AdSlot";
 import type { ReactNode } from "react";
 import { SurecSemasi, type Adim } from "@/components/SurecSemasi";
 import { pageMeta } from "@/lib/site";
+import { TestIstatistik } from "@/components/NetHesap";
+import { P3_AGIRLIK, PUAN_TAHMINI_YOK, TESTLER, TEST_ADI, hesapVerisiMi } from "@/lib/hesap";
+import hesapJson from "../../../public/data/hesap.json";
 
 export const metadata = pageMeta("KPSS nasıl işler? Sınavdan atamaya 7 adım – Kadro Yolu",
   "KPSS puanı, P3/P93/P94 puan türleri, tercih kılavuzu, nitelik kodları, 30 tercih, yerleştirme ve atama. Süreç ÖSYM kılavuzundaki madde numaralarıyla adım adım.", "/kpss-nasil-isler/");
@@ -28,6 +31,30 @@ function Kaynak({ children }: { children: ReactNode }) {
   return <p className="border-l-2 border-cizgi-koyu pl-3 text-sm text-soluk"><span className="etiket mr-1.5">Kaynak</span>{children}</p>;
 }
 
+/** scripts/build_hesap.py'nin PDF'lerden ürettiği 2026 değerleri; derleme anında okunur */
+const P3 = hesapVerisiMi(hesapJson) ? hesapJson.puanTurleri.P3 : null;
+const LISANS_KILAVUZU = "2026 KPSS Kılavuzu (Lisans)";
+const SAYISAL = "ÖSYM, 2026-KPSS Lisans Sınavı Sonuçlarına İlişkin Sayısal Bilgiler";
+
+/** KPSSP3 puanının resmî hesap yolu: 2026 KPSS Kılavuzu (Lisans) madde 3.10 ve Tablo-2; 2026 değerleri sayısal bilgiler Tablo 2 */
+function PuanHesabi() {
+  return <>
+    <h3 id="puan-hesabi" className="mt-6 mb-2 text-lg font-semibold text-lacivert">KPSSP3 puanı nasıl hesaplanır?</h3>
+    <p>Her testte doğru sayısından yanlış sayısının dörtte biri çıkarılarak net bulunur. Netler, o testin ortalaması ve standart sapmasıyla standart puana çevrilir; bir testte en az 1 neti olmayan adaya o testin standart puanı ve o testi içeren puan türü hesaplanmaz. Standart puanlar Tablo-2&apos;deki ağırlıklarla toplanarak ağırlıklı standart puan (ASP) bulunur. KPSSP3 için ağırlıklar {TESTLER.map((k, i) => <span key={k}>{i > 0 && ", "}{TEST_ADI[k]} <span className="font-mono tabular-nums">{P3_AGIRLIK[k].toLocaleString("tr-TR", { minimumFractionDigits: 2 })}</span></span>)} şeklindedir. KPSS puanı şu formülle 100 üzerinden hesaplanır:</p>
+    <div role="region" aria-label="KPSS puanı formülü" tabIndex={0} className="max-w-full overflow-x-auto border border-cizgi bg-kart-2 px-3 py-2">
+      <p className="m-0! font-mono text-sm whitespace-nowrap tabular-nums">KPSS puanı = 70 + 30 × [2 (ASP − X) − S] / ([2 (B − X)] − S)</p>
+    </div>
+    <p>Burada X, S ve B sırasıyla ASP dağılımının ortalaması, standart sapması ve en yüksek değeridir.</p>
+    <Kaynak>{LISANS_KILAVUZU}, madde 3.10 “Değerlendirme”, s. 22–23 (net, standart puan, ASP, formül); Tablo-2 “KPSS Puan Türleri”, s. 36 (KPSSP3 ağırlıkları)</Kaynak>
+    {P3 && <>
+      <p>2026-KPSS Lisans&apos;ta testlerin net ortalamaları ve standart sapmaları:</p>
+      <TestIstatistik k={P3} />
+      <Kaynak>{SAYISAL}, Tablo 2 (s. 2), ham puan sütunları; yalnızca ilgili testte en az 1 neti olan adaylar dikkate alınmıştır</Kaynak>
+    </>}
+    <p><strong>{PUAN_TAHMINI_YOK}</strong> Kılavuz standart puanın ölçeğini de yazmaz. <Link href="/puan-hesapla/">Puan hesaplama</Link> sayfası netinizi, testlerdeki standart değerinizi ve hangi testin 1 netinin daha değerli olduğunu gösterir.</p>
+  </>;
+}
+
 type Bolum = Adim & { id: string; baslik: string; ozet: string; govde: ReactNode };
 
 const ADIMLAR: Bolum[] = [
@@ -47,6 +74,7 @@ const ADIMLAR: Bolum[] = [
       <p>Yerleştirmede lisans mezunları için KPSSP3, ön lisans mezunları için KPSSP93, ortaöğretim mezunları için KPSSP94 puanı kullanılır (madde 1.4).</p>
       <p>Yerleştirme sırasında sınava girdiğiniz öğrenim düzeyi, cinsiyet ve mezun olduğunuz program ile kadronun istediği nitelikler karşılaştırılır; birinde bile tutarsızlık varsa o tercih iptal edilir (madde 4.3).</p>
       <Kaynak><Dis href={KILAVUZ}>KPSS-2026/1 Tercih Kılavuzu</Dis>, madde 1.4 ve 4.3</Kaynak>
+      <PuanHesabi />
     </>,
   },
   {
