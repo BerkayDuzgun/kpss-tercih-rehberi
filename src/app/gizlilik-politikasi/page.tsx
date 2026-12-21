@@ -18,8 +18,9 @@ export default function Sayfa() {
     <p>Barındırma sağlayıcısı, hizmetin güvenliği için IP adresi, tarih ve tarayıcı bilgisini içeren standart erişim kayıtları tutabilir. Bu kayıtlar puanınızı veya listenizi içermez.</p>
     <h2>Reklamlar</h2>
     {SITE.adClient
-      ? <p>Reklam alanları Google AdSense ile sunulur. Çerez bildiriminde onay vermediğiniz sürece reklam betiği yüklenmez. Onay verirseniz Google, reklamları ölçmek ve kişiselleştirmek için çerez kullanabilir; bunu <a href="https://adssettings.google.com">Google reklam ayarlarından</a> yönetebilirsiniz.</p>
-      : <p>Şu anda reklam veya ziyaretçi analizi aracı kullanılmıyor. Eklenirse bu metin güncellenir ve onayınız ayrıca istenir.</p>}
+      ? <><p>Reklam alanları Google AdSense ile sunulur. Çerez bildiriminde “Kabul et” demediğiniz sürece reklam betiği yüklenmez. Kabul ederseniz Google ve üçüncü taraf satıcılar, bu siteye ve diğer sitelere yaptığınız önceki ziyaretlere dayalı reklam sunmak için çerez kullanabilir. Bu sırada tarayıcınız Google sunucularına IP adresi gibi teknik bilgiler gönderir; puanınız ve tercih listeniz gönderilmez.</p>
+        <p>Kişiselleştirilmiş reklamları <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google reklam ayarlarından</a> kapatabilirsiniz. Google&apos;ın verileri nasıl kullandığı <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google iş ortağı siteleri politikasında</a> açıklanır.</p></>
+      : <p>Şu anda reklam veya ziyaretçi analizi aracı kullanılmıyor; reklam çerezi yoktur. Eklenirse bu metin güncellenir ve onayınız ayrıca istenir.</p>}
     <h2>Paylaşım</h2>
     <p>“WhatsApp” veya “Kopyala” düğmelerine bastığınızda taslağın metni yalnızca sizin seçtiğiniz uygulamaya aktarılır.</p></article>;
 }

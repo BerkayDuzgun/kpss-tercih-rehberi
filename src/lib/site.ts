@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { REKLAM_ETKIN, REKLAM_ISTEMCI } from "./reklam";
 
 export const SITE = {
   name: "Kadro Yolu",
@@ -6,8 +7,8 @@ export const SITE = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   base: process.env.NEXT_PUBLIC_BASE_PATH || "",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
-  adClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "",
-  adSlot: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID || "",
+  /** Gerçek reklam etkinse AdSense istemci kimliği, değilse boş (yasal metinler buna göre değişir) */
+  adClient: REKLAM_ETKIN ? REKLAM_ISTEMCI : "",
 };
 
 export const PAGES = ["/", "/kadro-robotu/", "/puan-hesapla/", "/kpss-nasil-isler/", "/tercihlerim/", "/nitelik-kodlari/", "/sss/", "/hakkinda/", "/iletisim/",

@@ -63,16 +63,38 @@ def posts(path: str) -> dict:
     return out
 
 
+def bosluk_ekle(metin: str, kelimeli: str) -> str:
+    """PDF'te boşluk karakteri olmadan, yalnızca aralıkla ayrılmış sözcükler ("mezun|olmak") extract() ile bitişik gelir.
+    Sözcük kutularından kurulan metindeki boşlukları, harfler birebir aynıysa ekler; tire, eğik çizgi ve parantezden sonra eklemez."""
+    if metin.replace(" ", "") != kelimeli.replace(" ", ""):
+        return metin
+    out, j = [], 0
+    for ch in metin:
+        while j < len(kelimeli) and kelimeli[j] == " " and ch != " ":
+            if out and out[-1] not in " -/(" :
+                out.append(" ")
+            j += 1
+        out.append(ch)
+        j += 1 if j < len(kelimeli) and kelimeli[j] == ch else 0
+    return clean("".join(out))
+
+
 def codes(path: str) -> dict:
     """Nitelik / özel koşul sözlüğü: 4 haneli kod ve resmi metin."""
     out = {}
     for page in pymupdf.open(path):
         for tb in page.find_tables().tables:
-            for r in tb.extract():
+            for satir, r in zip(tb.rows, tb.extract()):
                 c = [clean(x) for x in r]
                 i = next((i for i, x in enumerate(c) if x), None)
                 if i is not None and re.fullmatch(r"\d{4}", c[i]):
-                    text = next((x for x in c[i + 1:] if re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3}", x)), None)
+                    j = next((j for j in range(i + 1, len(c)) if re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3}", c[j])), None)
+                    text = c[j] if j is not None else None
+                    if text and satir.cells[j]:
+                        kutu = pymupdf.Rect(satir.cells[j])  # yalnızca ortası hücrede olan sözcükler (komşu satırdan taşan parçalar değil)
+                        sozcuk = sorted((w for w in page.get_text("words", clip=kutu) if pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2) in kutu),
+                                        key=lambda w: (w[5], w[6], w[7]))
+                        text = bosluk_ekle(text, clean(" ".join(w[4] for w in sozcuk)))
                     if text:
                         # Ortaöğretim listesinde aynı kod her alan/dal için yinelenir; sonraki satırlarda hücre sınırı
                         # yanlış bölünebildiği için ilk (tam) okunan metin esas alınır.
@@ -105,7 +127,7 @@ def main() -> int:
                 w[k] = t
     OUT.mkdir(parents=True, exist_ok=True)
     PUB.mkdir(parents=True, exist_ok=True)
-    total = {}
+    total, duzeltilen = {}, {}
     for lv in LEVELS:
         rows = []
         for p in PERIODS:
@@ -116,6 +138,12 @@ def main() -> int:
                 s = sc.get(c, {})
                 assert not sc or s and s["kont"] == r["adet"], f"{p} {c}: kadro ve puan tablosu uyuşmuyor"
                 assert not sc or key(r["unvan"]) in key(s["ad"]) and key(r["il"]) in key(s["ad"]), f"{p} {c}: {r['unvan']} / {s['ad']}"
+                # Kadro tablosunda tek satırlık hücreye sığmayan kurum adı kesik basılmış olabilir ("TAPU VE KADASTRO GENEL");
+                # aynı kodun puan tablosundaki adı ("KURUM / İL / TEŞKİLAT") tamsa ve kesik adla başlıyorsa resmî tam ad kullanılır.
+                tam = clean(s.get("ad", "").split(" / ")[0]) if s else ""
+                if tam != r["kurum"] and tam.startswith(r["kurum"] + " "):
+                    r = {**r, "kurum": tam}
+                    duzeltilen[lv] = duzeltilen.get(lv, 0) + 1
                 rows.append(dict(donem=p, kod=c, **r, yer=s.get("yer"), min=s.get("min"), max=s.get("max")))
         total[lv] = len(rows)
         for d in (OUT, PUB):
@@ -123,7 +151,7 @@ def main() -> int:
     for d in (OUT, PUB):
         (d / "nitelik_kodlari.json").write_text(
             json.dumps({p: dict(sorted(w.items())) for p, w in words.items()}, ensure_ascii=False, separators=(",", ":")), "utf-8")
-    print("kayıt", total, "| nitelik kodu", {p: len(w) for p, w in words.items()})
+    print("kayıt", total, "| nitelik kodu", {p: len(w) for p, w in words.items()}, "| puan tablosundan tamamlanan kurum adı", duzeltilen)
     if missing:
         print("EKSİK RESMİ DOSYALAR (data/raw/):", *missing, sep="\n  ")
     return 1 if missing else 0

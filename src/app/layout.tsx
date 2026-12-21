@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { AltCubuk, CerezBandi, UstCubuk } from "@/components/Kabuk";
+import { ONAY_BETIGI, REKLAM_ETKIN, REKLAM_ISTEMCI } from "@/lib/reklam";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
   description: "KPSS kadro, nitelik kodu ve önceki dönem yerleştirme puanı sorgulama aracı.",
   manifest: `${SITE.base}/manifest.json`,
   icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }], apple: `${SITE.base}/icon-192.svg` },
+  ...(REKLAM_ETKIN ? { other: { "google-adsense-account": REKLAM_ISTEMCI } } : {}),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#102438" };
 
@@ -24,7 +26,8 @@ const ALT = [["/kpss-nasil-isler/", "KPSS nasıl işler?"], ["/kadro-robotu/", "
 
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr" className={`${plex.variable} ${mono.variable}`}>
+    <html lang="tr" className={`${plex.variable} ${mono.variable}`} suppressHydrationWarning>
+      {REKLAM_ETKIN && <head><script dangerouslySetInnerHTML={{ __html: ONAY_BETIGI }} /></head>}
       <body className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] font-sans md:pb-0">
         <a href="#icerik" className="yazdirma fixed -top-24 left-2 z-50 inline-flex min-h-11 items-center border border-lacivert bg-kart px-4 font-semibold text-lacivert focus:top-2">İçeriğe geç</a>
         <CerezBandi />

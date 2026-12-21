@@ -18,7 +18,7 @@ export function NitelikSayfasi() {
         {SEVIYELER.map((s) => (
           <button key={s} aria-pressed={seviye === s} onClick={() => { yaz("seviye", s); setKodlar([]); }}
             className={`gecis flex min-h-12 flex-col items-center justify-center rounded-md px-1 text-sm leading-tight font-semibold ${seviye === s ? "bg-ana text-ana-metin" : "text-soluk hover:bg-kart-2 hover:text-lacivert"}`}>
-            {SEVIYE[s].ad} <span className="font-mono text-xs font-medium opacity-80">KPSS{SEVIYE[s].puan}</span></button>))}
+            {SEVIYE[s].ad} <span className="font-mono text-xs font-medium">KPSS{SEVIYE[s].puan}</span></button>))}
       </div>
       <div className="yuzey p-4"><NitelikSorgu seviye={seviye} /></div>
       {kodlar.length > 0 && <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-4 md:bottom-4">

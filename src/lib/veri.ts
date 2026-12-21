@@ -20,8 +20,14 @@ interface Ham {
   yer: number | null; min: number | null; max: number | null;
 }
 /** Aynı kurum, unvan ve ildeki sonuçlanmış dönem kadroları */
-/** Açık dönem kadrosunun geçen dönem karşılığı. yaklasik: aynı öğrenim kodlu karşılık bulunamadı, yalnızca kurum-unvan-il eşleşti */
-export interface Referans { min: number | null; max: number | null; kadro: number; bos: number; yaklasik: boolean }
+/**
+ * Açık dönem kadrosunun geçen dönem karşılığı.
+ * ilceli: aynı kurum, unvan, il, ilçe ve öğrenim kodları; yaklasik: aynı (ve aynı anlamlı) öğrenim kodlu karşılık yok, yalnızca kurum-unvan-il eşleşti.
+ */
+export interface Referans { min: number | null; max: number | null; kadro: number; bos: number; yaklasik: boolean; ilceli: boolean }
+/** Referansın kapsamını anlatan ortak metin (“… kadrolar”) */
+export const refKapsami = (r: Referans | null) =>
+  !r || r.yaklasik ? "aynı kurum, unvan ve il" : r.ilceli ? "aynı kurum, unvan, il, ilçe ve bölüm kodlu" : "aynı kurum, unvan, il ve bölüm kodlu";
 export interface Kadro extends Ham { seviye: Seviye; ref: Referans | null; ara: string }
 
 /** Türkçe harf, şapka ve büyük/küçük farkını yok sayan arama anahtarı */
@@ -53,9 +59,9 @@ export function kadrolar(s: Seviye): Promise<Kadro[]> {
   let p = kadroBellek.get(s);
   if (!p) {
     p = Promise.all([json<Ham[]>(s), nitelikler()]).then(([rows, soz]) => {
-      const ref = new Map<string, Referans>(), tam = new Map<string, Referans>();
-      const ekle = (m: Map<string, Referans>, k: string, r: Ham, yaklasik: boolean) => {
-        const v = m.get(k) ?? { min: null, max: null, kadro: 0, bos: 0, yaklasik };
+      const ref = new Map<string, Referans>(), tam = new Map<string, Referans>(), ilceli = new Map<string, Referans>();
+      const ekle = (m: Map<string, Referans>, k: string, r: Ham, yaklasik: boolean, ilce = false) => {
+        const v = m.get(k) ?? { min: null, max: null, kadro: 0, bos: 0, yaklasik, ilceli: ilce };
         v.kadro++;
         if (r.min === null) v.bos++;
         else { v.min = v.min === null ? r.min : Math.min(v.min, r.min); v.max = Math.max(v.max ?? 0, r.max ?? r.min); }
@@ -63,11 +69,15 @@ export function kadrolar(s: Seviye): Promise<Kadro[]> {
       };
       for (const r of rows) {
         if (r.donem !== SONUC) continue;
+        ekle(ilceli, `${tamAnahtar(r)}|${r.ilce ?? ""}`, r, false, true);
         ekle(tam, tamAnahtar(r), r, false);
         ekle(ref, anahtar(r), r, true);
       }
-      // Önce aynı bölüm kodlu karşılık; yoksa kurum-unvan-il geneli (yaklaşık diye işaretli)
-      const bul = (r: Ham) => tam.get(tamAnahtar(r)) ?? ref.get(anahtar(r)) ?? null;
+      // Kod numarası aynı kalıp anlamı değişebilir (ör. 3313): öğrenim kodlarının iki dönemdeki metni aynı değilse tam eşleşme sayılmaz
+      const metin = (d: string, n: string) => (soz[d]?.[n] ?? "").replace(/\s+/g, "").replace(/\.$/, ""); // boşluk ve sondaki nokta anlam taşımaz
+      const ayniAnlam = (r: Ham) => r.nitelik.filter(ogrenimKodu).every((n) => metin(ACIK, n) !== "" && metin(ACIK, n) === metin(SONUC, n));
+      // Önce aynı ilçe + bölüm kodlu karşılık, sonra aynı bölüm kodlu; yoksa kurum-unvan-il geneli (yaklaşık diye işaretli)
+      const bul = (r: Ham) => (ayniAnlam(r) ? ilceli.get(`${tamAnahtar(r)}|${r.ilce ?? ""}`) ?? tam.get(tamAnahtar(r)) : undefined) ?? ref.get(anahtar(r)) ?? null;
       return rows.map((r) => ({
         ...r, seviye: s, ref: r.donem === ACIK ? bul(r) : null,
         ara: sade(`${r.kod} ${r.kurum} ${r.unvan} ${r.il} ${r.ilce ?? ""} ${r.birim ?? ""} ${r.nitelik.join(" ")} ${r.nitelik.map((n) => soz[r.donem]?.[n] ?? "").join(" ")}`),

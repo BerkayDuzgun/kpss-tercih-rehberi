@@ -33,7 +33,8 @@ test("liste bölme: parantez içi virgül korunur, veya/veyahut ve noktalı virg
 test("lisans: gerçek metinlerden program adları", () => {
   assert.match(T("4003"), /^Türk Dili ve Edebiyatı lisans programından mezun olmak/);
   assert.deepEqual(adlar("4003", "lisans"), ["Türk Dili ve Edebiyatı"]);
-  assert.match(T("4465"), /mezunolmak/); // yazım hatalı metin de ayrışmalı
+  assert.match(T("4465"), /birinden mezun olmak\.$/); // PDF'te boşluk karakteri olmayan sözcük aralığı artık boşlukla okunur
+  assert.deepEqual(adlar("4465", "lisans"), programAdlari("Bankacılık, Bankacılık Finans, Bankacılık ve Finans, Bankacılık ve Finansman, Finans ve Bankacılık, İşletme Ekonomisi ve Finans veya İşletme Ekonomisi lisans programlarının birindenmezunolmak.", "lisans").map((x) => x.ad), "eski bitişik yazım da aynı adları verir");
   assert.deepEqual(adlar("4465", "lisans"), ["Bankacılık", "Bankacılık Finans", "Bankacılık ve Finans", "Bankacılık ve Finansman", "Finans ve Bankacılık", "İşletme Ekonomisi ve Finans", "İşletme Ekonomisi"]);
   assert.deepEqual(adlar("4035", "lisans"), ["Rus ve İngiliz Dilleri ve Edebiyatları", "Rus ve İngiliz Dilleri ve Edebiyatları (Öğretmenlik)", "İngiliz ve Rus Dilleri ve Edebiyatları (Öğretmenlik)"]);
   assert.deepEqual(adlar("4001", "lisans"), [], "genel kod program adı üretmez");

@@ -1,5 +1,6 @@
 "use client";
 import { ArrowDown, ArrowUp, Copy, MessageCircle, Printer, Trash2 } from "lucide-react";
+import { YenidenDene } from "./YenidenDene";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TERCIH_SINIRI, listeDegistir, tasi, useListe, usePuanlar, yaz, type Kayit } from "@/lib/store";
@@ -24,7 +25,8 @@ function useCozum(liste: Kayit[]) {
 }
 
 /** Masaüstü tablo sütunları: Sıra | Kadro kodu | Kurum / unvan | İl / ilçe | Puan türü | en düşük | işlemler */
-const KOLON = "lg:grid-cols-[3rem_5rem_minmax(0,1fr)_11rem_4.5rem_8.5rem_auto]";
+/* Son sütun sabit genişlikte: başlık ve satırlar aynı ızgarayı kullanır (auto, satır başına farklı genişlik veriyordu) */
+const KOLON = "lg:grid-cols-[3rem_5rem_minmax(0,1fr)_10rem_4.5rem_8.5rem_12.5rem]";
 const ONCEKI = `${SONUC.replace("-", "/")} en düşük`;
 
 function Dagilim({ baslik, satir }: { baslik: string; satir: [string, number][] }) {
@@ -105,7 +107,7 @@ export function TercihListesi() {
           <button className="dg-sade" onClick={() => window.confirm("Taslaktaki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>
         </div>
         <p aria-live="polite" className="mt-1 min-h-5 text-sm text-zumrut-koyu">{durum}</p>
-        {hata && <p role="alert" className="yuzey mb-3 border-l-4 border-l-kehribar p-3 text-sm">Kadro bilgileri yüklenemedi; sayfayı yenileyin. Listeniz silinmedi.</p>}
+        {hata && <div role="alert" className="yuzey mb-3 border-l-4 border-l-kehribar p-3 text-sm"><p>Kadro bilgileri yüklenemedi. Listeniz silinmedi; bağlantınızı kontrol edip yeniden deneyin.</p><YenidenDene /></div>}
 
         <div className="lg:rounded-lg lg:border lg:border-cizgi lg:bg-kart lg:shadow-[0_1px_2px_rgb(16_36_56/.05)]">
           <div className={`etiket hidden gap-x-3 border-b border-cizgi px-3 py-2 lg:grid ${KOLON}`}>
@@ -135,13 +137,15 @@ export function TercihListesi() {
                       <div className="text-right text-sm lg:text-left">
                         <span className="etiket block lg:hidden">{ONCEKI}</span>
                         <b className="font-mono font-semibold tabular-nums">{k.ref ? (k.ref.min === null ? <span className="font-sans font-normal">yerleşen yok</span> : puan(k.ref.min)) : "—"}</b>
-                        <span className="mt-1 block"><DurumIsareti k={k} aday={puanlar[k.seviye] ?? null} /></span>
+                        <span className="mt-1 block lg:hidden"><DurumIsareti k={k} aday={puanlar[k.seviye] ?? null} /></span>
+                        <span className="mt-1 hidden whitespace-nowrap lg:block"><DurumIsareti kisa k={k} aday={puanlar[k.seviye] ?? null} /></span>
                       </div>
                     </div>
                   </> : <div className="col-span-2 mt-2 min-w-0 text-sm lg:col-span-4 lg:mt-0">
-                    {harita || hata
+                    {harita
                       ? <p><span className="font-mono">{x.kod}</span> kodu güncel {donemAdi(ACIK)} tablolarında bulunamadı ({SEVIYE[x.s].puan}); listeden çıkarabilirsiniz.</p>
-                      : <div className="h-10 rounded-md bg-cizgi motion-safe:animate-pulse" />}
+                      : hata ? <p className="text-soluk">Bu tercihin kadro bilgisi yüklenemedi. Tercih listenizde duruyor.</p>
+                      : <div className="h-10 rounded-md bg-cizgi motion-safe:animate-pulse" role="status" aria-label="Kadro bilgisi yükleniyor" />}
                   </div>}
                   <div className="col-span-2 mt-3 flex items-center justify-end gap-1 border-t border-dashed border-cizgi-koyu pt-2 lg:col-span-1 lg:mt-0 lg:border-0 lg:pt-0">
                     <label className="sr-only" htmlFor={`sira-${x.kod}`}>{i + 1}. tercihin yeni sırası</label>

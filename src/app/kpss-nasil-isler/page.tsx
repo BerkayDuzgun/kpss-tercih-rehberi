@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Fragment } from "react";
+import { AdSlot } from "@/components/AdSlot";
 import type { ReactNode } from "react";
 import { SurecSemasi, type Adim } from "@/components/SurecSemasi";
 import { pageMeta } from "@/lib/site";
@@ -125,11 +127,14 @@ export default function Sayfa() {
         ))}
       </ol>
 
-      {ADIMLAR.map((a) => (
-        <section key={a.id} aria-labelledby={a.id}>
-          <h2 id={a.id}><span className="mr-2 font-mono text-soluk">{String(a.no).padStart(2, "0")}</span>{a.baslik}</h2>
-          {a.govde}
-        </section>
+      {ADIMLAR.map((a, i) => (
+        <Fragment key={a.id}>
+          <section aria-labelledby={a.id}>
+            <h2 id={a.id}><span className="mr-2 font-mono text-soluk">{String(a.no).padStart(2, "0")}</span>{a.baslik}</h2>
+            {a.govde}
+          </section>
+          {(i === 2 || i === 5) && <AdSlot yer="icerik" />}
+        </Fragment>
       ))}
 
       <aside aria-labelledby="karisanlar" className="yuzey mt-10 p-4">

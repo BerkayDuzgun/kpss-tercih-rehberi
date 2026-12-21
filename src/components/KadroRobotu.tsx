@@ -1,5 +1,7 @@
 "use client";
 import { Printer, Search, X } from "lucide-react";
+import { YenidenDene } from "./YenidenDene";
+import { AdSlot } from "./AdSlot";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { TERCIH_SINIRI, depodanOku, puanYaz, useListe, yaz } from "@/lib/store";
 import { liste, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
@@ -201,14 +203,14 @@ export function KadroRobotu() {
                 {SEVIYELER.map((s) => (
                   <button key={s} aria-pressed={d.d === s} onClick={() => seviyeSec(s)}
                     className={`gecis flex min-h-12 flex-col items-center justify-center rounded-md px-1 text-sm leading-tight font-semibold ${d.d === s ? "bg-ana text-ana-metin" : "text-soluk hover:bg-kart-2 hover:text-lacivert"}`}>
-                    {SEVIYE[s].ad} <span className="font-mono text-xs font-medium opacity-80">KPSS{SEVIYE[s].puan}</span></button>))}
+                    {SEVIYE[s].ad} <span className="font-mono text-xs font-medium">KPSS{SEVIYE[s].puan}</span></button>))}
               </div>
             </div>
 
             <div>
               <ProgramSecici secenekler={secenekler} secili={d.p} sec={(a) => guncelle({ p: cevir(d.p, a) })} duzey={d.d} />
               {!sozluk && !sozlukHata && <p className="mt-1 text-sm text-soluk">Program listesi yükleniyor…</p>}
-              {sozlukHata && <p role="alert" className="mt-1 text-sm text-kehribar">Nitelik kodu listesi yüklenemedi; sayfayı yenileyin.</p>}
+              {sozlukHata && <div role="alert" className="mt-1 text-sm text-kehribar"><p>Nitelik kodu listesi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p><YenidenDene /></div>}
               {d.p.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Seçili programlar">
                 {d.p.map((a) => (
                   <button key={a} className="cip cip-giris" aria-pressed="true" onClick={() => guncelle({ p: d.p.filter((x) => x !== a) })} aria-label={`${adlar.get(a) ?? a} seçimini kaldır`}>
@@ -284,7 +286,7 @@ export function KadroRobotu() {
           </div>
 
           <div className="yuzey mb-4 p-4 md:p-5" aria-live="polite" aria-atomic="true">
-            {hata ? <p className="text-sm">Kadro verisi yüklenemedi; sayfayı yenileyin.</p>
+            {hata ? <div className="text-sm"><p>Kadro verisi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p><YenidenDene /></div>
               : !sonuc ? <p className="text-sm text-soluk">{secimVar ? "Kadrolar yükleniyor…" : "Mezun olduğunuz programı seçin; başvurabileceğiniz kadrolar burada listelenir."}</p>
               : <>
                 <p className="text-sm text-soluk">{donemAdi(ACIK)} kadroları</p>
@@ -321,7 +323,8 @@ export function KadroRobotu() {
                   </li>))}
               </ul>}
             {liste_.length > adet && <button className="yazdirma dg-sade mt-3 w-full" onClick={() => setAdet((n) => n + SAYFA)}>Daha fazla göster ({sayi(liste_.length - adet)} kaldı)</button>}
-            <p className="mt-3 text-sm text-soluk">{donemAdi(ACIK)} puanları tercih süresi bittikten sonra açıklanır. Karşılaştırma, aynı kurum, unvan ve ildeki {donemAdi(SONUC)} en düşük puanıyladır ve garanti değildir.</p>
+            <p className="mt-3 text-sm text-soluk">{donemAdi(ACIK)} puanları tercih süresi bittikten sonra açıklanır. Karşılaştırma, aynı kurum, unvan, il ve bölüm kodlarındaki {donemAdi(SONUC)} en düşük puanıyladır (≈ işaretliler yalnızca kurum, unvan ve ile göre eşleşir) ve garanti değildir.</p>
+            {liste_.length > 0 && <AdSlot yer="sonuc" />}
           </div>}
         </section>
       </div>

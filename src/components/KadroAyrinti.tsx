@@ -2,7 +2,7 @@
 import { Check, Copy, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { listeDegistir, TERCIH_SINIRI, useListe } from "@/lib/store";
-import { ACIK, SEVIYE, SONUC, donemAdi, kodGrubu, puan, sayi, taban, okunur, yer, type Kadro } from "@/lib/veri";
+import { ACIK, SEVIYE, SONUC, donemAdi, kodGrubu, puan, sayi, taban, okunur, refKapsami, yer, type Kadro } from "@/lib/veri";
 import { AralikCubugu, DolulukSeridi, DurumIsareti } from "./Grafikler";
 import { KodRozeti, kodTuru, useSozluk } from "./Kodlar";
 
@@ -194,7 +194,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
         <Kutu ad="Yerleşen" deger={sayi(yerlesen)} />
         <Kutu ad="Boş kalan" deger={sayi(bos)} genis />
       </dl>
-      {acik && <p className="mt-1 text-xs text-soluk">En düşük ve en yüksek: {donemAdi(SONUC)} {k.ref?.yaklasik ? "aynı kurum-unvan-il (aynı bölüm kodlu karşılık bulunamadığı için yaklaşık)" : "aynı kurum, unvan, il ve bölüm kodları"}. Yerleşen ve boş kalan bu dönem için henüz yok.</p>}
+      {acik && <p className="mt-1 text-xs text-soluk">En düşük ve en yüksek: {donemAdi(SONUC)} {k.ref?.yaklasik ? "aynı kurum, unvan ve il (aynı bölüm kodlu karşılık bulunamadığı için yaklaşık)" : `${refKapsami(k.ref ?? null)} kadrolar`}. Yerleşen ve boş kalan bu dönem için henüz yok.</p>}
       <div className="mt-2"><DurumIsareti k={k} aday={aday} /></div>
 
       {/* Sekmeler */}
@@ -221,7 +221,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
               <Bilgi ad="Birim" deger={okunur(k.birim)} genis />
             </dl>
             <section className="mt-5">
-              <h3 className="text-sm font-semibold text-lacivert">{donemAdi(SONUC)} puan aralığı{acik ? (k.ref?.yaklasik ? " · aynı kurum, unvan ve il (yaklaşık)" : " · aynı kurum, unvan, il ve bölüm kodları") : ""}</h3>
+              <h3 className="text-sm font-semibold text-lacivert">{donemAdi(SONUC)} puan aralığı{acik ? ` · ${refKapsami(k.ref ?? null)}${k.ref?.yaklasik ? " (yaklaşık)" : ""}` : ""}</h3>
               {min !== null && max !== null
                 ? <div className="mt-2"><AralikCubugu min={min} max={max} aday={aday} /></div>
                 : <p className="mt-1 text-sm text-soluk">{acik && !k.ref ? "Geçen dönem aynı kurum, unvan ve ilde eşleşen kadro yoktu." : "Bu kadroya yerleşen olmadığı için puan oluşmadı."}</p>}
@@ -234,7 +234,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
             )}
             <p className="mt-5 text-sm text-soluk">
               {acik
-                ? `Puanlar ${donemAdi(SONUC)} dönemindeki ${k.ref?.yaklasik ? "aynı kurum, unvan ve il" : "aynı kurum, unvan, il ve bölüm kodlu"} kadrolardan gelir. Kontenjan, nitelik ve aday sayısı değiştiği için geçen dönem puanı garanti değildir.`
+                ? `Puanlar ${donemAdi(SONUC)} dönemindeki ${refKapsami(k.ref ?? null)} kadrolardan gelir. Kontenjan, nitelik ve aday sayısı değiştiği için geçen dönem puanı garanti değildir.`
                 : `Bu değerler ${donemAdi(SONUC)} yerleştirme sonuçlarıdır; sonraki dönemler için garanti değildir.`}
               {" "}Kesin koşullar için {donemAdi(k.donem)} tercih kılavuzunu okuyun.
             </p>

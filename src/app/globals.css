@@ -50,7 +50,7 @@
   button:disabled { cursor: not-allowed; opacity: .45; }
   input, select { font-size: 16px; }
   :focus-visible { outline: 2px solid var(--bronz); outline-offset: 2px; }
-  .bg-lacivert :focus-visible, .bg-marka :focus-visible, .bg-marka-2 :focus-visible, .bg-ana:focus-visible { outline-color: var(--bronz-marka); }
+  .bg-lacivert :focus-visible, .bg-marka :focus-visible, .bg-marka-2 :focus-visible { outline-color: var(--bronz-marka); }
   html { scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom)); scroll-padding-top: 8rem; }
   @media (min-width: 768px) { html { scroll-padding-bottom: 5rem; scroll-padding-top: 5rem; } }
   ::placeholder { color: var(--kenar-alan); opacity: 1; }
@@ -59,7 +59,7 @@
 @layer components {
   .dg, .dg-ana, .dg-sade, .dg-zumrut, .dg-bronz { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold; }
   .dg-ana { @apply bg-ana text-ana-metin hover:bg-ana-hover; }
-  .dg-bronz { @apply bg-bronz-parlak text-[#102438] hover:bg-bronz-marka; }
+  .dg-bronz { @apply bg-bronz-marka text-[#102438] hover:brightness-105; }
   .dg-zumrut { @apply bg-zumrut-koyu text-ana-metin hover:bg-zumrut; }
   .dg-sade { @apply border border-cizgi-koyu bg-kart text-metin hover:border-lacivert; }
   .alan { @apply min-h-11 w-full rounded-md border border-kenar bg-kart px-3 text-metin; }
@@ -96,6 +96,23 @@ dialog.genis { margin: 0; width: 100%; max-width: 100%; height: 100dvh; max-heig
   .cip-giris { animation: belir .16s ease-out; }
   @keyframes belir { from { opacity: 0; transform: translateY(-3px); } }
   @keyframes kay { from { transform: translateY(1.5rem); opacity: 0; } }
+}
+/* Yerel kontroller: koyu temada açılan liste dahil zemin ve yazı tema renklerinden gelir */
+select, option, optgroup { background-color: var(--kart); color: var(--metin); }
+input, textarea, select { accent-color: var(--ana); }
+::placeholder { color: var(--soluk); opacity: 1; }
+input:-webkit-autofill { -webkit-text-fill-color: var(--metin); box-shadow: 0 0 0 100px var(--kart) inset; caret-color: var(--metin); }
+html { scrollbar-color: var(--cizgi-koyu) var(--zemin); }
+
+/* Reklam yerleri (_ortak/REKLAM.md): sabit yükseklik, CLS 0; reddedilirse ilk boyamada gizlenir */
+.reklam-kutu { height: var(--reklam-m); }
+@media (min-width: 48rem) { .reklam-kutu { height: var(--reklam-d); } }
+html[data-reklam="kapali"] [data-reklam-yer], html[data-reklam="kapali"] .reklam-sutun, html[data-reklam="kapali"] li:has(> [data-reklam-yer]) { display: none; }
+@media (min-width: 80rem) {
+  .reklamli { max-width: 88rem; grid-template-columns: 17rem minmax(0, 1fr) 300px; }
+  .reklamli .sonuc-izgara { grid-template-columns: minmax(0, 1fr); }
+  html[data-reklam="kapali"] .reklamli { max-width: 80rem; grid-template-columns: 17rem minmax(0, 1fr); }
+  html[data-reklam="kapali"] .reklamli .sonuc-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print {
   .yazdirma { display: none !important; }

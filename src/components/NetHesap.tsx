@@ -170,7 +170,7 @@ export function NetHesap() {
           {SEVIYELER.map((s) => (
             <button key={s} aria-pressed={d.d === s} onClick={() => { guncelle({ d: s }); setPuanGir(null); }}
               className={`gecis min-h-12 rounded-md px-1 text-sm font-semibold sm:text-base ${d.d === s ? "bg-ana text-ana-metin" : "text-soluk hover:bg-kart-2 hover:text-lacivert"}`}>
-              {SEVIYE_ADI[s]} <span className="font-mono text-xs opacity-80 sm:text-sm">{SEVIYE_PUAN[s]}</span></button>))}
+              {SEVIYE_ADI[s]} <span className="font-mono text-xs sm:text-sm">{SEVIYE_PUAN[s]}</span></button>))}
         </div>
         <Kaynak>KPSS-2026/1 Tercih Kılavuzu, madde 1.4: lisans KPSSP3, ön lisans KPSSP93, ortaöğretim KPSSP94.</Kaynak>
       </section>

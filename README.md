@@ -46,7 +46,23 @@ npm run validate-data   # yalnızca doğrula
 
 ## Ortam değişkenleri
 
-`.env.example` dosyasını `.env.local` olarak kopyalayın. Yayından önce `NEXT_PUBLIC_SITE_URL` tanımlanmalıdır; canonical ve site haritası adresleri buna göre üretilir. `NEXT_PUBLIC_ADSENSE_CLIENT_ID` boşken hiçbir reklam alanı oluşmaz.
+`.env.example` dosyasını `.env.local` olarak kopyalayın. Yayından önce `NEXT_PUBLIC_SITE_URL` tanımlanmalıdır; canonical ve site haritası adresleri buna göre üretilir. `NEXT_PUBLIC_ADSENSE_CLIENT` boşken hiçbir reklam alanı, reklam betiği veya `ads.txt` oluşmaz.
+
+### Reklam yerleri
+
+Tek bileşen `src/components/AdSlot.tsx`, yapılandırma `src/lib/reklam.ts`:
+
+| Yer | Nerede | Yükseklik |
+|---|---|---|
+| `liste` | Kart görünümünde 6. karttan sonra, sonra her 12 kartta bir (en çok 3); tablo görünümünde yok | 250 px mobil, 280 px masaüstü |
+| `sonuc` | Arama sonuçları, kadro robotu sonuçları ve puan hesabının altında | 280 px |
+| `yan` | Yalnızca ≥1280 px, sonuçların sağında yapışkan sütun | 300×600 |
+| `icerik` | “KPSS nasıl işler?” ve SSS sayfalarında iki bölüm arasında (en çok 2) | 280 px |
+
+- Betik yalnızca çerez bandında “Kabul et” seçilince ve yer ekrana yaklaşınca yüklenir; “Reddet” seçilirse yerler hiç çizilmez.
+- Yükseklikler sabittir, düzen kaymaz. Yerleşimi görmek için `NEXT_PUBLIC_REKLAM_ONIZLEME=1` ile derleyin.
+- **AdSense panelinde Otomatik reklamlar kapalı tutulmalı.** Mobilde yapışkan (anchor) ve tam ekran (vignette) reklamlar kullanımı engeller.
+- Üst bant, puan/arama paneli, filtreler, pencereler, robot formu ve tercih listesi reklamsızdır.
 
 ## Yayınlama
 

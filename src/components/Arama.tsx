@@ -1,7 +1,7 @@
 "use client";
 import { ArrowDown, ArrowUp, BookOpen, Bot, Calculator, FileSearch, LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { TERCIH_SINIRI, depodanOku, puanYaz, useListe, yaz } from "@/lib/store";
 import { bekleyenleriYaz, liste, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import {
@@ -9,6 +9,7 @@ import {
   type Donem, type Kadro, type Seviye,
 } from "@/lib/veri";
 import { AdSlot } from "./AdSlot";
+import { listeReklamSonrasi, yerAcik } from "@/lib/reklam";
 import { AMBLEM_PATHS, AMBLEM_VIEWBOX } from "./BrandLogo";
 import { KadroDetay } from "./KadroAyrinti";
 import { KadroKarti, KadroTablosu, type SiraAnahtari, type Yon } from "./KadroSatiri";
@@ -90,7 +91,7 @@ function yakin(metin: string, w: string): boolean {
 }
 
 interface Kural { id: string; ad: string; test: (k: Kadro) => boolean; kaldir: () => void }
-interface Cip { ad: string; kaldir: () => void }
+interface Cip { id?: string; ad: string; kaldir: () => void }
 
 /** Değişen sayıyı 180 ms'lik kısa bir sayaçla günceller; hareket azaltma açıksa doğrudan yazar */
 function Sayac({ n }: { n: number }) {
@@ -186,7 +187,7 @@ function FiltreFormu({ d, guncelle, veri, sorgula }: { d: Durum; guncelle: (x: P
       <Coklu ad="Unvan" hepsi={s.unvan.hepsi} sayim={s.unvan.m} secili={d.unvan} sec={(x) => guncelle({ unvan: cevir(d.unvan, x) })} />
       <fieldset><legend className="mb-1 text-sm font-semibold">İstihdam şekli</legend>
         <div className="flex flex-wrap gap-1.5">{s.ist.hepsi.map((x) => (
-          <button key={x} className="cip gecis" aria-pressed={d.ist.includes(x)} onClick={() => guncelle({ ist: cevir(d.ist, x) })}>{okunur(x)} <span className="font-mono text-xs opacity-75">{sayi(s.ist.m.get(x) ?? 0)}</span></button>))}</div>
+          <button key={x} className="cip gecis" aria-pressed={d.ist.includes(x)} onClick={() => guncelle({ ist: cevir(d.ist, x) })}>{okunur(x)} <span className="font-mono text-xs">{sayi(s.ist.m.get(x) ?? 0)}</span></button>))}</div>
       </fieldset>
     </div>
   );
@@ -305,7 +306,7 @@ export function Arama() {
     if (d.yds) c.push({ ad: "YDS şartlılar gizli", kaldir: () => guncelle({ yds: false }) });
     for (const [alan, ad] of [["il", "İl"], ["kurum", "Kurum"], ["unvan", "Unvan"], ["ist", "İstihdam"]] as const)
       for (const x of d[alan]) c.push({ ad: `${ad}: ${okunur(x)}`, kaldir: () => guncelle({ [alan]: d[alan].filter((y) => y !== x) }) });
-    if (d.uygun && aday !== null) c.push({ ad: "Puanıma uygun", kaldir: () => guncelle({ uygun: false }) });
+    if (d.uygun && aday !== null) c.push({ id: "uygun", ad: "Puanıma uygun", kaldir: () => guncelle({ uygun: false }) });
     return c;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d, aday, sv]);
@@ -357,7 +358,7 @@ export function Arama() {
               <Link href="/kpss-nasil-isler/" className="dg hidden px-2 text-marka-metin underline decoration-bronz-marka underline-offset-4 hover:text-bronz-marka sm:inline-flex"><BookOpen size={17} aria-hidden />KPSS nasıl işler?</Link>
             </nav>
           </div>
-          <div data-ozet className="yazdirma self-end rounded-lg bg-marka-2 p-3.5 ring-1 ring-marka-cizgi md:p-5" aria-live="polite" aria-atomic="true">
+          <div data-ozet className="yazdirma min-h-[127px] self-end rounded-lg bg-marka-2 p-3.5 ring-1 ring-marka-cizgi sm:min-h-[156px] md:min-h-[180px] md:p-5 lg:min-h-[232px]" aria-live="polite" aria-atomic="true">
             {veri ? aday !== null ? <>
               <p className="flex flex-wrap items-baseline gap-x-3"><b data-ustunde className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={ustunde} /></b>
                 <span className="text-sm leading-snug sm:text-base md:text-lg">kadro satırında {d.donem === ACIK ? "geçen dönem tabanının" : `${donemAdi(SONUC)} en düşük puanının`} <b>üstündesiniz</b></span></p>
@@ -367,7 +368,11 @@ export function Arama() {
               <p className="flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={havuz.length} /></b>
                 <span className="text-base md:text-lg">kadro satırı · <b className="font-mono"><Sayac n={toplamKadro} /></b> kadro</span></p>
               <p className="mt-2 text-sm text-marka-soluk">Puanınızı yazınca bunların kaçında tabanın üstünde olduğunuz burada görünür.</p>
-            </> : <p className="text-marka-soluk">{hata ? "Veri yüklenemedi." : "Kadrolar yükleniyor…"}</p>}
+            </> : <>
+              <p className="flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl" aria-hidden>…</b>
+                <span className="text-base md:text-lg">{hata ? "Veri yüklenemedi." : "Kadrolar yükleniyor"}</span></p>
+              <p className="mt-2 text-sm text-marka-soluk">Puanınızı yazınca bunların kaçında tabanın üstünde olduğunuz burada görünür.</p>
+            </>}
           </div>
         </div>
       </section>
@@ -380,14 +385,15 @@ export function Arama() {
               onChange={(e) => guncelle({ q: e.target.value })} />
             <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-cizgi-koyu bg-kart px-1.5 font-mono text-xs text-soluk md:block" aria-hidden>/</kbd>
           </label>
-          {cipler.length > 0 && <div className="relative mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Etkin filtreler" role="group">
-            {cipler.map((c) => <button key={c.ad} className="cip cip-giris shrink-0 whitespace-nowrap border-lacivert bg-lacivert-acik" onClick={c.kaldir} aria-label={`${c.ad} filtresini kaldır`}>{c.ad}<X size={14} aria-hidden /></button>)}
+          {/* "Puanıma uygun" hızlı süzgeç düğmesinde görünür; burada yinelenmez, böylece kayıtlı puanla açılışta bant kaymaz */}
+          {cipler.some((c) => c.id !== "uygun") && <div className="relative mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Etkin filtreler" role="group">
+            {cipler.filter((c) => c.id !== "uygun").map((c) => <button key={c.ad} className="cip cip-giris shrink-0 whitespace-nowrap border-lacivert bg-lacivert-acik" onClick={c.kaldir} aria-label={`${c.ad} filtresini kaldır`}>{c.ad}<X size={14} aria-hidden /></button>)}
             {tumunuTemizle}
           </div>}
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-4 md:grid md:grid-cols-[17rem_minmax(0,1fr)] md:gap-6 md:py-6">
+      <div className={`mx-auto max-w-7xl px-4 py-4 md:grid md:grid-cols-[17rem_minmax(0,1fr)] md:gap-6 md:py-6 ${yerAcik("yan") ? "reklamli" : ""}`}>
         <aside className="yazdirma hidden md:block" aria-label="Filtreler">
           <div className="yuzey sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-4">
             <div className="mb-4 flex items-center justify-between border-b border-cizgi pb-2"><h2 className="flex items-center gap-2 text-base font-semibold text-lacivert"><SlidersHorizontal size={17} aria-hidden />Filtreler</h2><button className="dg -mr-2 px-2 text-sm text-bronz underline-offset-4 hover:underline" onClick={temizle}>Temizle</button></div>
@@ -410,17 +416,18 @@ export function Arama() {
                   <Ikon size={17} aria-hidden /><span className="hidden sm:inline" aria-hidden>{ad}</span></button>))}
             </div>
           </div>
-          <div role="group" aria-label="Tek dokunuş süzgeçler" className="mb-3 flex flex-wrap gap-1.5">
+          <div role="group" aria-label="Tek dokunuş süzgeçler" className="-mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             <button className="cip gecis md:hidden" onClick={() => setSorgu(true)}><FileSearch size={16} aria-hidden />Nitelik kodu sorgula</button>
-            <button className="cip gecis" aria-pressed={d.yalniz} onClick={() => guncelle({ yalniz: !d.yalniz })}>Yalnızca {sv.genel}<span className="hidden text-xs opacity-80 sm:inline"> (her {sv.ad.toLocaleLowerCase("tr")} mezunu)</span></button>
+            <button className="cip gecis" aria-pressed={d.yalniz} onClick={() => guncelle({ yalniz: !d.yalniz })}>Yalnızca {sv.genel}<span className="hidden text-xs sm:inline"> (her {sv.ad.toLocaleLowerCase("tr")} mezunu)</span></button>
             <button className="cip gecis" aria-pressed={d.yds} onClick={() => guncelle({ yds: !d.yds })} disabled={!sozluk}>YDS şartlıları gizle</button>
-            {aday !== null && <button className="cip gecis" aria-pressed={d.uygun} onClick={() => guncelle({ uygun: !d.uygun })}>Puanıma uygun</button>}
+            <button className="cip gecis disabled:opacity-60" aria-pressed={aday !== null && d.uygun} disabled={aday === null} title={aday === null ? "Önce puanınızı yazın" : undefined} onClick={() => guncelle({ uygun: !d.uygun })}>Puanıma uygun</button>
           </div>
           {yersiz.length > 0 && <p role="status" className="mb-3 border-l-2 border-kehribar bg-kehribar-zemin p-3 text-sm">
             Seçili <span className="font-mono">{yersiz.join(", ")}</span> {yersiz.length > 1 ? "kodları" : "kodu"} {sv.ad.toLocaleLowerCase("tr")} kadrolarında geçmiyor; sonuçları daraltabilir.{" "}
             <button className="-my-3 min-h-11 font-semibold text-lacivert underline underline-offset-4" onClick={() => guncelle({ kod: d.kod.filter((k) => !yersiz.includes(k)) })}>Bu {yersiz.length > 1 ? "kodları" : "kodu"} kaldır</button></p>}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <p className="text-base"><b data-sonuc className="font-mono text-lg">{veri ? sayi(sonuc.length) : "…"}</b> sonuç{d.uygun && aday !== null && <span className="text-soluk"> · tabanı {d.puan} ve altında ya da geçen dönem puanı olmayanlar</span>}</p>
+            <p className="text-base"><b data-sonuc className="font-mono text-lg">{veri ? sayi(sonuc.length) : "…"}</b> sonuç{/* Geniş ekranda açıklamanın yeri hep ayrılır: kayıtlı puanla açılışta sıralama düğmeleri kaymaz */}
+              <span className={d.uygun && aday !== null ? "text-soluk" : "hidden sm:invisible sm:inline"} aria-hidden={!(d.uygun && aday !== null)}> · tabanı {d.uygun && aday !== null ? d.puan : "00,00"} ve altında ya da geçen dönem puanı olmayanlar</span></p>
             <div className="flex w-full gap-1.5 sm:w-auto">
               <select aria-label="Sıralama ölçütü" className="min-h-11 min-w-0 flex-1 rounded-md border bg-kart px-2 text-sm sm:flex-none" value={d.sira}
                 onChange={(e) => { const s = e.target.value as SiraAnahtari; guncelle({ sira: s, yon: varsayilanYon(s) }); }}>
@@ -435,8 +442,11 @@ export function Arama() {
           {!veri && !hata && <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2" aria-hidden>{Array.from({ length: 6 }, (_, i) => <li key={i} className="yuzey h-52 motion-safe:animate-pulse" />)}</ul>}
           {veri && sonuc.length > 0 && (d.gorunum === "tablo"
             ? <KadroTablosu satirlar={sonuc.slice(0, adet)} aday={aday} donem={d.donem} sira={d.sira} yon={d.yon} sirala={sirala} listeKodlari={listeKodlari} listeDolu={listeDolu} ac={ayrintiAc} />
-            : <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-                {sonuc.slice(0, adet).map((k) => <KadroKarti key={k.donem + k.kod} k={k} aday={aday} listede={listeKodlari.has(k.kod)} listeDolu={listeDolu} ac={() => ayrintiAc(k)} />)}
+            : <ul className="sonuc-izgara grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+                {sonuc.slice(0, adet).map((k, i) => <Fragment key={k.donem + k.kod}>
+                  <KadroKarti k={k} aday={aday} listede={listeKodlari.has(k.kod)} listeDolu={listeDolu} ac={() => ayrintiAc(k)} />
+                  {listeReklamSonrasi(i) && i < Math.min(adet, sonuc.length) - 1 && <AdSlot yer="liste" li />}
+                </Fragment>)}
               </ul>)}
           {veri && !sonuc.length && <div data-bos className="yuzey flex flex-col items-start gap-4 p-5 sm:flex-row">
             <BosCizim />
@@ -451,8 +461,9 @@ export function Arama() {
             </div></div>}
           {sonuc.length > adet && <button className="dg-sade mt-3 w-full" onClick={() => setAdet((n) => n + SAYFA)}>Daha fazla göster ({sayi(sonuc.length - adet)} kaldı)</button>}
           {veri && d.donem === ACIK && <p className="mt-3 text-sm text-soluk">{donemAdi(ACIK)} puanları tercih süresi bittikten sonra açıklanır. Gösterilen puanlar {donemAdi(SONUC)} sonuçlarıdır ve garanti değildir.</p>}
-          <AdSlot />
+          {veri && sonuc.length > 0 && <AdSlot yer="sonuc" />}
         </section>
+        {yerAcik("yan") && <div className="reklam-sutun yazdirma hidden xl:block"><div className="sticky top-20"><AdSlot yer="yan" /></div></div>}
       </div>
 
       {cekmece && <Pencere baslik="Filtreler" kapat={() => setCekmece(false)} alt={<>

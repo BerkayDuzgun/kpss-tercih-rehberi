@@ -5,13 +5,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { SITE } from "@/lib/site";
 import { BrandLogo } from "./BrandLogo";
+import { reklamReddiniIsle } from "@/lib/reklam";
 import { TERCIH_SINIRI, useListe, useOnay, yaz } from "@/lib/store";
 
 const abonesiz = () => () => {};
 const useHazir = () => useSyncExternalStore(abonesiz, () => true, () => false);
 
 function Rozet({ n }: { n: number }) {
-  return n > 0 ? <b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-full bg-bronz-parlak px-1 text-center text-xs leading-5 text-[#102438]">{n}</b> : null;
+  return n > 0 ? <b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-full bg-bronz-marka px-1 text-center text-xs leading-5 text-[#102438]">{n}</b> : null;
 }
 
 /** Marka bandı: koyu lacivert, logo + menü + tercih sayacı. Ana sayfada araç paneli aynı renkte devam eder */
@@ -65,10 +66,10 @@ export function CerezBandi() {
   return (
     <div role="region" aria-label="Çerez bilgilendirmesi" className="yazdirma fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 border-t border-cizgi-koyu bg-kart px-4 py-2 shadow-[0_-4px_12px_rgb(0_0_0/.06)] md:bottom-0">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1">
-        <p className="flex-1 text-sm">Tercih taslağınız ve puanınız yalnızca bu cihazda saklanır. {SITE.adClient ? "Reklam çerezleri onay vermeden yüklenmez." : "İzleme veya reklam çerezi yoktur."}{" "}
+        <p className="flex-1 text-sm">Tercih taslağınız ve puanınız yalnızca bu cihazda saklanır. {SITE.adClient ? "Kabul ederseniz Google reklam çerezleri kullanılır; reddederseniz reklam betiği hiç yüklenmez." : "İzleme veya reklam çerezi yoktur."}{" "}
           <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/cerez-politikasi/">Çerez politikası</Link></p>
         <div className="flex gap-2">{SITE.adClient
-          ? <><button className="dg-sade" onClick={() => yaz("cerez", "gerekli")}>Yalnızca gerekli</button><button className="dg-ana" onClick={() => yaz("cerez", "kabul")}>Kabul et</button></>
+          ? <><button className="dg-sade" onClick={() => { reklamReddiniIsle(true); yaz("cerez", "gerekli"); }}>Reddet</button><button className="dg-ana" onClick={() => { reklamReddiniIsle(false); yaz("cerez", "kabul"); }}>Kabul et</button></>
           : <button className="dg-ana" onClick={() => yaz("cerez", "gerekli")}>Tamam</button>}</div>
       </div>
     </div>
