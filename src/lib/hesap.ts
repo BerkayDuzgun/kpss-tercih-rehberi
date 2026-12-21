@@ -14,7 +14,6 @@ export const HESAP_VAR = true;
 export const PUAN_TAHMINI = false;
 /** Puan tahmini kapalıyken puan-hesapla ve kpss-nasil-isler sayfalarında gösterilen açıklama */
 export const PUAN_TAHMINI_YOK = "Ağırlıklı standart puan (ASP) dağılımının ortalaması, standart sapması ve en yüksek değeri arşivimizdeki ÖSYM belgelerinde yer almıyor; bu nedenle net sayınızdan KPSS puanı tahmini yapmıyoruz.";
-export const HESAP_URL = "/data/hesap.json";
 
 /** Arayüzdeki düzey anahtarları (src/lib/veri.ts SEVIYELER ile aynı) */
 export type HesapSeviye = "lisans" | "onlisans" | "ortaogretim";

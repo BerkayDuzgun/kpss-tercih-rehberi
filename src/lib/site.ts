@@ -11,7 +11,7 @@ export const SITE = {
   adClient: REKLAM_ETKIN ? REKLAM_ISTEMCI : "",
 };
 
-export const PAGES = ["/", "/kadro-robotu/", "/puan-hesapla/", "/kpss-nasil-isler/", "/tercihlerim/", "/nitelik-kodlari/", "/sss/", "/hakkinda/", "/iletisim/",
+export const PAGES = ["/", "/kadro-robotu/", "/puan-hesapla/", "/kpss-nasil-isler/", "/tercihlerim/", "/nitelik-kodlari/", "/kurum/", "/unvan/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
 export function pageMeta(title: string, description: string, path: string): Metadata {

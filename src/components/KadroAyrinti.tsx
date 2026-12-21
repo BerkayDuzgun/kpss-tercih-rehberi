@@ -1,6 +1,8 @@
 "use client";
 import { Check, Copy, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { slug } from "@/lib/bicim";
 import { listeDegistir, TERCIH_SINIRI, useListe } from "@/lib/store";
 import { ACIK, SEVIYE, SONUC, donemAdi, kodGrubu, puan, sayi, taban, okunur, refKapsami, yer, type Kadro } from "@/lib/veri";
 import { AralikCubugu, DolulukSeridi, DurumIsareti, SeyirTablosu } from "./Grafikler";
@@ -204,6 +206,9 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
       </dl>
       {acik && <p className="mt-1 text-xs text-soluk">En düşük ve en yüksek: {donemAdi(SONUC)} {!k.ref ? "eşleşen kadro olmadığı için yok" : k.ref.yaklasik ? "aynı kurum, unvan ve ildeki kadrolar (aynı bölüm kodlu karşılık bulunamadığı için yaklaşık)" : `${refKapsami(k.ref)} kadrolar`}. Yerleşen ve boş kalan bu dönem için henüz yok.</p>}
       <div className="mt-2"><DurumIsareti k={k} aday={aday} /></div>
+
+      <p className="mt-3 flex flex-wrap gap-x-5 text-sm">{([["kurum", k.kurum, "Kurumun tüm kadroları ve tabanları"], ["unvan", k.unvan, "Unvanın tüm kadroları ve tabanları"]] as const).map(([t, ad, y]) =>
+        <Link key={t} href={`/${t}/${slug(ad)}/`} prefetch={false} className="inline-flex min-h-11 items-center font-medium text-lacivert underline decoration-bronz underline-offset-4">{y}</Link>)}</p>
 
       {/* Sekmeler */}
       {/* Dar ekranda dört eşit sütun: hepsi sığar, ad iki satıra inebilir; geniş ekranda tek satır */}

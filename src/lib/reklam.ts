@@ -42,3 +42,6 @@ export function reklamReddiniIsle(red: boolean) {
   if (red) document.documentElement.dataset.reklam = "kapali";
   else delete document.documentElement.dataset.reklam;
 }
+
+/** Çerez bandı HTML'de hazır gelir; daha önce yanıt verilmişse ilk boyamadan önce gizlenir */
+export const CEREZ_BETIGI = `try{if(/^"(kabul|gerekli)"$/.test(localStorage.getItem("kpss:cerez")))document.documentElement.dataset.cerez="var"}catch(e){};`;

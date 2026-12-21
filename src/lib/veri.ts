@@ -37,19 +37,29 @@ export interface GecmisHam {
   donem: string; kod: string; kurum: string; il: string; teskilat: string; unvan: string; kont: number; yer: number; bos: number;
   min: number | null; max: number | null; ilce: string | null; nitelik: string[] | null;
 }
+/** Aynı ad ve metin binlerce satırda yinelenir: her biri bir kez sadeleştirilir (telefonda açılışı belirgin kısaltır) */
+function bellekli(f: (x: string) => string) {
+  const m = new Map<string, string>();
+  return (x: string) => { let y = m.get(x); if (y === undefined) m.set(x, y = f(x)); return y; };
+}
 /** Kurum adlarında dönemler arası yazım farkı (“A.Ş” / “A.Ş.”, boşluk) eşleşmeyi bozmasın */
-const ad = (x: string) => x.toLocaleUpperCase("tr-TR").replace(/[^0-9A-ZÇĞİÖŞÜ]/g, "");
+const ad = bellekli((x: string) => x.toLocaleUpperCase("tr-TR").replace(/[^0-9A-ZÇĞİÖŞÜ]/g, ""));
 const gecmisAnahtar = (r: { kurum: string; unvan: string; il: string }) => `${ad(r.kurum)}|${ad(r.unvan)}|${ad(r.il)}`;
 
 /** Türkçe harf, şapka ve büyük/küçük farkını yok sayan arama anahtarı */
 export const sade = (s: string) =>
   s.replace(/[İIı]/g, "i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
 
+/** Birlikte kullanılan veri dosyaları hep aynı sürümden gelsin: sayfanın derlendiği verinin özeti adrese eklenir */
+export const veriAdresi = (dosya: string) => {
+  const v = typeof document === "undefined" ? "" : document.documentElement.dataset.veri;
+  return `${SITE.base}/data/${dosya}.json${v ? `?v=${v}` : ""}`;
+};
 const bellek = new Map<string, Promise<unknown>>();
 function json<T>(ad: string): Promise<T> {
   let p = bellek.get(ad) as Promise<T> | undefined;
   if (!p) {
-    p = fetch(`${SITE.base}/data/${ad}.json`).then((r) => {
+    p = fetch(veriAdresi(ad)).then((r) => {
       if (!r.ok) throw new Error(`${ad} yüklenemedi (${r.status})`);
       return r.json() as Promise<T>;
     });
@@ -82,10 +92,16 @@ export function kadroKur(s: Seviye, rows: Ham[], soz: Sozluk, onceki: GecmisHam[
     ekle(ref, anahtar(r), r, true);
   }
   // Kod numarası aynı kalıp anlamı değişebilir (ör. 3313): öğrenim kodlarının iki dönemdeki metni aynı değilse tam eşleşme sayılmaz
-  const metin = (d: string, n: string) => (soz[d]?.[n] ?? "").replace(/\s+/g, "").replace(/\.$/, ""); // boşluk ve sondaki nokta anlam taşımaz
+  const sadeMetin = bellekli((t) => t.replace(/\s+/g, "").replace(/\.$/, ""));
+  const metin = (d: string, n: string) => sadeMetin(soz[d]?.[n] ?? ""); // boşluk ve sondaki nokta anlam taşımaz
   const ayniAnlam = (r: Ham) => r.nitelik.filter(ogrenimKodu).every((n) => metin(ACIK, n) !== "" && metin(ACIK, n) === metin(SONUC, n));
   // Önce aynı ilçe + bölüm kodlu karşılık, sonra aynı bölüm kodlu; yoksa kurum-unvan-il geneli (yaklaşık diye işaretli)
-  const bul = (r: Ham) => (ayniAnlam(r) ? ilceli.get(`${tamAnahtar(r)}|${r.ilce ?? ""}`) ?? tam.get(tamAnahtar(r)) : undefined) ?? ref.get(anahtar(r)) ?? null;
+  const bul = (r: Ham) => {
+    const genel = ref.get(anahtar(r)) ?? null; // genel eşleşme yoksa daha dar olanlar da yoktur
+    if (!genel || !ayniAnlam(r)) return genel;
+    const t = tamAnahtar(r);
+    return ilceli.get(`${t}|${r.ilce ?? ""}`) ?? tam.get(t) ?? genel;
+  };
   // Geçmiş dönem: 2026 eşleşmesiyle aynı sıra (ilçe + bölüm kodu, bölüm kodu, kurum-unvan-il). Kurum adları yazım farkına karşı sadeleştirilir.
   const gBolum = (n: string[] | null) => (n ?? []).filter(ogrenimKodu).sort().join(",");
   const gIlce = new Map<string, DonemPuani>(), gTam = new Map<string, DonemPuani>(), gGenel = new Map<string, DonemPuani>();
@@ -98,13 +114,15 @@ export function kadroKur(s: Seviye, rows: Ham[], soz: Sozluk, onceki: GecmisHam[
   };
   for (const g of onceki) {
     const k = gecmisAnahtar(g);
-    if (g.nitelik) { gEkle(gIlce, `${k}|${gBolum(g.nitelik)}|${ad(g.ilce ?? "")}`, g, false, true); gEkle(gTam, `${k}|${gBolum(g.nitelik)}`, g, false, false); }
+    if (g.nitelik) { const b = gBolum(g.nitelik); gEkle(gIlce, `${k}|${b}|${ad(g.ilce ?? "")}`, g, false, true); gEkle(gTam, `${k}|${b}`, g, false, false); }
     gEkle(gGenel, k, g, true, false);
   }
   const gecmisBul = (r: Ham) => {
-    const k = gecmisAnahtar(r), b = gBolum(r.nitelik);
+    const k = gecmisAnahtar(r), genel = gGenel.get(k);
+    if (!genel) return undefined;
+    const b = gBolum(r.nitelik);
     const ayni = r.nitelik.filter(ogrenimKodu).every((n) => metin(r.donem, n) !== "" && metin(r.donem, n) === metin(GECMIS, n));
-    return (ayni ? gIlce.get(`${k}|${b}|${ad(r.ilce ?? "")}`) ?? gTam.get(`${k}|${b}`) : undefined) ?? gGenel.get(k);
+    return (ayni ? gIlce.get(`${k}|${b}|${ad(r.ilce ?? "")}`) ?? gTam.get(`${k}|${b}`) : undefined) ?? genel;
   };
   const seyir = (r: Ham, ref: Referans | null): DonemPuani[] => {
     const l: DonemPuani[] = [];
@@ -116,9 +134,10 @@ export function kadroKur(s: Seviye, rows: Ham[], soz: Sozluk, onceki: GecmisHam[
   };
   return rows.map((r) => {
     const ref = r.donem === ACIK ? bul(r) : null;
+    let ara: string | undefined; // arama metni pahalıdır; ilk aramada kurulur, açılışı geciktirmez
     return {
     ...r, seviye: s, ref, seyir: seyir(r, ref),
-    ara: sade(`${r.kod} ${r.kurum} ${r.unvan} ${r.il} ${r.ilce ?? ""} ${r.birim ?? ""} ${r.nitelik.join(" ")} ${r.nitelik.map((n) => soz[r.donem]?.[n] ?? "").join(" ")}`),
+    get ara() { return ara ??= sade(`${r.kod} ${r.kurum} ${r.unvan} ${r.il} ${r.ilce ?? ""} ${r.birim ?? ""} ${r.nitelik.join(" ")} ${r.nitelik.map((n) => soz[r.donem]?.[n] ?? "").join(" ")}`); },
   };
   });
 }

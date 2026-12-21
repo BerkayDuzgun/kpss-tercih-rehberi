@@ -147,9 +147,9 @@ export function TercihListesi() {
                       : hata ? <p className="text-soluk">Bu tercihin kadro bilgisi yüklenemedi. Tercih listenizde duruyor.</p>
                       : <div className="h-10 rounded-md bg-cizgi motion-safe:animate-pulse" role="status" aria-label="Kadro bilgisi yükleniyor" />}
                   </div>}
-                  <div className="col-span-2 mt-3 flex items-center justify-end gap-1 border-t border-dashed border-cizgi-koyu pt-2 lg:col-span-1 lg:mt-0 lg:border-0 lg:pt-0">
+                  <div className="col-span-2 mt-3 flex items-center justify-end gap-2 lg:gap-1 border-t border-dashed border-cizgi-koyu pt-2 lg:col-span-1 lg:mt-0 lg:border-0 lg:pt-0">
                     <label className="sr-only" htmlFor={`sira-${x.kod}`}>{i + 1}. tercihin yeni sırası</label>
-                    <select id={`sira-${x.kod}`} className="mr-auto min-h-11 rounded-md border border-cizgi-koyu bg-kart px-2 font-mono text-sm lg:mr-0" value={i} onChange={(e) => tasiDuyur(i, Number(e.target.value))}>
+                    <select id={`sira-${x.kod}`} className="mr-auto min-h-11 rounded-md border border-cizgi-koyu bg-kart px-2 font-mono text-base lg:mr-0" value={i} onChange={(e) => tasiDuyur(i, Number(e.target.value))}>
                       {liste.map((_, j) => <option key={j} value={j}>{j + 1}.</option>)}</select>
                     <button className="dg-sade px-0" disabled={i === 0} onClick={() => tasiDuyur(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={18} aria-hidden /></button>
                     <button className="dg-sade px-0" disabled={i === liste.length - 1} onClick={() => tasiDuyur(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={18} aria-hidden /></button>

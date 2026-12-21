@@ -9,7 +9,7 @@ import { P3_AGIRLIK, PUAN_TAHMINI_YOK, TESTLER, TEST_ADI, hesapVerisiMi } from "
 import hesapJson from "../../../public/data/hesap.json";
 
 export const metadata = pageMeta("KPSS nasıl işler? Sınavdan atamaya 7 adım – Kadro Yolu",
-  "KPSS puanı, P3/P93/P94 puan türleri, tercih kılavuzu, nitelik kodları, 30 tercih, yerleştirme ve atama. Süreç ÖSYM kılavuzundaki madde numaralarıyla adım adım.", "/kpss-nasil-isler/");
+  "KPSS puanı, P3/P93/P94 puan türleri, nitelik kodları, 30 tercih, yerleştirme ve atama: ÖSYM kılavuzundaki maddelerle adım adım.", "/kpss-nasil-isler/");
 
 /* Resmî adresler: scripts/sources.json ve data/raw/manifest.json kayıtlarından ya da kılavuz metninden alınmıştır. */
 const KILAVUZ = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf";

@@ -75,6 +75,21 @@
   .etiket { @apply text-xs font-medium text-soluk; }
   /* Beyaz yüzey: kart, panel, filtre kutusu */
   .yuzey { @apply rounded-lg border border-cizgi bg-kart shadow-[0_1px_2px_rgb(16_36_56/.05)]; }
+  /* Açılış sayfalarındaki kadro satırları (components/Acilis.tsx düz HTML üretir) */
+  .satirlar { @apply mt-2 divide-y divide-cizgi; }
+  .satirlar li { @apply px-4 py-3 md:grid md:grid-cols-[minmax(0,1fr)_22rem] md:items-center md:gap-4; }
+  .satirlar a { @apply inline-flex min-h-11 items-center font-semibold text-lacivert hover:underline; }
+  .satirlar b { @apply font-medium; }
+  .satirlar p { @apply text-sm text-soluk; }
+  .satirlar i { @apply font-mono text-metin not-italic; }
+  .satirlar dl { @apply mt-2 grid grid-cols-3 gap-2 md:mt-0; }
+  .satirlar dt { @apply text-xs font-medium text-soluk; }
+  .satirlar dd { @apply font-mono text-sm font-semibold; }
+  .satirlar small { @apply font-sans text-xs font-normal text-soluk; }
+  .dizin { @apply mt-2 divide-y divide-cizgi; }
+  .dizin a { @apply flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-kart-2; }
+  .dizin span { @apply min-w-0 flex-1; }
+  .dizin small { @apply shrink-0 text-sm text-soluk; }
   .yazi { @apply mx-auto max-w-3xl px-4 py-8 leading-relaxed; }
   .yazi h1 { @apply mb-4 text-3xl font-bold text-lacivert md:text-4xl; }
   .yazi h2 { @apply mt-8 mb-2 border-b border-cizgi pb-1 text-lg font-semibold text-lacivert; }
@@ -114,6 +129,15 @@ html[data-reklam="kapali"] [data-reklam-yer], html[data-reklam="kapali"] .reklam
   html[data-reklam="kapali"] .reklamli { max-width: 80rem; grid-template-columns: 17rem minmax(0, 1fr); }
   html[data-reklam="kapali"] .reklamli .sonuc-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+html[data-cerez="var"] [data-cerez-bandi] { display: none; }
+/* Çentikli telefonlar: yatay tutuşta içerik kenar payının içinde kalır, marka bandı kenara kadar sürer */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+main > section.bg-marka { margin-inline: calc(-1 * env(safe-area-inset-left)) calc(-1 * env(safe-area-inset-right)); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+header.bg-marka { padding-top: env(safe-area-inset-top); }
+body > footer { padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right)) !important; }
+header.bg-marka, nav[aria-label="Alt menü"], dialog { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right) !important; }
+dialog.genis { --guvenli-ust: env(safe-area-inset-top); }
 @media print {
   .yazdirma { display: none !important; }
   :root { --zemin: #fff; --kart: #fff; --kart-2: #fff; --cizgi: #999; --metin: #000; --lacivert: #102438; color-scheme: light; }

@@ -41,7 +41,7 @@ const KODLAYICI: UrlKodlayici<Durum> = {
 };
 const SAYFA = 24;
 const BELGE_SAYFA = 8;
-const tr = (a: string, b: string) => a.localeCompare(b, "tr");
+const tr = new Intl.Collator("tr").compare; // localeCompare her çağrıda ayar kurar; binlerce karşılaştırmada çok yavaş
 const cevir = <T,>(l: T[], x: T) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]);
 const eslesir = (metin: string, q: string) => sade(q).split(" ").filter(Boolean).every((w) => metin.includes(w));
 const TUR_ADI: Record<Sart["tur"], string> = { cinsiyet: "Cinsiyet", bilgi: "Bilgi", yds: "Yabancı dil", belge: "Belge", ozel: "Özel şart", diger: "Şart" };
@@ -62,7 +62,7 @@ function ProgramSecici({ secenekler, secili, sec, duzey }: { secenekler: (Progra
       <label htmlFor={`${kimlik}-g`} className="block text-sm font-semibold">Mezun olduğunuz {duzey === "ortaogretim" ? "alan veya dal" : "program"}</label>
       <div className="relative mt-1">
         <Search size={18} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
-        <input id={`${kimlik}-g`} className="alan pl-9" role="combobox" aria-expanded={acik && sonuc.length > 0} aria-controls={`${kimlik}-l`} aria-autocomplete="list"
+        <input id={`${kimlik}-g`} className="alan pl-9" role="combobox" enterKeyHint="search" aria-expanded={acik && sonuc.length > 0} aria-controls={`${kimlik}-l`} aria-autocomplete="list"
           aria-activedescendant={acik && sonuc[aktif] ? `${kimlik}-${aktif}` : undefined} autoComplete="off" value={q}
           placeholder={duzey === "ortaogretim" ? "ör. muhasebe, bilisim" : "ör. isletme, hemsirelik"}
           onChange={(e) => { setQ(e.target.value); setAcik(true); setAktif(0); }} onFocus={() => setAcik(true)}
@@ -235,7 +235,7 @@ export function KadroRobotu() {
             </fieldset>
 
             <label className="block text-sm font-semibold">KPSS{sv.puan} puanınız
-              <input className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="decimal" autoComplete="off" placeholder="84,65" value={d.puan}
+              <input className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="84,65" value={d.puan}
                 aria-describedby="robot-puan-not" onChange={(e) => puanDegis(e.target.value.replace(/[^\d.,]/g, "").slice(0, 9))} />
               <span id="robot-puan-not" className={`mt-1 block text-xs font-normal ${d.puan && aday === null ? "text-kehribar" : "text-soluk"}`}>
                 {d.puan && aday === null ? "Puanı 50 ile 100 arasında yazın (ör. 84,65)." : `Geçen dönemin (${donemAdi(SONUC)}) en düşük puanıyla karşılaştırılır; yalnızca bu cihazda saklanır.`}</span>
@@ -259,7 +259,7 @@ export function KadroRobotu() {
                 : <>
                   {belgeler.length > BELGE_SAYFA && <label className="relative mt-2 block"><span className="sr-only">Şartlarda ara</span>
                     <Search size={16} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
-                    <input className="alan pl-9 text-sm" type="search" placeholder="Şart ara (ör. sürücü, YDS)" value={belgeAra} onChange={(e) => setBelgeAra(e.target.value)} /></label>}
+                    <input className="alan pl-9" type="search" enterKeyHint="search" placeholder="Şart ara (ör. sürücü, YDS)" value={belgeAra} onChange={(e) => setBelgeAra(e.target.value)} /></label>}
                   <ul className="mt-2 divide-y divide-cizgi border-y border-cizgi">
                     {belgeGoster.map((x) => (
                       <li key={x.kod}><label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-2 text-sm">

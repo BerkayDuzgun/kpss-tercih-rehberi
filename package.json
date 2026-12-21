@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/postbuild.mjs",
+    "build": "next build && node scripts/postbuild.mjs && node scripts/sw-surum.mjs",
     "typecheck": "tsc --noEmit",
     "start": "npx --yes serve@14 out",
     "update-data": "node scripts/update-data.mjs",

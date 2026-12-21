@@ -10,7 +10,7 @@ Kadro Yolu'nun kullandığı tüm dosyalar ÖSYM'nindir. ÖSYM'nin doküman sunu
 | `kpss2026-1_kilavuz.pdf` | KPSS-2026/1 tercih kılavuzu: Genel Bilgiler ve Başvurma Özel Şartları (17 sayfa) | Veri olarak işlenmez; SSS'deki maddelerin (1.4, 1.5, 3.4, 3.7, 4.5, 4.6, özel şart 2.10) kaynağıdır |
 | `kpss2026-1_puan_*.pdf` | KPSS-2026/1 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar | Kontenjan, yerleşen, en küçük ve en büyük puan |
 
-KPSS-2025/1 ve 2025/2 dosyaları `sources.json` içinde isteğe bağlıdır; eklenirse işlenir ama arayüz şu anda yalnızca 2026/2 ve 2026/1'i gösterir.
+KPSS-2025/2 sonuç dosyaları, kadro tabloları ve nitelik kodları `public/data/onceki_*.json` içine işlenir ve önceki dönem karşılaştırmasında kullanılır. 2026-KPSS Lisans sayısal bilgileri ile kılavuzdaki Tablo-2 ağırlıkları `hesap.json`'a yazılır (`scripts/build_hesap.py`). Bu dosyalar kullanıcı tarafından elle indirilmiştir. KPSS-2025/1 kullanılmaz.
 
 ## Kayıt sayıları
 

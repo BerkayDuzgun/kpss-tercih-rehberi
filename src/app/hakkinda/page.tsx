@@ -1,8 +1,14 @@
-import { pageMeta } from "@/lib/site";
+import { JsonLd } from "@/components/Acilis";
+import { VERI_TARIHI } from "@/lib/acilis";
+import { SITE, pageMeta } from "@/lib/site";
 export const metadata = pageMeta("Hakkında ve veri kaynakları – Kadro Yolu",
   "Hangi ÖSYM tablolarının kullanıldığı, verilerin nasıl denetlendiği ve önceki dönem puanının nasıl eşleştirildiği.", "/hakkinda/");
+const ld = { "@context": "https://schema.org", "@type": "Dataset", name: "KPSS 2026/2, 2026/1 ve 2025/2 kadro ve yerleştirme puanı verisi",
+  description: "ÖSYM KPSS tercih kılavuzu kadro tabloları, nitelik kodları ve yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanların JSON biçimine çevrilmiş hâli.",
+  url: `${SITE.url}/hakkinda/`, inLanguage: "tr", isAccessibleForFree: true, dateModified: VERI_TARIHI, creator: { "@type": "Organization", name: SITE.name, url: `${SITE.url}/` },
+  distribution: ["lisans", "onlisans", "ortaogretim", "nitelik_kodlari"].map((x) => ({ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE.url}/data/${x}.json` })) };
 export default function Sayfa() {
-  return <article className="yazi"><h1>Hakkında</h1>
+  return <article className="yazi"><JsonLd veri={ld} /><h1>Hakkında</h1>
     <p className="etiket -mt-2">KPSS-2026/2 tercih · 2026/1 ve 2025/2 sonuç tabloları</p>
     <p>Kadro Yolu, yüz kırkı aşkın sayfalık kılavuz tablolarını tek ekranda süzülebilir hâle getirmek için hazırlandı. Kadroları il, kurum, unvan, istihdam şekli ve nitelik koduna göre daraltabilir, 30 sıralık bir taslak oluşturabilirsiniz. Ücretsizdir, üyelik istemez.</p>
     <h2>Kullanılan resmî tablolar</h2>

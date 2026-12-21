@@ -50,7 +50,7 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
     <div>
       <label className="block text-sm font-semibold">Kod, bölüm adı veya belge ({SEVIYE[seviye].ad})
         <span className="relative mt-1 block"><Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
-          <input className="alan pl-9" type="search" value={q} placeholder="4531, bilgisayar mühendisliği, B sınıfı ehliyet"
+          <input className="alan pl-9" type="search" enterKeyHint="search" value={q} placeholder="4531, bilgisayar mühendisliği, B sınıfı ehliyet"
             onChange={(e) => { setQ(e.target.value); setAdet(SAYFA); }} /></span></label>
       {ornekler && !q && <div className="mt-2 flex flex-wrap gap-2">
         {["Bilgisayar Mühendisliği", "B sınıfı ehliyet", "Hemşirelik", "Muhasebe", "Güvenlik"].map((x) => (

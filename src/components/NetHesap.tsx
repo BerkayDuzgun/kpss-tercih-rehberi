@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { Printer, Save, Trash2 } from "lucide-react";
 import {
-  DENEME_ANAHTARI, DENEME_SINIRI, EN_AZ_NET, HESAP_URL, KILAVUZ_SORU, HESAP_VAR, PUAN_TAHMINI, PUAN_TAHMINI_YOK, SEVIYE_ADI, SEVIYE_PUAN, TESTLER, TEST_ADI,
+  DENEME_ANAHTARI, DENEME_SINIRI, EN_AZ_NET, KILAVUZ_SORU, HESAP_VAR, PUAN_TAHMINI, PUAN_TAHMINI_YOK, SEVIYE_ADI, SEVIYE_PUAN, TESTLER, TEST_ADI,
   YANLIS_BOLENI, agirlikliZ, birNetDegeri, birNetKarsilastir, bos, denemeEkle, denemeleriCoz, denemeSil, dyOku, hesapVerisiMi, net,
   olcekVar, puanHesapla, seviyeMi, toplamNet, trendNoktalari, zDegerleri,
   type Deneme, type HesapSeviye, type HesapVerisi, type PuanTuruKatsayi, type TestKodu,
@@ -13,6 +13,7 @@ import {
 import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import { depodanOku, puanYaz, usePuanlar } from "@/lib/store";
 import { puanOku } from "@/lib/bicim";
+import { veriAdresi } from "@/lib/veri";
 import { SITE } from "@/lib/site";
 
 const SEVIYELER: HesapSeviye[] = ["lisans", "onlisans", "ortaogretim"];
@@ -87,10 +88,10 @@ function TestGirdisi({ k, g, soru, bolen, degis }: { k: TestKodu; g: Girdi; soru
       <p aria-hidden className="text-base font-semibold text-lacivert">{TEST_ADI[k]}</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <label className="text-sm font-medium" htmlFor={`${id}-d`}>Doğru
-          <input id={`${id}-d`} className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="numeric" pattern="[0-9]*" autoComplete="off"
+          <input id={`${id}-d`} className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="numeric" enterKeyHint="next" pattern="[0-9]*" autoComplete="off"
             placeholder="0" value={g.d} aria-invalid={asim || undefined} aria-describedby={`${id}-net`} onChange={(e) => degis({ ...g, d: temizle(e.target.value) })} /></label>
         <label className="text-sm font-medium" htmlFor={`${id}-y`}>Yanlış
-          <input id={`${id}-y`} className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="numeric" pattern="[0-9]*" autoComplete="off"
+          <input id={`${id}-y`} className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="numeric" enterKeyHint="next" pattern="[0-9]*" autoComplete="off"
             placeholder="0" value={g.y} aria-invalid={asim || undefined} aria-describedby={`${id}-net`} onChange={(e) => degis({ ...g, y: temizle(e.target.value) })} /></label>
       </div>
       <div id={`${id}-net`} className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 border-t border-cizgi pt-3" aria-live="polite">
@@ -230,7 +231,7 @@ export function NetHesap() {
   useEffect(() => {
     if (!HESAP_VAR) return;
     let canli = true;
-    fetch(`${SITE.base}${HESAP_URL}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    fetch(veriAdresi("hesap")).then((r) => (r.ok ? r.json() : null)).catch(() => null)
       .then((x: unknown) => { if (canli && hesapVerisiMi(x)) setHv(x); });
     return () => { canli = false; };
   }, []);
@@ -324,7 +325,7 @@ export function NetHesap() {
         <div className="yazdirma mt-4 border-t border-cizgi pt-4">
           <h3 className="font-semibold">Puanınızı biliyorsanız</h3>
           <label className="mt-2 block max-w-[12rem] text-sm font-medium">KPSS{pt} puanınız
-            <input className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="decimal" autoComplete="off" placeholder="84,65" value={puanMetni}
+            <input className="alan mt-1 h-14 font-mono text-2xl font-semibold tabular-nums" inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="84,65" value={puanMetni}
               aria-describedby="puan-ipucu" onChange={(e) => { const v = e.target.value.replace(/[^\d.,]/g, "").slice(0, 9); setPuanGir(v); const p = puanOku(v); if (p !== null) puanYaz(d.d, p); }} /></label>
           <p id="puan-ipucu" className="mt-1 text-xs text-soluk">ÖSYM sonuç belgenizdeki puanı 50–100 arasında yazın.</p>
           {puanMetni && puanOku(puanMetni) === null && <p className="mt-1 text-sm text-altinda">Puan 50 ile 100 arasında olmalıdır.</p>}

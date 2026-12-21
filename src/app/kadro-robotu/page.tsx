@@ -1,7 +1,7 @@
 import { KadroRobotu } from "@/components/KadroRobotu";
 import { pageMeta } from "@/lib/site";
 export const metadata = pageMeta("Bölümüme uygun KPSS kadroları – Kadro Yolu",
-  "Mezun olduğunuz lisans, ön lisans veya ortaöğretim programını seçin; başvurabileceğiniz açık kadroları ve geçen dönem taban puanlarıyla karşılaştırmasını görün.", "/kadro-robotu/");
+  "Mezun olduğunuz programı seçin; başvurabileceğiniz açık KPSS kadrolarını ve geçen dönem taban puanlarını birlikte görün.", "/kadro-robotu/");
 export default function Sayfa() {
   return (
     <>

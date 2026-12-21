@@ -35,3 +35,14 @@ export function okunur(s: string | null | undefined): string {
     }).join(".");
   });
 }
+/** Adres parçası: "TİCARET BAKANLIĞI" → "ticaret-bakanligi" */
+const LATIN: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" };
+export const slug = (s: string) =>
+  s.toLocaleLowerCase("tr-TR").replace(/[çğıöşüâîû]/g, (c) => LATIN[c]!).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** Uzunluk sınırına sığan ilk aday; hiçbiri sığmazsa sonuncusu sözcük sınırından kısaltılır */
+export function sigan(sinir: number, ...aday: string[]): string {
+  const u = aday.find((a) => a.length <= sinir);
+  if (u) return u;
+  const s = aday[aday.length - 1]!.slice(0, sinir - 1);
+  return `${s.slice(0, s.lastIndexOf(" ")).replace(/[\s,;.(–-]+$/, "")}…`;
+}

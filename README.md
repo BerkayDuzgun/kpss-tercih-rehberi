@@ -12,7 +12,9 @@ KPSS tercih ve kadro arama aracı. Depo ve klasör adı: `kpss-tercih-rehberi`.
 - Kod rozetine dokununca o dönemin resmî açıklaması (açıklamalar dönem bazında saklanır)
 - İl, kurum, unvan, istihdam şekli filtreleri; Türkçe karakter duyarsız arama; boş sonuçta hangi filtrenin daralttığını gösteren öneriler
 - 30 sıralık tercih taslağı: sıra değiştirme, kurum ve il dağılımı, yazdırma/PDF, WhatsApp, kopyalama
-- Masaüstünde yoğun tablo, mobilde kart görünümü; PWA bildirimi, site haritası, yapısal veri
+- Masaüstünde yoğun tablo, mobilde kart görünümü
+- Açılış sayfaları: `/kurum/…`, `/unvan/…`, `/nitelik/…` (derlemede `src/lib/acilis.ts` verisinden; yalnızca son üç dönemde kullanılan kodlar)
+- Yüklenebilir uygulama (PWA): çevrimdışı kadro verisi ve tercih taslağı
 
 ## Yerel kurulum
 
@@ -64,7 +66,15 @@ Tek bileşen `src/components/AdSlot.tsx`, yapılandırma `src/lib/reklam.ts`:
 - **AdSense panelinde Otomatik reklamlar kapalı tutulmalı.** Mobilde yapışkan (anchor) ve tam ekran (vignette) reklamlar kullanımı engeller.
 - Üst bant, puan/arama paneli, filtreler, pencereler, robot formu ve tercih listesi reklamsızdır.
 
+## Uygulama (PWA)
+
+- `public/sw.js` elle yazılmıştır. Derlemenin son adımı `scripts/sw-surum.mjs` sürümünü içerik özetiyle doldurur; yeni sürüm açık sekmeler kapanınca devreye girer.
+- Yalnızca kendi kaynağımızdaki dosyalar saklanır; reklam betiği önbelleğe girmez.
+- Google Play (TWA) için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanırsa `/.well-known/assetlinks.json` üretilir.
+
 ## Yayınlama
+
+`NEXT_PUBLIC_SITE_URL` (https://…) zorunludur; CI ve Cloudflare Pages'te tanımsızsa derleme durur.
 
 - **Vercel:** Depoyu içe aktarın, ortam değişkenlerini ekleyin.
 - **Cloudflare Pages:** Derleme komutu `npm run build`, çıktı klasörü `out`.
