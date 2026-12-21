@@ -13,7 +13,7 @@ import {
 import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import { depodanOku, puanYaz, usePuanlar } from "@/lib/store";
 import { puanOku } from "@/lib/bicim";
-import { veriAdresi } from "@/lib/veri";
+import { ilkBoyama, veriAdresi } from "@/lib/veri";
 import { SITE } from "@/lib/site";
 
 const SEVIYELER: HesapSeviye[] = ["lisans", "onlisans", "ortaogretim"];
@@ -231,7 +231,7 @@ export function NetHesap() {
   useEffect(() => {
     if (!HESAP_VAR) return;
     let canli = true;
-    fetch(veriAdresi("hesap")).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    ilkBoyama().then(() => fetch(veriAdresi("hesap"))).then((r) => (r.ok ? r.json() : null)).catch(() => null)
       .then((x: unknown) => { if (canli && hesapVerisiMi(x)) setHv(x); });
     return () => { canli = false; };
   }, []);

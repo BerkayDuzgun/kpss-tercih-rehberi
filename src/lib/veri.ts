@@ -55,11 +55,20 @@ export const veriAdresi = (dosya: string) => {
   const v = typeof document === "undefined" ? "" : document.documentElement.dataset.veri;
   return `${SITE.base}/data/${dosya}.json${v ? `?v=${v}` : ""}`;
 };
+let boyandi: Promise<void> | null = null;
+/** İlk kare çizildikten sonra çözülür. Veri dosyaları (60-120 KB) ilk boyamayla bant genişliği yarışmasın diye
+ *  istekler bunu bekler; ilk kareden sonra hemen çözülmüş olur, gecikme bir kareyi (~16 ms) geçmez. */
+export function ilkBoyama(): Promise<void> {
+  if (typeof requestAnimationFrame === "undefined") return Promise.resolve();
+  // Arka plan sekmesinde kare çizilmez: orada beklemeden başlatılır
+  if (document.visibilityState === "hidden") return Promise.resolve();
+  return (boyandi ??= new Promise((tamam) => requestAnimationFrame(() => setTimeout(tamam, 0))));
+}
 const bellek = new Map<string, Promise<unknown>>();
 function json<T>(ad: string): Promise<T> {
   let p = bellek.get(ad) as Promise<T> | undefined;
   if (!p) {
-    p = fetch(veriAdresi(ad)).then((r) => {
+    p = ilkBoyama().then(() => fetch(veriAdresi(ad))).then((r) => {
       if (!r.ok) throw new Error(`${ad} yüklenemedi (${r.status})`);
       return r.json() as Promise<T>;
     });
