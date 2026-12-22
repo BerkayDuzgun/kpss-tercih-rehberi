@@ -1,0 +1,4 @@
+# Cloudflare Pages yanıt başlıkları (ortak: _ortak/dosyalar/public/_headers)
+# _next/static altındaki dosyaların adı içerik özetini taşır; içerik değişince ad da değişir, uzun süre önbelleklenebilir.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
