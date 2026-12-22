@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#102438" };
 
 const ALT = [["/kpss-nasil-isler/", "KPSS nasıl işler?"], ["/tercih-rehberi/", "Tercih rehberi"], ["/kadro-robotu/", "Kadro robotu"], ["/puan-hesapla/", "Net hesapla"], ["/nitelik-kodlari/", "Nitelik kodları"], ["/kurum/", "Kurumlar"], ["/unvan/", "Unvanlar"], ["/il/", "İller"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"],
-  ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
+  ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/cerez-politikasi/#onay", "Çerez tercihleri"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
 
 /** Kardeş siteler (aynı ekibin bağımsız rehberleri); sabit https alan adları */
 const KARDES = [["https://universiteyolu.com", "Üniversite Yolu", "YKS tercih"], ["https://liseyolu.com.tr", "Lise Yolu", "LGS tercih"]] as const;
