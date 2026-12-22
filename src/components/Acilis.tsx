@@ -86,9 +86,10 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR }: { g: Grup; ala
     <>
       {/* Aramadan gelen aday puanını kıyaslamak için 24 satırı kaydırmasın: süzülmüş arama en üstte */}
       {duzeyler.length > 0 && <nav aria-label="Puanınızla karşılaştırın" className="mt-5 border-l-4 border-bronz bg-kart p-3">
-        <p className="text-sm font-semibold">Puanınızı yazıp bu kadrolarla karşılaştırın:</p>
-        <ul className="mt-2 flex flex-wrap gap-2">{duzeyler.map(([s, n]) => <li key={s}>
-          <Link href={sorgu(s, ACIK)} prefetch={false} className="cip gecis hover:border-lacivert">{SEVIYE[s].ad} <span className="font-mono text-xs">KPSS{SEVIYE[s].puan} · {sayi(n)}</span></Link></li>)}</ul>
+        {/* Tek satır, kırılmaz: web fontu yüklenince satır sayısı değişip alttaki bölümü kaydırıyordu (CLS) */}
+        <p className="truncate text-sm font-semibold">Puanınızla karşılaştırın:</p>
+        <ul className="-mx-3 mt-2 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none]">{duzeyler.map(([s, n]) => <li key={s} className="shrink-0">
+          <Link href={sorgu(s, ACIK)} prefetch={false} className="cip gecis whitespace-nowrap hover:border-lacivert">{SEVIYE[s].ad} <span className="font-mono text-xs">KPSS{SEVIYE[s].puan} · {sayi(n)}</span></Link></li>)}</ul>
       </nav>}
       {g.acik.length > 0 && <section className="mt-8">
         <h2 className="text-xl font-semibold text-lacivert">Açık KPSS-2026/2 kadroları</h2>
