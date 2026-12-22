@@ -374,7 +374,7 @@ export function Arama() {
               <Link href="/kpss-nasil-isler/" className="dg hidden px-2 text-marka-metin underline decoration-bronz-marka underline-offset-4 hover:text-bronz-marka sm:inline-flex"><BookOpen size={17} aria-hidden />KPSS nasıl işler?</Link>
             </nav>
           </div>
-          <div data-ozet className="yazdirma min-h-[127px] self-end rounded-lg bg-marka-2 p-3.5 ring-1 ring-marka-cizgi sm:min-h-[156px] md:min-h-[180px] md:p-5 lg:min-h-[232px]" aria-live="polite" aria-atomic="true">
+          <div data-ozet className="yazdirma min-h-[168px] self-end rounded-lg bg-marka-2 p-3.5 ring-1 ring-marka-cizgi sm:min-h-[156px] md:min-h-[180px] md:p-5 lg:min-h-[232px]" aria-live="polite" aria-atomic="true">
             {veri ? aday !== null ? <Fragment key="puanli">
               <p className="flex flex-wrap items-baseline gap-x-3"><b data-ustunde className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={ustunde} /></b>
                 <span className="text-sm leading-snug sm:text-base md:text-lg">kadro satırında {d.donem === ACIK ? "geçen dönem tabanının" : `${donemAdi(SONUC)} en düşük puanının`} <b>üstündesiniz</b></span></p>
