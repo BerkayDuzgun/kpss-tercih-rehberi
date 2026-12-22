@@ -1,7 +1,7 @@
 "use client";
 import { ArrowDown, ArrowUp, BookOpen, Bot, Calculator, FileSearch, LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
-import { Fragment, type ReactNode, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, lazy, type ReactNode, startTransition, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { TERCIH_SINIRI, depodanOku, puanYaz, useListe, yaz } from "@/lib/store";
 import { bekleyenleriYaz, liste, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import {
@@ -11,12 +11,16 @@ import {
 import { AdSlot } from "./AdSlot";
 import { listeReklamSonrasi, yerAcik } from "@/lib/reklam";
 import { AMBLEM_PATHS, AMBLEM_VIEWBOX } from "./BrandLogo";
-import { KadroDetay } from "./KadroAyrinti";
 import { KadroKarti, KadroTablosu, type SiraAnahtari, type Yon } from "./KadroSatiri";
 import { KodSecimi } from "./KodSecimi";
 import { useSozluk } from "./Kodlar";
-import { NitelikSorgu } from "./NitelikSorgu";
 import { Pencere } from "./Pencere";
+
+// Pencereler yalnızca açılınca yüklenir: ilk boyamadan önceki modül çalıştırma ve hidrasyon süresi kısalır
+const kadroAyrintiYukle = () => import("./KadroAyrinti"), nitelikSorguYukle = () => import("./NitelikSorgu");
+const KadroDetay = lazy(() => kadroAyrintiYukle().then((m) => ({ default: m.KadroDetay })));
+const NitelikSorgu = lazy(() => nitelikSorguYukle().then((m) => ({ default: m.NitelikSorgu })));
+const PencereYukleniyor = () => <p className="py-6 text-center text-sm text-soluk" role="status">Yükleniyor…</p>;
 
 type Gorunum = "kart" | "tablo";
 const SIRALAR: [SiraAnahtari, string][] = [["puan", "Taban puan"], ["kadro", "Kadro sayısı"], ["kurum", "Kurum"], ["il", "İl"], ["unvan", "Unvan"], ["kod", "Kadro kodu"]];
@@ -157,7 +161,7 @@ function Coklu({ ad, hepsi, sayim, secili, sec }: { ad: string; hepsi: string[];
       <label className="block text-sm font-semibold">{ad} <span className="text-xs font-normal text-soluk">· {sayi(hepsi.length)} seçenek</span>
         <select className="alan mt-1 font-normal" value="" onChange={(e) => e.target.value && sec(e.target.value)}>
           <option value="">{secili.length ? "Başka seçenek ekleyin" : "Tümü"}</option>
-          {hepsi.filter((x) => !secili.includes(x)).map((x) => <option key={x} value={x}>{okunur(x)} ({sayi(sayim.get(x) ?? 0)})</option>)}
+          {hepsi.filter((x) => !secili.includes(x) && (sayim.get(x) ?? 0) > 0).map((x) => <option key={x} value={x}>{okunur(x)} ({sayi(sayim.get(x) ?? 0)})</option>)}
         </select></label>
       {secili.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{secili.map((x) => (
         <button key={x} className="cip cip-giris" aria-pressed="true" onClick={() => sec(x)} aria-label={`${okunur(x)} seçimini kaldır`}>{okunur(x)}<X size={15} aria-hidden /></button>))}</div>}
@@ -192,7 +196,8 @@ function FiltreFormu({ d, guncelle, veri, kurallar, sorgula }: { d: Durum; gunce
       <Coklu ad="İl" hepsi={s.il.hepsi} sayim={s.il.m} secili={d.il} sec={(x) => guncelle({ il: cevir(d.il, x) })} />
       <Coklu ad="Kurum" hepsi={s.kurum.hepsi} sayim={s.kurum.m} secili={d.kurum} sec={(x) => guncelle({ kurum: cevir(d.kurum, x) })} />
       <Coklu ad="Unvan" hepsi={s.unvan.hepsi} sayim={s.unvan.m} secili={d.unvan} sec={(x) => guncelle({ unvan: cevir(d.unvan, x) })} />
-      <fieldset><legend className="mb-1 text-sm font-semibold">İstihdam şekli</legend>
+      <fieldset><legend className="text-sm font-semibold">İstihdam şekli</legend>
+        <p className="mb-1.5 text-xs text-soluk">Memur, sözleşmeli personel gibi çalışma biçimi; unvan değildir. Unvan (ör. teknisyen, hizmetli) yukarıdaki listededir.</p>
         <div className="flex flex-wrap gap-1.5">{s.ist.hepsi.map((x) => (
           <button key={x} className="cip gecis" aria-pressed={d.ist.includes(x)} onClick={() => guncelle({ ist: cevir(d.ist, x) })}>{okunur(x)} <span className="font-mono text-xs">{sayi(s.ist.m.get(x) ?? 0)}</span></button>))}</div>
       </fieldset>
@@ -231,11 +236,23 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
   }, []);
 
   const yuklendi = gelen !== null;
+  // İlk 10 kart çizilir; kalan 20 kart yalnızca liste sonuna yaklaşılınca eklenir.
+  // Eskiden 200 ms sonra kendiliğinden ekleniyordu: görünmeyen 20 kartın çizimi açılışta ana iş parçacığını meşgul ediyordu (TBT)
+  const devamRef = useRef<HTMLDivElement>(null);
+  // Pencerelerin kodu ilk dokunuşta önden yüklenir: açılışı yavaşlatmaz, açıldıklarında beklenmez
   useEffect(() => {
-    if (!yuklendi) return;
-    const t = setTimeout(() => startTransition(() => setAdet((n) => Math.max(n, SAYFA))), 200);
-    return () => clearTimeout(t);
-  }, [yuklendi]);
+    const yukle = () => { void kadroAyrintiYukle(); void nitelikSorguYukle(); };
+    const s = { once: true, passive: true } as const;
+    window.addEventListener("pointerdown", yukle, s); window.addEventListener("keydown", yukle, s);
+    return () => { window.removeEventListener("pointerdown", yukle); window.removeEventListener("keydown", yukle); };
+  }, []);
+  useEffect(() => {
+    const el = devamRef.current;
+    if (!yuklendi || !el || adet >= SAYFA) return;
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) startTransition(() => setAdet((n) => Math.max(n, SAYFA))); }, { rootMargin: "800px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [yuklendi, adet]);
 
   /** Pencereden “… sonucu göster” ile dönen kullanıcı sonuç sayısını ve ilk kartı görsün (telefonda üst kısımda kalıyordu) */
   const sonucaGit = () => requestAnimationFrame(() => document.querySelector("[data-sonuc]")?.closest("div")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
@@ -448,7 +465,8 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
             <p className="text-base"><b data-sonuc className="font-mono text-lg">{veri ? sayi(sonuc.length) : "…"}</b> sonuç{/* Geniş ekranda açıklamanın yeri hep ayrılır: kayıtlı puanla açılışta sıralama düğmeleri kaymaz */}
               <span className={d.uygun && aday !== null ? "text-soluk" : "hidden sm:invisible sm:inline"} aria-hidden={!(d.uygun && aday !== null)}>{/* Üstteki sayaçla aynı sayılar: liste = tabanın üstünde olunanlar + karşılaştırılacak puanı olmayanlar */}
                 {(() => { const acik = d.uygun && aday !== null; // kapalıyken aynı biçimde görünmez yer tutucu: puan yazılınca satır kaymaz
-                  return <>: <b className="font-mono font-semibold text-zumrut-koyu">{acik ? sayi(dagilim.ust) : "000"}</b> kadroda tabanın üstündesiniz{(!acik || dagilim.yok > 0) && <>, <b className="font-mono font-semibold">{acik ? sayi(dagilim.yok) : "000"}</b> kadronun geçen dönem puanı yok</>}</>; })()}</span></p>
+                  return <>: <b className="font-mono font-semibold text-zumrut-koyu">{acik ? sayi(dagilim.ust) : "000"}</b> kadroda tabanın üstündesiniz{(!acik || dagilim.yok > 0) && <>, <b className="font-mono font-semibold">{acik ? sayi(dagilim.yok) : "000"}</b> kadronun geçen dönem puanı yok</>}</>; })()}</span>
+              {d.uygun && aday !== null && dagilim.alt > 0 && <>{" "}<button className="-my-2 inline-flex min-h-11 items-center text-sm text-lacivert underline underline-offset-4" onClick={() => guncelle({ uygun: false })}>Tabanı puanınızdan yüksek {sayi(dagilim.alt)} kadroyu da gösterin</button></>}</p>
             <div className="flex w-full gap-1.5 sm:w-auto">
               <select aria-label="Sıralama ölçütü" className="min-h-11 min-w-0 flex-1 rounded-md border bg-kart px-2 text-base sm:flex-none" value={d.sira}
                 onChange={(e) => { const s = e.target.value as SiraAnahtari; guncelle({ sira: s, yon: varsayilanYon(s) }); }}>
@@ -465,7 +483,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
             ? <KadroTablosu satirlar={sonuc.slice(0, adet)} aday={aday} donem={d.donem} sira={d.sira} yon={d.yon} sirala={sirala} listeKodlari={listeKodlari} listeDolu={listeDolu} ac={ayrintiAc} />
             : <ul className="sonuc-izgara grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                 {sonuc.slice(0, adet).map((k, i) => <Fragment key={k.donem + k.kod}>
-                  <KadroKarti k={k} aday={aday} listede={listeKodlari.has(k.kod)} listeDolu={listeDolu} ac={() => ayrintiAc(k)} />
+                  <KadroKarti k={k} aday={aday} listede={listeKodlari.has(k.kod)} listeDolu={listeDolu} ac={() => ayrintiAc(k)} soz={sozluk?.[k.donem]} />
                   {listeReklamSonrasi(i) && i < Math.min(adet, sonuc.length) - 1 && <AdSlot yer="liste" li />}
                 </Fragment>)}
               </ul>)}
@@ -480,6 +498,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
                 <button className="dg-sade" onClick={temizle}>Tümünü temizle</button>
               </div>
             </div></div>}
+          <div ref={devamRef} aria-hidden />
           {sonuc.length > adet && <button className="dg-sade mt-3 w-full" onClick={() => setAdet((n) => n + SAYFA)}>Daha fazla göster ({sayi(sonuc.length - adet)} kaldı)</button>}
           {veri && d.donem === ACIK && <p className="mt-3 text-sm text-soluk">{donemAdi(ACIK)} puanları tercih süresi bittikten sonra açıklanır. Gösterilen puanlar {donemAdi(SONUC)} sonuçlarıdır ve garanti değildir.</p>}
           {veri && sonuc.length > 0 && <AdSlot yer="sonuc" />}
@@ -493,10 +512,10 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
         {formu}</Pencere>}
       {sorgu && <Pencere baslik="Nitelik kodu sorgulama" kapat={() => setSorgu(false)} alt={
         <button className="dg-ana flex-1" onClick={() => { setSorgu(false); if (d.kod.length) sonucaGit(); }}>{d.kod.length ? `${d.kod.length} kodla ${sayi(sonuc.length)} sonucu göster` : "Kapat"}</button>}>
-        <NitelikSorgu seviye={seviye} /></Pencere>}
+        <Suspense fallback={<PencereYukleniyor />}><NitelikSorgu seviye={seviye} /></Suspense></Pencere>}
       {acikKadro && tum && <Pencere genis baslik="Kadro ayrıntısı" kapat={ayrintiKapat}>
         <button className="dg -mt-2 mb-2 px-0 text-sm text-bronz underline underline-offset-4" onClick={ayrintiKapat}>← Listeye dön</button>
-        <KadroDetay k={acikKadro} aday={aday} tum={tum} ac={(k) => setD((o) => ({ ...o, ayrinti: k.kod }))} /></Pencere>}
+        <Suspense fallback={<PencereYukleniyor />}><KadroDetay k={acikKadro} aday={aday} tum={tum} ac={(k) => setD((o) => ({ ...o, ayrinti: k.kod }))} /></Suspense></Pencere>}
     </KodSecimi>
   );
 }

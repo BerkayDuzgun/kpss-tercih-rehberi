@@ -1,11 +1,12 @@
 /** Tüm sayı ve puan biçimleri tek yerde: tr-TR, ÖSYM gibi en fazla 5 ondalık */
-export const sayi = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("tr-TR"));
+// Biçimleyiciler bir kez kurulur: toLocaleString her çağrıda yenisini kurar ve ana sayfa hidrasyonunda yüzlerce kez çağrılıyordu (TBT)
+const SAYI = new Intl.NumberFormat("tr-TR"), PUAN = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 5 });
+const FARK3 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 }), FARK5 = PUAN;
+export const sayi = (n: number | null | undefined) => (n == null ? "—" : SAYI.format(n));
 /** ÖSYM puanları 5 ondalıkla yayımlar; karşılaştırma ile gösterim aynı hassasiyette olsun diye 5 haneye kadar gösterilir */
-export const puan = (n: number | null | undefined) =>
-  n == null ? "—" : n.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 5 });
+export const puan = (n: number | null | undefined) => (n == null ? "—" : PUAN.format(n));
 /** İki puan farkı: okunurluk için 3 hane, yuvarlanınca sıfır görünecek kadar küçükse 5 hane */
-export const fark = (n: number) =>
-  n.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: n < 0.001 ? 5 : 3 });
+export const fark = (n: number) => (n < 0.001 ? FARK5 : FARK3).format(n);
 /** "84,65" veya "84.65" yazımını kabul eder; 50–100 dışı değerleri reddeder */
 export function puanOku(s: string): number | null {
   const n = Number(s.trim().replace(",", "."));
@@ -17,8 +18,15 @@ export const tarih = (d: Date) => d.toLocaleDateString("tr-TR", { day: "numeric"
  *  "DEVLET DEMİRYOLLARI A.Ş GENEL MÜDÜRLÜĞÜ" → "Devlet Demiryolları A.Ş Genel Müdürlüğü" */
 const KISALTMA = new Set(["KİT", "TEİAŞ", "MSB", "TBMM", "TC", "PTT", "SGK", "TRT", "AFAD"]);
 const BAGLAC = new Set(["VE", "İLE", "VEYA", "İÇİN"]);
+const okunurBellek = new Map<string, string>();
+/** Aynı ad (il, kurum, unvan) sayfada yüzlerce kez geçer; yerel ayarlı harf dönüşümü pahalı olduğu için sonuç saklanır */
 export function okunur(s: string | null | undefined): string {
   if (!s) return s ?? "";
+  let v = okunurBellek.get(s);
+  if (v === undefined) okunurBellek.set(s, (v = okunurHesapla(s)));
+  return v;
+}
+function okunurHesapla(s: string): string {
   if (s !== s.toLocaleUpperCase("tr-TR")) return s; // zaten karışık yazılmış
   let ilk = true;
   return s.replace(/[\p{L}.]+/gu, (w) => {
