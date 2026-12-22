@@ -16,10 +16,21 @@ const GECERLI: Record<string, (x: unknown) => boolean> = {
   kodlar: (x) => Array.isArray(x) && x.every((k) => typeof k === "string"),
   cerez: (x) => x === "kabul" || x === "gerekli" || x === "bekliyor",
 };
+/** Kadro kodunun ilk hanesi tabloyu gösterir: 1 ortaöğretim, 2 ön lisans, 3 lisans (ÖSYM Tablo-1/2/3) */
+const KOD_DUZEY: Record<string, Seviye> = { "1": "ortaogretim", "2": "onlisans", "3": "lisans" };
+/** Kayıtlı liste okunurken kaybolan kayıt: -1 hiç okunamadı, n > 0 ayıklanan kayıt sayısı. Kullanıcıya açıklanır */
+let listeKaybi = 0;
 /** Tekrarlanan kodları ayıklar ve listeyi sınırda keser */
 const duzelt = (ad: string, x: unknown) => {
-  // Tek bozuk kayıt tüm listeyi silmesin: geçersiz öğeler ayıklanır, geçerliler korunur
-  if (ad === "liste") { const g = new Set<string>(); return (x as Kayit[]).filter((k) => !!k && typeof k.kod === "string" && sev(k.s) && !g.has(k.kod) && !!g.add(k.kod)).slice(0, TERCIH_SINIRI); }
+  // Tek bozuk kayıt tüm listeyi silmesin: geçersiz öğeler ayıklanır, geçerliler korunur.
+  // Düz kod dizisi (["302010101", …]) biçimindeki kayıtlar düzeyi koddan çıkarılarak kurtarılır
+  if (ad === "liste") {
+    const ham = x as unknown[], g = new Set<string>();
+    const l = ham.map((k) => (typeof k === "string" && /^[123]\d{8}$/.test(k) ? { kod: k, s: KOD_DUZEY[k[0]!]! } : k) as Kayit)
+      .filter((k) => !!k && typeof k.kod === "string" && sev(k.s) && !g.has(k.kod) && !!g.add(k.kod)).slice(0, TERCIH_SINIRI);
+    listeKaybi = ham.length - l.length;
+    return l;
+  }
   if (ad === "puan") return Object.fromEntries(Object.entries(x as object).filter(([k, v]) => sev(k) && typeof v === "number" && v >= 50 && v <= 100));
   if (ad === "kodlar") return [...new Set(x as string[])];
   return x;
@@ -31,13 +42,16 @@ function oku<T>(ad: string, bos: T): T {
   const b = bellek.get(ad);
   if (b && b.ham === ham) return b.deger as T;
   let deger = bos;
-  try { if (ham !== null) { const x: unknown = JSON.parse(ham); if (GECERLI[ad]?.(x) ?? true) deger = duzelt(ad, x) as T; } } catch { /* bozuk kayıt: varsayılan */ }
+  if (ad === "liste") listeKaybi = 0;
+  try { if (ham !== null) { const x: unknown = JSON.parse(ham); if (GECERLI[ad]?.(x) ?? true) deger = duzelt(ad, x) as T; else if (ad === "liste") listeKaybi = -1; } }
+  catch { if (ad === "liste") listeKaybi = -1; /* bozuk kayıt: varsayılan */ }
   bellek.set(ad, { ham, deger });
   return deger;
 }
 /** Bileşen dışından (ör. adres çubuğu kodlayıcısı) güvenli okuma */
 export const depodanOku = <T,>(ad: string, bos: T) => oku(ad, bos);
 export function yaz<T>(ad: string, deger: T) {
+  if (ad === "liste") listeKaybi = 0;
   const ham = JSON.stringify(deger);
   try { localStorage.setItem(PREFIX + ad, ham); } catch { /* gizli mod: yalnızca bellekte */ }
   bellek.set(ad, { ham, deger });
@@ -58,6 +72,8 @@ const BOS_PUAN: Partial<Record<Seviye, number>> = {};
 /** ÖSYM tercih kılavuzu: en fazla 30 kadro veya pozisyon */
 export const TERCIH_SINIRI = 30;
 export const useListe = kalici<Kayit[]>("liste", BOS);
+/** Kayıtlı listeden okunamayan kayıt (bkz. listeKaybi); liste okunduktan sonra çağrılır */
+export const useListeKaybi = () => useSyncExternalStore(abone, () => { oku("liste", BOS); return listeKaybi; }, () => 0);
 export const useSeviye = kalici<Seviye>("seviye", "lisans");
 export const usePuanlar = kalici("puan", BOS_PUAN);
 export const useKodlar = kalici<string[]>("kodlar", BOS_KOD);

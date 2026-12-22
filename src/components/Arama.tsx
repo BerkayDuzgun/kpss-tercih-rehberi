@@ -453,7 +453,7 @@ export function Arama() {
                 onChange={(e) => { const s = e.target.value as SiraAnahtari; guncelle({ sira: s, yon: varsayilanYon(s) }); }}>
                 {SIRALAR.map(([x, ad]) => <option key={x} value={x}>{ad}</option>)}
               </select>
-              <button className="dg-sade shrink-0 px-3" onClick={() => guncelle({ yon: d.yon === "artan" ? "azalan" : "artan" })} aria-label={`Sıralama yönü: ${yonEtiketi}. Değiştir`}>
+              <button className="dg-sade min-w-0 px-3 text-left leading-tight" onClick={() => guncelle({ yon: d.yon === "artan" ? "azalan" : "artan" })} aria-label={`Sıralama yönü: ${yonEtiketi}. Değiştir`}>
                 {d.yon === "artan" ? <ArrowUp size={16} aria-hidden /> : <ArrowDown size={16} aria-hidden />}<span className="text-xs">{yonEtiketi}</span></button>
             </div>
           </div>

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Copy, MessageCircle, Printer, Trash2 } from "lucide
 import { YenidenDene } from "./YenidenDene";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { TERCIH_SINIRI, listeDegistir, tasi, useListe, usePuanlar, yaz, type Kayit } from "@/lib/store";
+import { TERCIH_SINIRI, listeDegistir, tasi, useListe, useListeKaybi, usePuanlar, yaz, type Kayit } from "@/lib/store";
 import { ACIK, SEVIYE, SONUC, donemAdi, kadrolar, puan, sayi, okunur, yer, type Kadro, type Seviye } from "@/lib/veri";
 import { DurumIsareti } from "./Grafikler";
 import { TercihYazdir } from "./TercihYazdir";
@@ -44,7 +44,9 @@ function Dagilim({ baslik, satir }: { baslik: string; satir: [string, number][] 
 }
 
 export function TercihListesi() {
-  const liste = useListe(), puanlar = usePuanlar();
+  const liste = useListe(), puanlar = usePuanlar(), kayip = useListeKaybi();
+  const kayipNotu = kayip !== 0 && <p role="status" className="yuzey mt-4 border-l-4 border-l-kehribar p-3 text-sm">
+    {kayip < 0 ? "Bu cihazdaki kayıtlı tercih listeniz okunamadı (kayıt bozulmuş). Yeni bir liste başlatabilirsiniz." : `Kayıtlı listenizdeki ${kayip} kayıt okunamadı ve listeden çıkarıldı.`}</p>;
   const { harita, hata } = useCozum(liste);
   const [durum, setDurum] = useState("");
   const [kopyalandi, setKopyalandi] = useState(false);
@@ -88,12 +90,13 @@ export function TercihListesi() {
     } catch { setDurum("Tarayıcı kopyalamaya izin vermedi."); }
   };
 
-  if (!liste.length) return (
+  if (!liste.length) return (<>
+    {kayipNotu}
     <div className="yuzey mt-6 p-5">
       <h2 className="text-lg font-semibold text-lacivert">Tercih taslağınız boş</h2>
       <p className="my-3 max-w-prose text-soluk">Açık kadrolardaki “Ekle” düğmesiyle en fazla {TERCIH_SINIRI} kadro ekleyebilirsiniz. Liste yalnızca bu cihazda saklanır.</p>
       <Link className="dg-ana" href="/">Kadro ara</Link>
-    </div>);
+    </div></>);
   return (
     <>
       <div className="print:hidden">
@@ -107,6 +110,7 @@ export function TercihListesi() {
           <button className="dg-sade" onClick={() => window.confirm("Taslaktaki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>
         </div>
         <p aria-live="polite" className="mt-1 min-h-5 text-sm text-zumrut-koyu">{durum}</p>
+        {kayipNotu}
         {hata && <div role="alert" className="yuzey mb-3 border-l-4 border-l-kehribar p-3 text-sm"><p>Kadro bilgileri yüklenemedi. Listeniz silinmedi; bağlantınızı kontrol edip yeniden deneyin.</p><YenidenDene /></div>}
 
         <div className="lg:rounded-lg lg:border lg:border-cizgi lg:bg-kart lg:shadow-[0_1px_2px_rgb(16_36_56/.05)]">
