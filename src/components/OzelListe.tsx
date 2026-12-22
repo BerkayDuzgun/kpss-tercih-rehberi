@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { VeriKunyesi } from "@/components/VeriKunyesi";
 import { Baglar, GezinmeYolu, KadroBolumleri, KodBaglari } from "@/components/Acilis";
 import { ilgili, ilgiliKodlar, ozet, type AltGrup, type Bag } from "@/lib/acilis";
-import { okunur, sayi, type Seviye } from "@/lib/veri";
+import { istihdamKucuk, sayi, type Seviye } from "@/lib/veri";
 
 /** Düzey, istihdam şekli ve il × düzey sayfalarının ortak gövdesi: içerik tamamen veriden, elle yazılan yalnız tanım cümlesi */
 export function OzelListe({ g, yol, baslik, tanim, sorgu, baglar, satir = 24, ulke = false }: {
@@ -18,7 +18,7 @@ export function OzelListe({ g, yol, baslik, tanim, sorgu, baglar, satir = 24, ul
       <h1 className="mt-2 text-2xl font-bold text-lacivert md:text-3xl">{baslik}</h1>
       <VeriKunyesi className="mt-1.5" />
       <p className="mt-3 leading-relaxed">{tanim}</p>
-      <p className="mt-2 leading-relaxed">{cumleler.join(" ")}{ist.length > 1 && ` İstihdam şekline göre kadro kodu sayısı: ${ist.map(([a, n]) => `${okunur(a).toLocaleLowerCase("tr-TR")} ${sayi(n)}`).join(", ")}.`}</p>
+      <p className="mt-2 leading-relaxed">{cumleler.join(" ")}{ist.length > 1 && ` İstihdam şekline göre kadro kodu sayısı: ${ist.map(([a, n]) => `${istihdamKucuk(a)} ${sayi(n)}`).join(", ")}.`}</p>
       <KadroBolumleri g={g} alan={null} sorgu={sorgu} satir={satir} sira={ulke ? "adet" : "il"} />
       {baglar.map((b) => <Baglar key={b.baslik} baslik={b.baslik} baglar={b.baglar} />)}
       <Baglar baslik="Kadro açan kurumlar" baglar={ilgili(g, "kurum", 16)} />

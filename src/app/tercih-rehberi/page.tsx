@@ -122,6 +122,7 @@ export default function Sayfa() {
       <p className="etiket -mt-2">6 soru · ÖSYM belgelerinden, sayfa numarasıyla</p>
       <DonemUyarisi />
       <p>Aşağıdaki yanıtlar yalnızca ÖSYM&apos;nin yayımladığı belgelere dayanır; her bölümün sonunda belge adı, sayfa ve tarih yazılıdır. Genel kurallar arşivimizdeki en yeni tam kılavuz olan <Dis href={KILAVUZ}>KPSS-2026/1 Tercih Kılavuzu</Dis>&apos;ndan alınmıştır; KPSS-2026/2 için tablo ve kod listeleri kullanılmıştır. Kılavuz sayfa numaraları belgenin üzerindeki basılı numaralardır. Tercih yapmadan önce güncel dönemin kılavuzunu mutlaka okuyunuz.</p>
+      <p>Ayrı yazılar: <Link href="/rehber/kpss-tercih-sartlari/" prefetch={false}>KPSS tercih şartları: kimler tercih yapabilir?</Link> · <Link href="/rehber/memur-sozlesmeli-personel-farki/" prefetch={false}>Memur, sözleşmeli personel ve KİT sözleşmeli personel</Link></p>
       <nav aria-label="Bu sayfada"><ol>{SORULAR.map((s) => <li key={s.id} className="mb-0"><a href={`#${s.id}`} className="inline-flex min-h-11 items-center">{s.soru}</a></li>)}</ol></nav>
       {SORULAR.map((s, i) => (
         <section key={s.id} aria-labelledby={s.id}>

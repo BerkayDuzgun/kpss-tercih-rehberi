@@ -201,4 +201,6 @@ export function puanDurumu(k: Kadro, aday: number | null): PuanDurumu | null {
   return { durum: aday >= esik ? "ustunde" : "altinda", fark: Math.abs(aday - esik), esik };
 }
 /** Durumun her yerde aynı metni */
+/** İstihdam şeklinin cümle içi yazımı: “KİT” kısaltması büyük kalır (“kit sözleşmeli personel” değil) */
+export const istihdamKucuk = (a: string) => okunur(a).toLocaleLowerCase("tr-TR").replace(/^kit /u, "KİT ");
 export const DURUM_METNI = { ustunde: "Puanınız tabana eşit ya da üstünde", altinda: "Puanınız tabanın altında" } as const;
