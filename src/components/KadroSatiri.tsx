@@ -5,6 +5,7 @@ import { TERCIH_SINIRI, listeDegistir } from "@/lib/store";
 import { ACIK, SONUC, kodGrubu, puan, puanDurumu, sayi, okunur, yer, type Kadro } from "@/lib/veri";
 import { AralikCubugu, DurumIsareti, SeyirSatiri } from "./Grafikler";
 import { useKodSecimi } from "./KodSecimi";
+import { KodRozeti } from "./Kodlar";
 
 export type SiraAnahtari = "puan" | "kadro" | "kurum" | "il" | "unvan" | "kod";
 export type Yon = "artan" | "azalan";
@@ -20,16 +21,17 @@ function KodOzeti({ k, soz }: { k: Kadro; soz?: Record<string, string> }) {
   const { ogrenim, sart, bilgi } = kodGrubu(k.nitelik, soz);
   // Seçtiğiniz kodlar öne alınır: “+7 kod” içinde kalıp eşleşmenin nedeni görünmez olmasın
   const once = (l: string[]) => [...l.filter((n) => secili.includes(n)), ...l.filter((n) => !secili.includes(n))];
-  const satir = (ad: string, l: string[], bag: string) => l.length > 0 && (
+  // Şart kodu tek başına anlaşılmıyordu (“Şart: 7322”): dokununca sözlükteki resmî açıklama açılır
+  const satir = (ad: string, l: string[], bag: string, rozet?: boolean) => l.length > 0 && (
     <p className="text-sm leading-6"><span className="mr-1.5 text-xs font-medium text-soluk">{ad}:</span>
       {once(l).slice(0, GOSTERILEN_KOD).map((n, i) => <span key={n}>{i > 0 && <span className="text-xs text-soluk"> {bag} </span>}
-        <span className={`font-mono font-semibold ${secili.includes(n) ? "bg-bronz-zemin text-bronz" : ""}`}>{n}</span></span>)}
+        {rozet ? <KodRozeti kod={n} donem={k.donem} /> : <span className={`font-mono font-semibold ${secili.includes(n) ? "bg-bronz-zemin text-bronz" : ""}`}>{n}</span>}</span>)}
       {l.length > GOSTERILEN_KOD && <span className="text-xs text-soluk"> +{l.length - GOSTERILEN_KOD} kod</span>}</p>);
   // İlk öğrenim kodunun anlamı kartta görünür: “2086” kodunun meslek lisesi alanı istediği ayrıntı açılmadan anlaşılsın
   const ilk = once(ogrenim)[0], anlam = ilk ? soz?.[ilk] : undefined;
   return <div className="min-w-0">{satir("Öğrenim", ogrenim, "veya")}
     {anlam && <p className="line-clamp-2 text-xs leading-snug text-soluk"><span className="font-mono">{ilk}</span>: {anlam}</p>}
-    {satir("Şart", sart, "ve")}{satir("Bilgi", bilgi, "ve")}</div>;
+    {satir("Şart", sart, "ve", true)}{sart.length > 0 && <p className="text-xs text-soluk">Şartın açıklaması için koda dokunun.</p>}{satir("Bilgi", bilgi, "ve")}</div>;
 }
 
 /** Tercih listesine ekleme düğmesi; liste doluysa uyarır */

@@ -441,7 +441,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
         </aside>
         <section aria-label="Sonuçlar" className="min-w-0">
           <h2 className="sr-only">Sonuçlar</h2>
-          <div className="mb-3 flex items-end justify-between gap-2 border-b border-cizgi-koyu">
+          <div className="mb-2 flex items-end justify-between gap-2 border-b border-cizgi-koyu sm:mb-3">
             <div role="group" aria-label="Dönem" className="flex">
               {([[ACIK, "Açık kadrolar", "Açık"], [SONUC, "Yerleştirme sonuçları", "Sonuç"]] as const).map(([dn, ad, kisa]) => (
                 <button key={dn} aria-pressed={d.donem === dn} onClick={() => guncelle({ donem: dn })}
@@ -455,7 +455,8 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
                   <Ikon size={17} aria-hidden /><span className="hidden sm:inline" aria-hidden>{ad}</span></button>))}
             </div>
           </div>
-          <div role="group" aria-label="Tek dokunuş süzgeçler" className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:mb-3 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          {/* Telefonda yatay kaydırma yerine alt satıra geçer: son çip kenarda “Y…” diye kesik görünüyordu */}
+          <div role="group" aria-label="Tek dokunuş süzgeçler" className="mb-2 flex flex-wrap gap-x-2 gap-y-1 sm:mb-3 sm:gap-y-2">
             <button className="cip gecis disabled:opacity-60" aria-pressed={aday !== null && d.uygun} disabled={aday === null} title={aday === null ? "Önce puanınızı yazın" : "Geçen dönem en düşük puanı puanınıza eşit ya da altında olan kadrolar; nitelik şartlarına bakmaz"} onClick={() => guncelle({ uygun: !d.uygun })}>Puanıma uygun</button>
             <button className="cip gecis md:hidden" onClick={() => setSorgu(true)}><FileSearch size={16} aria-hidden />Nitelik kodu sorgula</button>
             <button className="cip gecis" aria-pressed={d.yalniz} onClick={() => guncelle({ yalniz: !d.yalniz })}>Yalnızca {sv.genel}<span className="hidden text-xs sm:inline"> (her {sv.ad.toLocaleLowerCase("tr")} mezunu)</span></button>
@@ -470,7 +471,8 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
                 {(() => { const acik = d.uygun && aday !== null; // kapalıyken aynı biçimde görünmez yer tutucu: puan yazılınca satır kaymaz
                   return <>: <b className="font-mono font-semibold text-zumrut-koyu">{acik ? sayi(dagilim.ust) : "000"}</b> kadro kodunda tabanın üstündesiniz{(!acik || dagilim.yok > 0) && <>, <b className="font-mono font-semibold">{acik ? sayi(dagilim.yok) : "000"}</b> kadro kodunun geçen dönem puanı yok</>}</>; })()}</span>
               {d.uygun && aday !== null && dagilim.alt > 0 && <>{" "}<button className="-my-2 inline-flex min-h-11 items-center text-sm text-lacivert underline underline-offset-4" onClick={() => guncelle({ uygun: false })}>Tabanı puanınızdan yüksek {sayi(dagilim.alt)} kadro kodu gizlendi; tümünü gösterin</button></>}</p>
-            <div className="flex w-full gap-1.5 sm:w-auto">
+            {/* Telefonda kısa “982 sonuç” ile aynı satırda (çipler iki satıra indi, ilk kart yukarıda kalsın); uzun puan özetinde alt satıra geçer */}
+            <div className="flex min-w-[min(14rem,100%)] flex-1 gap-1.5 sm:w-auto sm:flex-none">
               <select aria-label="Sıralama ölçütü" className="min-h-11 min-w-0 flex-1 rounded-md border bg-kart px-2 text-base sm:flex-none" value={d.sira}
                 onChange={(e) => { const s = e.target.value as SiraAnahtari; guncelle({ sira: s, yon: varsayilanYon(s) }); }}>
                 {SIRALAR.map(([x, ad]) => <option key={x} value={x}>{ad}</option>)}

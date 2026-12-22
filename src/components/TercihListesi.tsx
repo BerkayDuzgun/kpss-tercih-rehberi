@@ -25,10 +25,11 @@ function useCozum(liste: Kayit[]) {
   return { harita, hata };
 }
 
-/** Masaüstü tablo sütunları: Sıra | Kadro kodu | Kurum / unvan | İl / ilçe | Puan türü | en düşük | işlemler */
+/** Masaüstü tablo sütunları: Sıra | Kadro kodu | Kurum / unvan | İl / ilçe | Puan türü | geçen dönem tabanı | işlemler */
 /* Son sütun sabit genişlikte: başlık ve satırlar aynı ızgarayı kullanır (auto, satır başına farklı genişlik veriyordu) */
 const KOLON = "lg:grid-cols-[3rem_5rem_minmax(0,1fr)_10rem_4.5rem_8.5rem_12.5rem]";
-const ONCEKI = `${SONUC.replace("-", "/")} en düşük`;
+/** Arama kartıyla aynı dil: puan açık dönemin değil, önceki yerleştirmenindir */
+const ONCEKI = `Geçen dönem ${SONUC.replace("-", "/")} tabanı`;
 
 function Dagilim({ baslik, satir }: { baslik: string; satir: [string, number][] }) {
   const en = satir[0]?.[1] ?? 1;
@@ -235,7 +236,7 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
           <Dagilim baslik="İl dağılımı" satir={say((k) => k.il)} />
           <section className="yuzey p-4 text-sm">
             <h2 className="mb-3 border-b border-cizgi pb-2 text-base font-semibold text-lacivert">Puan karşılaştırması</h2>
-            <p><b className="font-mono text-zumrut-koyu tabular-nums">{yetiyor}</b> kadroda puanınız {donemAdi(SONUC)} en düşük yerleştirme puanına eşit veya üstündeydi.</p>
+            <p><b className="font-mono text-zumrut-koyu tabular-nums">{yetiyor}</b> kadroda puanınız geçen dönem ({donemAdi(SONUC)}) tabanına, yani en düşük yerleştirme puanına eşit veya üstündeydi.</p>
             <p className="mt-1"><b className="font-mono text-kehribar tabular-nums">{yetmiyor}</b> kadroda altında kalıyordu.</p>
             {(() => { const puansiz = bulunan.filter((k) => puanlar[k.seviye] == null).length, refsiz = bulunan.length - yetiyor - yetmiyor - puansiz;
               return <p className="mt-1 text-soluk">{refsiz > 0 && <>{refsiz} kadronun geçen dönem puanı yok, karşılaştırılamadı. </>}{puansiz > 0 && <>{puansiz} kadronun puan türü için puan girmediniz. </>}Her kadro yalnızca kendi puan türüyle (P3, P93, P94) karşılaştırılır.</p>; })()}

@@ -40,7 +40,7 @@ export function TercihYazdir({ liste, harita, puanlar, veriTarihi }: {
             <th scope="col" className={hucre}>İl/İlçe</th>
             <th scope="col" className={`${hucre} w-[7em]`}>Nitelik Kodları</th>
             <th scope="col" className={`${hucre} w-[4.5em]`}>Puan Türü</th>
-            <th scope="col" className={`${hucre} w-[6.5em]`}>{donemAdi(SONUC).replace("KPSS-", "")} en düşük</th>
+            <th scope="col" className={`${hucre} w-[6.5em]`}>Geçen dönem {donemAdi(SONUC).replace("KPSS-", "")} tabanı</th>
           </tr>
         </thead>
         <tbody>
