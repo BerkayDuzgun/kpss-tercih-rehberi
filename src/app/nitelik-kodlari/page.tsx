@@ -1,3 +1,4 @@
+import { VeriKunyesi } from "@/components/VeriKunyesi";
 import Link from "next/link";
 import { kodlar } from "@/lib/acilis";
 import { NitelikSayfasi } from "@/components/NitelikSayfasi";
@@ -10,6 +11,7 @@ export default function Sayfa() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
       <h1 className="text-3xl font-bold text-lacivert md:text-4xl">Nitelik kodu sorgulama</h1>
+      <VeriKunyesi className="mt-1.5" />
       <p className="mt-2 text-soluk">Kılavuz tablolarındaki dört haneli kodlar, kadronun hangi bölüm mezununu ve hangi belgeyi istediğini gösterir. Mezun olduğunuz bölümü veya sahip olduğunuz belgeyi yazın, uyan kodları filtrenize ekleyin.</p>
       <NitelikSayfasi />
       <section className="mt-8">

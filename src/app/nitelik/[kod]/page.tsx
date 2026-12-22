@@ -1,3 +1,4 @@
+import { VeriKunyesi } from "@/components/VeriKunyesi";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Baglar, GezinmeYolu, KadroBolumleri, KodBaglari, aramaAdresi } from "@/components/Acilis";
@@ -21,6 +22,7 @@ export default async function Sayfa({ params }: P) {
     <article className="mx-auto max-w-4xl px-4 py-4">
       <GezinmeYolu yol={[["/", "Kadro ara"], ["/nitelik-kodlari/", "Nitelik kodları"], [`/nitelik/${kod}/`, kod]]} />
       <h1 className="mt-2 text-2xl font-bold text-lacivert md:text-3xl">KPSS <span className="font-mono">{kod}</span> nitelik kodu ne demek?</h1>
+      <VeriKunyesi className="mt-1.5" />
       <div className="yuzey mt-4 border-l-4 border-l-bronz p-4">
         {metinler.map((x, i) => <div key={i} className={i ? "mt-3 border-t border-cizgi pt-3" : ""}><p className="etiket">Resmî açıklama · {x.donemler.map(donemAdi).join(", ")}</p><p className="mt-1 leading-relaxed">{x.metin}</p></div>)}
         {metinler.length > 1 && <p className="mt-3 text-sm text-kehribar">Bu kodun açıklaması dönemler arasında değişmiştir. Aşağıda yalnızca en yeni açıklamanın geçerli olduğu dönemlerin kadroları yer alır.</p>}

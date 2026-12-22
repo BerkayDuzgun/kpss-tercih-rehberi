@@ -1,3 +1,4 @@
+import { VeriKunyesi } from "@/components/VeriKunyesi";
 import { Baglar, JsonLd } from "@/components/Acilis";
 import { Arama } from "@/components/Arama";
 import { kurumlar, unvanlar, type Grup } from "@/lib/acilis";
@@ -19,7 +20,7 @@ export default function Sayfa() {
   return (
     <>
       <JsonLd veri={ld} />
-      <Arama />
+      <Arama kunye={<VeriKunyesi koyu className="mt-1 sm:mt-1.5" />} />
       <div className="yazdirma mx-auto max-w-7xl px-4 pb-4">
         <Baglar baslik="Kuruma göre taban puanları" baglar={[...enCok(kurumlar, "kurum", 10), { href: "/kurum/", ad: `Tüm kurumlar (${kurumlar.size})` }]} />
         <Baglar baslik="Unvana göre taban puanları" baglar={[...enCok(unvanlar, "unvan", 10), { href: "/unvan/", ad: `Tüm unvanlar (${unvanlar.size})` }]} />

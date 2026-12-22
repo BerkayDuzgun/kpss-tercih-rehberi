@@ -1,3 +1,4 @@
+import { VeriKunyesi } from "@/components/VeriKunyesi";
 import type { Grup } from "@/lib/acilis";
 import { sayi } from "@/lib/bicim";
 import { SITE } from "@/lib/site";
@@ -12,6 +13,7 @@ export function DizinSayfasi({ tur, baslik, giris, gruplar }: { tur: "kurum" | "
     <div className="mx-auto max-w-4xl px-4 py-4">
       <GezinmeYolu yol={[["/", "Kadro ara"], [`/${tur}/`, tur === "kurum" ? "Kurumlar" : tur === "unvan" ? "Unvanlar" : "İller"]]} />
       <h1 className="mt-2 text-2xl font-bold text-lacivert md:text-3xl">{baslik}</h1>
+      <VeriKunyesi className="mt-1.5" />
       <p className="mt-3 text-soluk">{giris}</p>
       <DizinSuzgec ad={tur === "kurum" ? "Kurum" : tur === "unvan" ? "Unvan" : "İl"} />
       {harf.size > 4 && <nav aria-label="Harf dizini" data-harf-dizini className="mt-1">
