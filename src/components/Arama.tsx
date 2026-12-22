@@ -419,7 +419,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
         <div className="mx-auto max-w-7xl px-4 py-2">
           <label className="relative block"><span className="sr-only">Kurum, unvan, il veya kod ara</span>
             <Search size={20} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
-            <input ref={aramaRef} className="alan min-h-12 bg-zemin pr-12 pl-10 text-base" type="search" enterKeyHint="search" placeholder="Kurum, unvan, il, kadro/nitelik kodu" value={d.q}
+            <input ref={aramaRef} className="alan min-h-12 bg-zemin pr-12 pl-10 text-base" type="search" enterKeyHint="search" placeholder="Kurum, unvan, il ya da kod" value={d.q}
               onChange={(e) => guncelle({ q: e.target.value })}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.currentTarget.blur(); sonucaGit(); } }} />
             <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-cizgi-koyu bg-kart px-1.5 font-mono text-xs text-soluk md:block" aria-hidden>/</kbd>
@@ -480,7 +480,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
             </div>
           </div>
           {memurAranan && <p role="note" className="mb-3 mt-1 border-l-2 border-kehribar bg-kehribar-zemin p-3 text-sm">
-            Aramadaki “memur” sözcüğü yalnızca <b>unvanda</b> aranır; unvanında “memur” geçen kadroların bir kısmı sözleşmelidir. Kadronun statüsü “istihdam şekli”dir.{" "}
+            Aramadaki “memur” sözcüğü yalnızca <b>unvanda</b> aranır{(() => { const s = sonuc.filter((x) => x.istihdam !== "MEMUR").length; return s > 0 ? <>; bu {sayi(sonuc.length)} sonucun <b className="font-mono">{sayi(s)}</b> tanesi memur statüsünde değildir (sözleşmeli)</> : null; })()}. Kadronun statüsü “istihdam şekli”dir.{" "}
             <button className="-my-3 min-h-11 font-semibold text-lacivert underline underline-offset-4" onClick={() => { guncelle({ q: d.q.split(/\s+/).filter((w) => sade(w) !== "memur").join(" "), ist: ["MEMUR"] }); sonucaGit(); }}>İstihdam şekli Memur olan kadroları gösterin</button></p>}
           {hata && !veri && <div role="alert" className="yuzey p-5"><p className="mb-3">Kadro verisi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
             <button className="dg-ana" onClick={() => { setHata(false); setDeneme((n) => n + 1); }}>Yeniden deneyin</button></div>}
