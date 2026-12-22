@@ -26,7 +26,7 @@ export function AralikCubugu({ min, max, aday, kucuk }: { min: number | null; ma
   const durum = aday === null ? null : aday >= alt ? "ustunde" : "altinda";
   const xa = aday === null ? null : x(aday);
   const etiket = `${donemAdi(SONUC)} yerleşme puanı aralığı: en düşük ${puan(alt)}, en yüksek ${puan(ust)}`
-    + (aday !== null && durum ? `. Puanınız ${puan(aday)}: ${DURUM_METNI[durum].toLocaleLowerCase("tr-TR")}, fark ${fark(Math.abs(aday - alt))} puan` : "");
+    + (aday !== null && durum ? `. Puanınız ${puan(aday)}, tabanın ${durum === "ustunde" ? "üstünde" : "altında"}, fark ${fark(Math.abs(aday - alt))} puan` : "");
   const cubukY = kucuk ? 13 : 28, cubukH = kucuk ? 6 : 10;
   const yukseklik = kucuk ? 28 : 44;
 

@@ -42,8 +42,8 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
     const w = esanlam(qd).split(" ").filter(Boolean);
     if (!w.length) return satirlar;
     return satirlar.filter((r) => w.every((x) => r.ara.includes(x)))
-      .map((r) => ({ r, p: w.filter((x) => r.kelime.includes(` ${x} `)).length + (r.kod === w[0] ? 10 : 0) }))
-      .sort((a, b) => b.p - a.p || b.r.acik - a.r.acik).map((x) => x.r);
+      .map((r) => ({ r, p: w.filter((x) => r.kelime.includes(` ${x} `)).length + (r.kod === w[0] ? 10 : 0), i: r.ara.indexOf(w[0] ?? "") }))
+      .sort((a, b) => b.p - a.p || a.i - b.i || b.r.acik - a.r.acik).map((x) => x.r); // aranan kelime açıklamanın başındaysa önce: “iktisat” → 4421 İktisat
   }, [satirlar, qd]);
   const yukleniyor = !hata && (!sozluk || sayim?.s !== seviye);
 

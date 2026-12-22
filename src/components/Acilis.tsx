@@ -111,9 +111,9 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR }: { g: Grup; ala
         <h2 className="text-xl font-semibold text-lacivert">Önceki dönem taban puanları</h2>
         <div className="yuzey mt-3 overflow-x-auto" role="region" aria-label="Önceki dönem taban puanları" tabIndex={0}>
           <table className="w-full min-w-[34rem] text-sm">
-            <thead className="bg-kart-2 text-left text-xs text-soluk"><tr>{["Dönem", "Düzey", "Kadro", "Yerleşen", "En düşük", "En yüksek"].map((x, i) => <th key={x} scope="col" className={`px-3 py-2 font-medium ${i > 1 ? "text-right" : ""}`}>{x}</th>)}</tr></thead>
+            <thead className="bg-kart-2 text-left text-xs text-soluk"><tr>{["Dönem", "Düzey", "En düşük", "En yüksek", "Kadro", "Yerleşen"].map((x, i) => <th key={x} scope="col" className={`px-3 py-2 font-medium ${i > 1 ? "text-right" : ""}`}>{x}</th>)}</tr></thead>
             <tbody className="divide-y divide-cizgi">{ozetler.map((o) => <tr key={o.donem + o.seviye}><th scope="row" className="px-3 py-2 text-left font-mono font-semibold">{o.donem.replace("-", "/")}</th><td className="px-3 py-2">{SEVIYE[o.seviye].ad}</td>
-              <td className="px-3 py-2 text-right font-mono">{sayi(o.kontenjan)}</td><td className="px-3 py-2 text-right font-mono">{sayi(o.yerlesen)}</td><td className="px-3 py-2 text-right font-mono font-semibold">{puan(o.min)}</td><td className="px-3 py-2 text-right font-mono">{puan(o.max)}</td></tr>)}</tbody>
+              <td className="px-3 py-2 text-right font-mono font-semibold">{puan(o.min)}</td><td className="px-3 py-2 text-right font-mono">{puan(o.max)}</td><td className="px-3 py-2 text-right font-mono">{sayi(o.kontenjan)}</td><td className="px-3 py-2 text-right font-mono">{sayi(o.yerlesen)}</td></tr>)}</tbody>
           </table>
         </div>
         {SEVIYELER.map((s) => {

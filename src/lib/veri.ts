@@ -193,4 +193,4 @@ export function puanDurumu(k: Kadro, aday: number | null): PuanDurumu | null {
   return { durum: aday >= esik ? "ustunde" : "altinda", fark: Math.abs(aday - esik), esik };
 }
 /** Durumun her yerde aynı metni */
-export const DURUM_METNI = { ustunde: "Tabanın üstünde", altinda: "Tabanın altında" } as const;
+export const DURUM_METNI = { ustunde: "Puanınız tabanın üstünde", altinda: "Puanınız tabanın altında" } as const;

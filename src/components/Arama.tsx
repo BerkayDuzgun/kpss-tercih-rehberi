@@ -1,7 +1,7 @@
 "use client";
 import { ArrowDown, ArrowUp, BookOpen, Bot, Calculator, FileSearch, LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
-import { Fragment, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, type ReactNode, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { TERCIH_SINIRI, depodanOku, puanYaz, useListe, yaz } from "@/lib/store";
 import { bekleyenleriYaz, liste, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import {
@@ -165,15 +165,16 @@ function Coklu({ ad, hepsi, sayim, secili, sec }: { ad: string; hepsi: string[];
   );
 }
 
-function FiltreFormu({ d, guncelle, veri, sorgula }: { d: Durum; guncelle: (x: Partial<Durum>) => void; veri: Kadro[]; sorgula: () => void }) {
+function FiltreFormu({ d, guncelle, veri, kurallar, sorgula }: { d: Durum; guncelle: (x: Partial<Durum>) => void; veri: Kadro[]; kurallar: Kural[]; sorgula: () => void }) {
+  /** Her seçeneğin yanındaki sayı, o grubun kendi seçimi dışındaki etkin süzgeçlerle kaç sonuç çıkacağını gösterir */
   const s = useMemo(() => {
-    const say = (al: (k: Kadro) => string) => {
-      const m = new Map<string, number>();
-      for (const k of veri) m.set(al(k), (m.get(al(k)) ?? 0) + 1);
-      return { hepsi: [...m.keys()].sort(tr), m };
+    const say = (id: string, al: (k: Kadro) => string) => {
+      const m = new Map<string, number>(), hepsi = new Set<string>();
+      for (const k of veri) { const v = al(k); hepsi.add(v); if (kurallar.every((r) => r.id === id || r.test(k))) m.set(v, (m.get(v) ?? 0) + 1); }
+      return { hepsi: [...hepsi].sort(tr), m };
     };
-    return { il: say((k) => k.il), kurum: say((k) => k.kurum), unvan: say((k) => k.unvan), ist: say((k) => k.istihdam) };
-  }, [veri]);
+    return { il: say("il", (k) => k.il), kurum: say("kurum", (k) => k.kurum), unvan: say("unvan", (k) => k.unvan), ist: say("ist", (k) => k.istihdam) };
+  }, [veri, kurallar]);
   const sv = SEVIYE[d.d];
   return (
     <div>
@@ -199,7 +200,7 @@ function FiltreFormu({ d, guncelle, veri, sorgula }: { d: Durum; guncelle: (x: P
   );
 }
 
-export function Arama() {
+export function Arama({ kunye }: { kunye?: ReactNode }) {
   const liste_ = useListe(), { sozluk } = useSozluk();
   const [d, setD] = useUrlDurum<Durum>(VARSAYILAN, KODLAYICI);
   const seviye = d.d, sv = SEVIYE[seviye];
@@ -338,7 +339,7 @@ export function Arama() {
     : []), [veri, sonuc, aktif]);
   const temizle = () => { setD((o) => ({ ...VARSAYILAN, d: o.d, puan: o.puan, donem: o.donem, sira: o.sira, yon: o.yon, gorunum: o.gorunum, ayrinti: o.ayrinti, uygun: false })); setAdet(SAYFA); };
   const toplamKadro = havuz.reduce((t, k) => t + k.adet, 0);
-  const formu = <FiltreFormu d={d} guncelle={guncelle} veri={veri ?? []} sorgula={() => setSorgu(true)} />;
+  const formu = <FiltreFormu d={d} guncelle={guncelle} veri={veri ?? []} kurallar={aktif} sorgula={() => setSorgu(true)} />;
   const listeKodlari = useMemo(() => new Set(liste_.map((x) => x.kod)), [liste_]);
   const listeDolu = liste_.length >= TERCIH_SINIRI;
   const acikKadro = d.ayrinti && tum ? tum.find((k) => k.kod === d.ayrinti && k.donem === ACIK) ?? tum.find((k) => k.kod === d.ayrinti) ?? null : null;
@@ -348,12 +349,12 @@ export function Arama() {
   return (
     <KodSecimi value={kodSecimi}>
       <section className="bg-marka text-marka-metin" aria-labelledby="arac-baslik">
-        <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-4 pb-5 md:pt-8 md:pb-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-10">
+        <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-3 pb-3 sm:pt-4 sm:pb-5 md:pt-8 md:pb-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-10">
           <div className="min-w-0">
-            <p className="hidden text-sm text-marka-soluk sm:block">ÖSYM {donemAdi(ACIK)} tercih kılavuzu · {donemAdi(SONUC)} yerleştirme puanları</p>
-            <h1 id="arac-baslik" className="mt-1 text-2xl leading-tight font-bold sm:text-3xl md:text-[2.5rem]">KPSS kadro ve nitelik kodu sorgulama</h1>
+            <h1 id="arac-baslik" className="text-2xl leading-tight font-bold sm:text-3xl md:text-[2.5rem]">KPSS kadro ve nitelik kodu sorgulama</h1>
+            {kunye}
             <p className="mt-2 hidden max-w-2xl text-base text-marka-soluk md:block">Puanınızı yazın; {donemAdi(ACIK)} kadrolarının kaçında geçen dönem tabanının üstünde olduğunuzu hemen görün.</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem] md:mt-6">
+            <div className="mt-2 grid gap-3 sm:mt-3 sm:grid-cols-[minmax(0,1fr)_11rem] md:mt-6">
               <div role="group" aria-label="Öğrenim düzeyi ve puan türü" className="grid grid-cols-3 gap-1 self-end rounded-lg bg-marka-2 p-1 ring-1 ring-marka-cizgi">
                 {SEVIYELER.map((s) => (
                   <button key={s} aria-pressed={seviye === s} onClick={() => seviyeSec(s)}
@@ -380,7 +381,7 @@ export function Arama() {
                 <span className="text-sm leading-snug sm:text-base md:text-lg">kadro satırında {d.donem === ACIK ? "geçen dönem tabanının" : `${donemAdi(SONUC)} en düşük puanının`} <b>üstündesiniz</b></span></p>
               <Dagilim t={dagilim} />
               {/* Kod seçilmeden sayı, bölümünüzün aranmadığı kadroları da sayar; ilk kez gelen aday bunu bilmiyor */}
-              {!d.kod.length && !d.yalniz && <button className="-mb-2 mt-1 inline-flex min-h-11 items-center text-left text-sm text-marka-metin underline decoration-bronz-marka underline-offset-4 md:text-base" onClick={() => setSorgu(true)}>Bölümünüze uygun olanları süzün</button>}
+              {!d.kod.length && !d.yalniz && <button className="-mb-2 mt-1 inline-flex min-h-11 items-center text-left text-sm text-marka-metin underline decoration-bronz-marka underline-offset-4 md:text-base" onClick={() => setSorgu(true)}>Bölüm şartına göre süzün (nitelik kodu)</button>}
               <p className="mt-2 hidden text-sm text-marka-soluk sm:block">Filtrelerinize uyan <b className="font-mono text-marka-metin"><Sayac n={havuz.length} /></b> satır · <b className="font-mono text-marka-metin"><Sayac n={toplamKadro} /></b> kadro</p>
             </Fragment> : <Fragment key="puansiz">
               <p className="flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={havuz.length} /></b>
@@ -434,11 +435,11 @@ export function Arama() {
                   <Ikon size={17} aria-hidden /><span className="hidden sm:inline" aria-hidden>{ad}</span></button>))}
             </div>
           </div>
-          <div role="group" aria-label="Tek dokunuş süzgeçler" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          <div role="group" aria-label="Tek dokunuş süzgeçler" className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:mb-3 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+            <button className="cip gecis disabled:opacity-60" aria-pressed={aday !== null && d.uygun} disabled={aday === null} title={aday === null ? "Önce puanınızı yazın" : undefined} onClick={() => guncelle({ uygun: !d.uygun })}>Puanıma uygun</button>
             <button className="cip gecis md:hidden" onClick={() => setSorgu(true)}><FileSearch size={16} aria-hidden />Nitelik kodu sorgula</button>
             <button className="cip gecis" aria-pressed={d.yalniz} onClick={() => guncelle({ yalniz: !d.yalniz })}>Yalnızca {sv.genel}<span className="hidden text-xs sm:inline"> (her {sv.ad.toLocaleLowerCase("tr")} mezunu)</span></button>
             <button className="cip gecis" aria-pressed={d.yds} onClick={() => guncelle({ yds: !d.yds })} disabled={!sozluk}>YDS şartlıları gizle</button>
-            <button className="cip gecis disabled:opacity-60" aria-pressed={aday !== null && d.uygun} disabled={aday === null} title={aday === null ? "Önce puanınızı yazın" : undefined} onClick={() => guncelle({ uygun: !d.uygun })}>Puanıma uygun</button>
           </div>
           {yersiz.length > 0 && <p role="status" className="mb-3 border-l-2 border-kehribar bg-kehribar-zemin p-3 text-sm">
             Seçili <span className="font-mono">{yersiz.join(", ")}</span> {yersiz.length > 1 ? "kodları" : "kodu"} {sv.ad.toLocaleLowerCase("tr")} kadrolarında geçmiyor; sonuçları daraltabilir.{" "}

@@ -56,7 +56,8 @@ function ProgramSecici({ secenekler, secili, sec, duzey }: { secenekler: (Progra
     const l = secenekler.filter((x) => !secili.includes(x.anahtar) && (!q.trim() || eslesir(x.ara, q)));
     // Adı aynen yazılan program önce gelsin: “işletme” yazana ilk öneri “İşletme Bilgi Yönetimi” oluyordu
     const s = sade(q).trim(), derece = (x: { ara: string }) => (x.ara === s ? 0 : x.ara.startsWith(s) ? 1 : 2);
-    if (s) l.sort((a, b) => derece(a) - derece(b));
+    // Açık kadrosu olmayan programlar sona: “bilgisayar prog” yazana ilk öneri “Bilgisayar · 0 kadro” oluyordu
+    if (s) l.sort((a, b) => Number(a.n === 0) - Number(b.n === 0) || derece(a) - derece(b));
     return l.slice(0, 40);
   }, [secenekler, secili, q]);
   // Seçimden sonra liste kapanır (açık kalınca alttaki “uygun kadroları görün” düğmesini örtüyordu); telefonda klavye de iner
@@ -111,7 +112,7 @@ function SatirEki({ s, sekme }: { s: RobotSatiri<Kadro>; sekme: Sekme }) {
         <ul className="mt-1 space-y-1">
           {u.onaysiz.map((x) => <li key={x.kod} className="leading-snug"><span className="font-mono font-semibold">{x.kod}</span> <span className="text-soluk">{TUR_ADI[x.tur]}:</span> {x.metin || "açıklama bulunamadı"}</li>)}
         </ul></>}
-      {u.bilgi.length > 0 && <p className="mt-1 text-soluk">{u.bilgi.map((x) => x.metin).join(" ")}</p>}
+      {u.bilgi.length > 0 && <p className="mt-1 text-soluk"><span className="etiket mr-1.5">Bilgi, şart değil</span>{u.bilgi.map((x) => `${x.kod}: ${x.metin}`).join(" ")}</p>}
     </div>
   );
 }
@@ -268,7 +269,7 @@ export function KadroRobotu() {
 
             <fieldset>
               <legend className="text-sm font-semibold">Belgeleriniz ve şartlarınız</legend>
-              <p className="mt-0.5 text-xs text-soluk">Uygun kadrolarınızda geçen şartlar, en sık görülen önce. Karşıladıklarınızı işaretleyin; işaretlenmeyenler “şartlı” listede kalır.</p>
+              <p className="mt-0.5 text-xs text-soluk">Uygun kadrolarınızda (her mezuna açık kadrolar dahil) geçen şartlar, en sık görülen önce. Karşıladıklarınızı işaretleyin; işaretlenmeyenler “şartlı” listede kalır. “Bakınız” diye başlayan şartların metni ÖSYM’nin özel koşullar belgesindedir.</p>
               {!secimVar ? <p className="mt-2 text-sm text-soluk">Önce programınızı seçin.</p>
                 : belgeler.length === 0 ? <p className="mt-2 text-sm text-soluk">{sonuc ? "Uygun kadrolarınızda ek şart yok." : "Yükleniyor…"}</p>
                 : <>
@@ -324,7 +325,7 @@ export function KadroRobotu() {
 
           {sonuc && <div>
             {d.sekme === "sartli" && sonuc.sartli.length > 0 && <p className="mb-3 text-sm text-soluk">Bu kadrolarda öğreniminiz uyuyor, ancak aşağıda listelenen şartları karşıladığınızı doğrulamanız gerekir. Karşıladıklarınızı “Belgeleriniz ve şartlarınız” bölümünde işaretleyin.</p>}
-            {aday !== null && liste_.length > 0 && <p className="mb-2 text-xs text-soluk">Sıra: önce tabanı puanınızın altında kalanlar (puanınıza en yakın önce), sonra üstünde kalanlar, en sonda geçen dönem karşılığı olmayanlar.</p>}
+            {aday !== null && liste_.length > 0 && <p className="mb-2 text-xs text-soluk">{liste_.some((x) => puanDurumu(x.k, aday)?.durum === "ustunde") ? "Sıra: önce puanınızın geçen dönem tabanını aştığı kadrolar (tabanı puanınıza en yakın önce), sonra tabanı puanınızdan yüksek olanlar, en sonda geçen dönem karşılığı olmayanlar." : "Puanınız bu kadroların hiçbirinde geçen dönem tabanını aşmıyor. Sıra: tabanı puanınıza en yakın olan önce, en sonda geçen dönem karşılığı olmayanlar."}</p>}
             {liste_.length === 0
               ? <p className="yuzey p-4 text-sm">{d.sekme === "uygun" ? "Seçimlerinize göre doğrudan başvurabileceğiniz kadro yok." : "Şartlı kadro yok."}
                 {d.sekme === "uygun" && sonuc.sartli.length > 0 && <> <button className="-my-3 min-h-11 font-semibold text-lacivert underline underline-offset-4" onClick={() => guncelle({ sekme: "sartli" })}>Şartlı {sayi(sonuc.sartli.length)} kadroya bakın</button></>}</p>

@@ -60,9 +60,10 @@ export function KadroKarti({ k, aday, listede, listeDolu, ac }: { k: Kadro; aday
           <div className="shrink-0 text-right">
             <p className="etiket whitespace-nowrap">{k.donem === ACIK ? `${SONUC.replace("-", "/")} taban` : "En düşük"}</p>
             {k.donem === ACIK && !k.ref
-              ? <p className="mt-0.5 max-w-24 text-xs text-soluk">Eşleşen kadro yok</p>
+              ? <p className="mt-0.5 max-w-24 text-xs text-soluk">Geçen dönem puanı yok</p>
               : a.min === null ? <p className="mt-0.5 text-xs text-soluk">Yerleşen yok</p>
               : <p className="font-mono text-xl leading-tight font-semibold text-lacivert sm:text-2xl">{k.ref?.yaklasik && <abbr title="Aynı bölüm kodlu karşılık yok; aynı kurum, unvan ve ildeki en düşük puan" className="mr-0.5 no-underline">≈<span className="sr-only">yaklaşık </span></abbr>}{puan(a.min)}</p>}
+            {k.ref?.yaklasik && a.min !== null && <p className="ml-auto max-w-24 text-xs leading-tight text-soluk">yaklaşık: başka nitelik kodlu kadro</p>}
             <p className="mt-1 text-sm"><b className="font-mono font-semibold">{sayi(k.adet)}</b> <span className="text-soluk">kadro</span></p>
           </div>
         </div>

@@ -184,7 +184,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
       {/* Künye */}
       <header className="min-w-0">
         <p className="etiket flex flex-wrap gap-x-2">
-          <span className="font-mono text-metin">{k.kod}</span><span aria-hidden>·</span><span>{donemAdi(k.donem)}{acik ? " · tercihler açık" : ""}</span><span aria-hidden>·</span><span>{puanTuru}</span>
+          <span className="font-mono text-metin">{k.kod}</span><span aria-hidden>·</span><span>{donemAdi(k.donem)}{acik ? " · açık kadro" : ""}</span><span aria-hidden>·</span><span>{puanTuru}</span>
         </p>
         <h2 className="mt-2 text-2xl leading-tight font-bold text-lacivert md:text-3xl">{okunur(k.unvan)}</h2>
         <p className="mt-1 text-base font-medium">{okunur(k.kurum)}</p>
@@ -198,9 +198,9 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
 
       {/* İstatistik kutuları */}
       <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        <Kutu ad="En düşük" deger={refYok ? "Yerleşen yok" : puan(min)} />
-        <Kutu ad="En yüksek" deger={puan(max)} />
-        <Kutu ad="Kadro" deger={sayi(k.adet)} />
+        <Kutu ad={acik ? `${donemAdi(SONUC)} en düşük` : "En düşük"} deger={refYok ? "Yerleşen yok" : puan(min)} />
+        <Kutu ad={acik ? `${donemAdi(SONUC)} en yüksek` : "En yüksek"} deger={puan(max)} />
+        <Kutu ad={acik ? `${donemAdi(ACIK)} kadro` : "Kadro"} deger={sayi(k.adet)} />
         <Kutu ad="Yerleşen" deger={sayi(yerlesen)} />
         <Kutu ad="Boş kalan" deger={sayi(bos)} genis />
       </dl>
