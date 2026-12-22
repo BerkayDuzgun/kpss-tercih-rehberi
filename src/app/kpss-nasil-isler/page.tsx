@@ -1,3 +1,4 @@
+import { DonemUyarisi } from "@/components/DonemUyarisi";
 import Link from "next/link";
 import { Fragment } from "react";
 import { AdSlot } from "@/components/AdSlot";
@@ -63,7 +64,7 @@ const ADIMLAR: Bolum[] = [
     ozet: "Önce KPSS'ye girip ilgili puanı almanız gerekir.",
     govde: <>
       <p>Kamu kurumlarının bazı kadro ve pozisyonlarına yerleştirmeyi ÖSYM, Genel Yönetmelik hükümlerine göre yapar (madde 1.1). KPSS-2026/1 tercihlerinde, 14 Temmuz 2024, 1 Eylül 2024 ve 15 Eylül 2024 tarihlerinde yapılan 2024-KPSS Lisans, Ön Lisans veya Ortaöğretim oturumlarından birine girmiş ve ilgili puanı almış olmak gerekiyordu (madde 1.3).</p>
-      <p>Hangi sınavın puanının hangi dönemde geçerli olduğu her kılavuzda ayrıca yazılır. KPSS-2026/2 için bu bilgiyi o dönemin kılavuzundan kontrol edin.</p>
+      <p>Hangi sınavın puanının kullanılacağı KPSS-2025/2 ve KPSS-2026/1 kılavuzlarında 1.3 maddesinde yazılıdır. Bizim yorumumuz: her dönem değişebileceği için KPSS-2026/2 için bu bilgiyi o dönemin kılavuzundan kontrol edin.</p>
       <Kaynak><Dis href={KILAVUZ}>KPSS-2026/1 Tercih Kılavuzu</Dis>, madde 1.1 ve 1.3</Kaynak>
     </>,
   },
@@ -115,8 +116,8 @@ const ADIMLAR: Bolum[] = [
     ozet: "ÖSYM, şartları taşıyan adayları puan sırasına göre yerleştirir.",
     govde: <>
       <p>Yerleştirme ÖSYM tarafından merkezi olarak yapılır (madde 4.1). Adaylar puanlarına ve tercih sıralarına göre yerleştirilir: daha yüksek puanlı biri yerleştiği için birinci tercihinize yerleşemezseniz ikincisine, sonra üçüncüsüne bakılır. Son tercihinize de daha yüksek puanlı biri yerleşirse hiçbir kadroya yerleşemezsiniz (madde 4.5).</p>
-      <p>Puanlar eşitse önce mezun olana, o da aynıysa yaşı büyük olana öncelik verilir (madde 4.2). Nitelikleri tutmayan tercihler yerleştirmede iptal edilir (madde 4.3).</p>
-      <Kaynak><Dis href={KILAVUZ}>KPSS-2026/1 Tercih Kılavuzu</Dis>, madde 4.1, 4.2, 4.3 ve 4.5</Kaynak>
+      <p>Puanlar eşitse önce mezun olana, o da aynıysa yaşı büyük olana öncelik verilir (madde 4.2). Nitelikleri tutmayan tercihler yerleştirmede iptal edilir (madde 4.3). Tercih işlemlerinin ilk günü 65 yaşını doldurmuş olanlar tercih yapamaz (madde 4.6).</p>
+      <Kaynak><Dis href={KILAVUZ}>KPSS-2026/1 Tercih Kılavuzu</Dis>, madde 4.1, 4.2, 4.3, 4.5 ve 4.6</Kaynak>
     </>,
   },
   {
@@ -132,7 +133,7 @@ const ADIMLAR: Bolum[] = [
 
 const KARISANLAR: [string, string][] = [
   ["Yerleşmek, atanmak demek değildir.", "Nitelikleri taşımayan veya belgelerini süresinde kuruma teslim etmeyen adayın ataması yapılmaz (bölüm 6)."],
-  ["Yüksek puan tek başına hak doğurmaz.", "Kılavuza göre yüksek puan almak yerleştirmede tek başına bir hak oluşturmaz (bölüm 7)."],
+  ["Yüksek puan tek başına hak doğurmaz.", "Kılavuzun ifadesiyle: “KPSS'de yüksek puan almak, bu kılavuzda yer alan kadro ve pozisyonlara yerleştirmede tek başına bir hak teşkil etmeyecektir.” (bölüm 7)."],
   ["Yerleştiğiniz puanla yeniden başvuramazsınız.", "B grubu bir kadroya merkezi yerleştirmeyle yerleşen aday, yerleştiği puanla sonraki alımlara başvuramaz (madde 1.5)."],
   ["Unvan değil, program esas alınır.", "Örneğin “Sağlık Teknikeri” unvanıyla başka bir programdan mezun olan aday, belirli programları isteyen 3017 kodlu kadroya başvuramaz (Diğer Hususlar 3.13)."],
   ["İl düzeyindeki kadro, il merkezi demek değildir.", "İl düzeyinde gösterilen kadroya yerleşen aday, kurumun ihtiyacına göre o ilin ilçelerine atanabilir (Diğer Hususlar 3.14)."],
@@ -143,6 +144,7 @@ export default function Sayfa() {
     <article className="yazi">
       <h1>KPSS nasıl işler?</h1>
       <p className="etiket -mt-2">7 adım · KPSS-2026/1 kılavuzu</p>
+      <DonemUyarisi />
       <p>KPSS ile kamuda kadroya yerleşmek sınavla başlar, kurumun atamasıyla biter. Aşağıdaki adımlar ÖSYM&apos;nin <Dis href={KILAVUZ}>KPSS-2026/1 Tercih Kılavuzu</Dis>&apos;nun özetidir; parantez içindeki madde numaraları o kılavuza aittir. Sitemiz ÖSYM&apos;nin resmî sitesi değildir. Her dönemin kılavuzu ayrı yayımlandığı için tercih yapmadan önce güncel kılavuzu okuyun.</p>
 
       <SurecSemasi adimlar={ADIMLAR} />
