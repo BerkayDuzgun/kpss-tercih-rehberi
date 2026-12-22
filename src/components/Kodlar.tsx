@@ -27,7 +27,7 @@ export function kodTuru(kod: string, metin?: string | null) {
     : b === "1" ? "Cinsiyet şartı" : "Ek nitelik (belge, sertifika, sürücü belgesi, yabancı dil vb.)";
 }
 
-export function KodAciklama({ kod, donem, sozluk }: { kod: string; donem: string; sozluk: Sozluk | null }) {
+function KodAciklama({ kod, donem, sozluk }: { kod: string; donem: string; sozluk: Sozluk | null }) {
   const { secili, degistir } = useKodSecimi();
   const var_ = secili.includes(kod);
   const metin = sozluk?.[donem]?.[kod];

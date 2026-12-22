@@ -16,7 +16,7 @@ export const PAGES = ["/", "/kadro-robotu/", "/puan-hesapla/", "/kpss-nasil-isle
 
 // Paylaşım görseli. Kimlik (amblem, ad, KPSS) ortadaki 630x630 karede durur: WhatsApp küçük önizlemesi
 // görselin ortasından kare keser. Görsel değişince ?v= değerini artırın (sosyal ağ önbellekleri).
-export const OG_GORSEL = {
+const OG_GORSEL = {
   url: `${SITE.url}/og.png?v=2`, width: 1200, height: 630, type: "image/png",
   alt: "Kadro Yolu amblemi ve adı: KPSS kadro ve nitelik kodu sorgulama, geçmiş taban puanları",
 };

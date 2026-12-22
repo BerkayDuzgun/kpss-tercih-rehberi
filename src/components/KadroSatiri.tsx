@@ -29,7 +29,7 @@ function KodOzeti({ k }: { k: Kadro }) {
 }
 
 /** Tercih listesine ekleme düğmesi; liste doluysa uyarır */
-export function EkleDugmesi({ k, listede, listeDolu, genis }: { k: Kadro; listede: boolean; listeDolu: boolean; genis?: boolean }) {
+function EkleDugmesi({ k, listede, listeDolu, genis }: { k: Kadro; listede: boolean; listeDolu: boolean; genis?: boolean }) {
   const [uyari, setUyari] = useState(false);
   if (k.donem !== ACIK) return null;
   return (

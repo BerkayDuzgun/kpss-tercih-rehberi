@@ -40,7 +40,7 @@ function grupla(alan: "kurum" | "unvan" | "il"): Map<string, Grup> {
 export const kurumlar = grupla("kurum"), unvanlar = grupla("unvan");
 /** İnce sayfa ölçütü: üç dönemde (2026/2 açık, 2026/1 ve 2025/2 sonuç) toplam INCE_ESIK kadro kaydından azı olan kurum ve unvan
  *  sayfası açık kalır ama noindex olur ve site haritasına girmez. Nitelik kodu sayfaları ölçüt dışı: ana içerikleri kodun resmî metnidir */
-export const INCE_ESIK = 3;
+const INCE_ESIK = 3;
 export const ince = (g: Grup) => g.acik.length + g.sonuc.length + g.onceki.length < INCE_ESIK;
 /** İl sayfası yalnızca açık dönemde en az IL_ESIK kadro kodu olan illere açılır (ince içerik olmasın) */
 export const IL_ESIK = 15;
@@ -81,7 +81,7 @@ const topla = <T,>(l: T[], f: (x: T) => number) => l.reduce((a, x) => a + f(x), 
 const enAz = (l: { min: number | null }[]) => l.reduce<number | null>((a, x) => (x.min === null ? a : a === null ? x.min : Math.min(a, x.min)), null);
 const enCok = (l: { max: number | null }[]) => l.reduce<number | null>((a, x) => (x.max === null ? a : a === null ? x.max : Math.max(a, x.max)), null);
 
-export interface DonemOzeti { donem: string; seviye: Seviye; kod: number; kontenjan: number; yerlesen: number; min: number | null; max: number | null }
+interface DonemOzeti { donem: string; seviye: Seviye; kod: number; kontenjan: number; yerlesen: number; min: number | null; max: number | null }
 export function donemOzetleri(g: Grup): DonemOzeti[] {
   const l: DonemOzeti[] = [];
   for (const s of SEVIYELER) {

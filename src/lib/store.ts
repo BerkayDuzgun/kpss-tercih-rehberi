@@ -13,7 +13,6 @@ const GECERLI: Record<string, (x: unknown) => boolean> = {
   liste: (x) => Array.isArray(x),
   seviye: sev,
   puan: (x) => !!x && typeof x === "object" && !Array.isArray(x),
-  kodlar: (x) => Array.isArray(x) && x.every((k) => typeof k === "string"),
   cerez: (x) => x === "kabul" || x === "gerekli" || x === "bekliyor",
 };
 /** Kadro kodunun ilk hanesi tabloyu gösterir: 1 ortaöğretim, 2 ön lisans, 3 lisans (ÖSYM Tablo-1/2/3) */
@@ -37,7 +36,6 @@ const duzelt = (ad: string, x: unknown) => {
     return l;
   }
   if (ad === "puan") return Object.fromEntries(Object.entries(x as object).filter(([k, v]) => sev(k) && typeof v === "number" && v >= 50 && v <= 100));
-  if (ad === "kodlar") return [...new Set(x as string[])];
   return x;
 };
 
@@ -72,7 +70,6 @@ function kalici<T>(ad: string, bos: T) {
 }
 
 const BOS: Kayit[] = [];
-const BOS_KOD: string[] = [];
 const BOS_PUAN: Partial<Record<Seviye, number>> = {};
 /** ÖSYM tercih kılavuzu: en fazla 30 kadro veya pozisyon */
 export const TERCIH_SINIRI = 30;
@@ -81,17 +78,12 @@ export const useListe = kalici<Kayit[]>("liste", BOS);
 export const useListeKaybi = () => useSyncExternalStore(abone, () => { oku("liste", BOS); return listeKaybi; }, () => 0);
 export const useSeviye = kalici<Seviye>("seviye", "lisans");
 export const usePuanlar = kalici("puan", BOS_PUAN);
-export const useKodlar = kalici<string[]>("kodlar", BOS_KOD);
 export const useOnay = kalici<"kabul" | "gerekli" | "bekliyor">("cerez", "bekliyor");
 
 export function puanYaz(s: Seviye, p: number | null) {
   const v = { ...oku("puan", BOS_PUAN) };
   if (p === null) delete v[s]; else v[s] = p;
   yaz("puan", v);
-}
-export function kodDegistir(kod: string) {
-  const l = oku("kodlar", BOS_KOD);
-  yaz("kodlar", l.includes(kod) ? l.filter((x) => x !== kod) : [...l, kod]);
 }
 export function listeDegistir(k: Kayit): boolean {
   const l = oku("liste", BOS);

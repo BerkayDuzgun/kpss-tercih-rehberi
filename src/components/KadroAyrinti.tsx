@@ -16,7 +16,7 @@ function useTamam() {
 }
 
 /** Kadro kodunu panoya kopyalar; düğme sessizce “Kopyalandı” durumuna geçer */
-export function KopyalaDugmesi({ metin, ad }: { metin: string; ad: string }) {
+function KopyalaDugmesi({ metin, ad }: { metin: string; ad: string }) {
   const [tamam, setTamam] = useTamam();
   return (
     <button type="button" className="dg-sade gecis px-3" aria-label={tamam ? `${ad} kopyalandı` : `${ad} kopyala`}

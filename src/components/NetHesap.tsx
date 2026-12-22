@@ -14,7 +14,6 @@ import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import { depodanOku, puanYaz, usePuanlar } from "@/lib/store";
 import { puanOku } from "@/lib/bicim";
 import { ilkBoyama, veriAdresi } from "@/lib/veri";
-import { SITE } from "@/lib/site";
 
 const SEVIYELER: HesapSeviye[] = ["lisans", "onlisans", "ortaogretim"];
 interface Girdi { d: string; y: string }

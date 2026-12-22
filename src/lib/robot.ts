@@ -9,7 +9,7 @@ import type { Seviye, Sozluk } from "./veri";
 export interface RobotKadro { donem: string; kod: string; nitelik: string[]; il: string }
 
 /** Öğrenim kodunun ilk hanesi: 4 lisans, 3 ön lisans, 2 ortaöğretim (ÖSYM kod yapısı) */
-export const ONEK: Record<Seviye, string> = { lisans: "4", onlisans: "3", ortaogretim: "2" };
+const ONEK: Record<Seviye, string> = { lisans: "4", onlisans: "3", ortaogretim: "2" };
 export const ogrenimMi = (kod: string) => /^[234]\d{3}$/.test(kod);
 
 /** veri.ts'teki `sade` ile aynı: Türkçe harf, şapka ve büyük/küçük farkını yok sayar (çalışma zamanı içe aktarımı olmasın diye kopya) */
@@ -38,13 +38,13 @@ export function listeyiBol(s: string): string[] {
 }
 
 /** “Herhangi bir lisans programından / alanından mezun olmak” biçimindeki genel kod metni */
-export const genelMi = (metin: string) => /^\s*(?:ortaöğretim kurumlarının\s+)?herhangi bir\s/iu.test(metin);
+const genelMi = (metin: string) => /^\s*(?:ortaöğretim kurumlarının\s+)?herhangi bir\s/iu.test(metin);
 
 /** Ortaöğretim kaydı: tüm alan (dalları dahil) ya da alanın belirli bir dalı */
-export interface OgrenimAdi { ad: string; ust?: string }
+interface OgrenimAdi { ad: string; ust?: string }
 
 /** Lisans ve ön lisans metninden program adları: “A, B veya C lisans programlarının birinden mezun olmak.” */
-export function yuksekogretimAdlari(metin: string): string[] {
+function yuksekogretimAdlari(metin: string): string[] {
   const t = duzelt(metin);
   if (genelMi(t)) return [];
   const m = t.match(/^(.*?)\s+(?:ön\s?lisans|lisans)\s+program/iu) ?? t.match(/^(.*?)\s+program(?:ın|lar)/iu);
@@ -53,7 +53,7 @@ export function yuksekogretimAdlari(metin: string): string[] {
 }
 
 /** Ortaöğretim metninden alan ve dal adları: “… X Alanı ve Dalları, Y Alanı - Z Dalı veya … mezun olmak.” */
-export function ortaogretimAdlari(metin: string): OgrenimAdi[] {
+function ortaogretimAdlari(metin: string): OgrenimAdi[] {
   const t = duzelt(metin);
   if (genelMi(t)) return [];
   const m = t.match(/ortaöğretim kurumlarının\s+(.*?)\s+(?:birinden\s+)?mezun\s*olmak/iu);
@@ -90,7 +90,7 @@ export function programAdlari(metin: string, seviye: Seviye): OgrenimAdi[] {
 
 export interface ProgramKaydi { anahtar: string; ad: string; kodlar: string[] }
 /** Program anahtarı → kayıt (o dönem ve düzey için) */
-export type ProgramIndeksi = Map<string, ProgramKaydi>;
+type ProgramIndeksi = Map<string, ProgramKaydi>;
 
 const indeksBellek = new WeakMap<Sozluk, Map<string, ProgramIndeksi>>();
 /**
@@ -152,7 +152,7 @@ export function ayristirmaKapsami(sozluk: Sozluk, donem: string, seviye: Seviye)
 
 /* ---------- Şartlar ---------- */
 
-export type SartTuru = "cinsiyet" | "bilgi" | "yds" | "belge" | "ozel" | "diger";
+type SartTuru = "cinsiyet" | "bilgi" | "yds" | "belge" | "ozel" | "diger";
 export interface Sart { kod: string; tur: SartTuru; cinsiyet?: "erkek" | "kadin"; metin: string }
 /** Şart kodunun türü yalnızca metinden anlaşılır */
 export function sartTuru(kod: string, metin: string | undefined): Sart {
@@ -180,7 +180,7 @@ export interface Profil {
   il: string[];
 }
 export type Durum = "uygun" | "sartli" | "uygun-degil";
-export interface Uygunluk {
+interface Uygunluk {
   durum: Durum;
   /** Seçilen programlarla eşleşen öğrenim kodları (genel kod dahil) */
   eslesen: string[];

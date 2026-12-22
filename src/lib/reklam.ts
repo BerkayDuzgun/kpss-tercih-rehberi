@@ -10,8 +10,6 @@ export const REKLAM_ISTEMCI = /^ca-pub-\d{16}$/.test(istemciHam) ? istemciHam : 
 export const REKLAM_ONIZLEME = process.env.NEXT_PUBLIC_REKLAM_ONIZLEME === "1";
 /** Gerçek reklam etkin mi (yasal metinler ve çerez bandı buna göre değişir) */
 export const REKLAM_ETKIN = !!REKLAM_ISTEMCI && !REKLAM_ONIZLEME;
-/** Sayfada reklam yeri çizilir mi (önizleme veya gerçek) */
-export const REKLAM_YERI_VAR = REKLAM_ONIZLEME || REKLAM_ETKIN;
 
 const SLOT: Record<ReklamYeri, string> = {
   liste: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LISTE || genelSlot,

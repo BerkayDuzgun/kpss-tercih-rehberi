@@ -17,7 +17,7 @@ export const PUAN_TAHMINI_YOK = "Ağırlıklı standart puan (ASP) dağılımın
 
 /** Arayüzdeki düzey anahtarları (src/lib/veri.ts SEVIYELER ile aynı) */
 export type HesapSeviye = "lisans" | "onlisans" | "ortaogretim";
-export type PuanTuru = "P3" | "P93" | "P94";
+type PuanTuru = "P3" | "P93" | "P94";
 export type TestKodu = "gy" | "gk";
 export const TESTLER: readonly TestKodu[] = ["gy", "gk"];
 export const TEST_ADI: Record<TestKodu, string> = { gy: "Genel Yetenek", gk: "Genel Kültür" };
@@ -58,7 +58,7 @@ export const P3_AGIRLIK: Readonly<Record<TestKodu, number>> = { gy: 0.5, gk: 0.5
 /* ------------------------------------------------------------------ */
 
 /** Bir testin (Genel Yetenek veya Genel Kültür) ÖSYM değerlendirmesindeki değerleri */
-export interface TestKatsayi {
+interface TestKatsayi {
   /** Testteki soru sayısı (kılavuz madde 3.1 ve sayısal bilgiler Tablo 2). Bilinmiyorsa null. */
   soru: number | null;
   /** Ortalama ve standart sapmanın hesaplandığı aday sayısı (yalnızca en az 1 neti olanlar). */
@@ -72,7 +72,7 @@ export interface TestKatsayi {
 }
 
 /** Gerçek sonuç belgesi örnekleriyle yapılan ölçek kalibrasyonunun özeti */
-export interface Kalibrasyon {
+interface Kalibrasyon {
   /** Kullanılan örnek sayısı (data/raw/sb/kalibrasyon.json) */
   ornek: number;
   /** En büyük |resmî puan − hesaplanan puan|; örnek yoksa null */
@@ -96,7 +96,7 @@ export interface PuanTuruKatsayi {
   kalibrasyon?: Kalibrasyon | null;
 }
 
-export interface HesapKaynagi { ad: string; dosya: string; sha256: string; yer: string; icerik: string }
+interface HesapKaynagi { ad: string; dosya: string; sha256: string; yer: string; icerik: string }
 
 /** public/data/hesap.json dosyasının tamamı */
 export interface HesapVerisi {
@@ -233,7 +233,7 @@ export function birNetKarsilastir(k: PuanTuruKatsayi | null): { buyuk: TestKodu;
   return d.gy > d.gk ? { buyuk: "gy", kucuk: "gk", oran: d.gy / d.gk } : { buyuk: "gk", kucuk: "gy", oran: d.gk / d.gy };
 }
 
-export interface PuanSonucu {
+interface PuanSonucu {
   puan: number;
   /** "Nasıl hesaplandı?" bölümünde sırayla gösterilen adımlar */
   adimlar: string[];
@@ -271,7 +271,7 @@ export const DENEME_ANAHTARI = "kpss:denemeler";
 /** Kaydedilen en fazla deneme; aşılınca en eskisi düşer */
 export const DENEME_SINIRI = 50;
 
-export interface DY { d: number; y: number }
+interface DY { d: number; y: number }
 export interface Deneme {
   /** Kayıt anı, ISO 8601 */
   tarih: string;
@@ -281,7 +281,7 @@ export interface Deneme {
 }
 
 const dyMi = (x: unknown): x is DY => !!x && typeof x === "object" && tamSayi((x as DY).d) && tamSayi((x as DY).y);
-export const denemeMi = (x: unknown): x is Deneme => {
+const denemeMi = (x: unknown): x is Deneme => {
   if (!x || typeof x !== "object") return false;
   const v = x as Deneme;
   return typeof v.tarih === "string" && !Number.isNaN(Date.parse(v.tarih)) && seviyeMi(v.seviye) && dyMi(v.gy) && dyMi(v.gk);
@@ -314,7 +314,7 @@ export function toplamNet(x: Deneme, soru: Record<TestKodu, number | null> = { g
   return a === null || b === null ? null : a + b;
 }
 
-export interface TrendNoktasi { x: number; y: number; deger: number; i: number }
+interface TrendNoktasi { x: number; y: number; deger: number; i: number }
 
 /**
  * Mini grafik noktaları: değerler sırayla [pay, gen − pay] yatayına, [pay, yuk − pay] dikeyine

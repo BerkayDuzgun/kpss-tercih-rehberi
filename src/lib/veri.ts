@@ -24,7 +24,7 @@ export interface Ham {
  * Açık dönem kadrosunun geçen dönem karşılığı.
  * ilceli: aynı kurum, unvan, il, ilçe ve öğrenim kodları; yaklasik: aynı (ve aynı anlamlı) öğrenim kodlu karşılık yok, yalnızca kurum-unvan-il eşleşti.
  */
-export interface Referans { min: number | null; max: number | null; kadro: number; bos: number; yaklasik: boolean; ilceli: boolean }
+interface Referans { min: number | null; max: number | null; kadro: number; bos: number; yaklasik: boolean; ilceli: boolean }
 /** Referansın kapsamını anlatan ortak metin; arkasına “kadrolar” gelir */
 export const refKapsami = (r: Referans | null) =>
   !r || r.yaklasik ? "aynı kurum, unvan ve ildeki" : r.ilceli ? "aynı kurum, unvan, il, ilçe ve bölüm kodlu" : "aynı kurum, unvan, il ve bölüm kodlu";
@@ -186,7 +186,7 @@ export function ydsKodlari(soz: Sozluk, donem: string): Set<string> {
 }
 
 /** Kadronun karşılaştırma puanı (sonuç döneminde kendi en düşüğü, açık dönemde geçen dönem referansı) ile adayın puanı */
-export type PuanDurumu = { durum: "ustunde" | "altinda"; fark: number; esik: number };
+type PuanDurumu = { durum: "ustunde" | "altinda"; fark: number; esik: number };
 export function puanDurumu(k: Kadro, aday: number | null): PuanDurumu | null {
   const esik = taban(k);
   if (aday === null || esik === null) return null;
