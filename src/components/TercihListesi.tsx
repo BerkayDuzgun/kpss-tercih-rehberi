@@ -124,6 +124,8 @@ export function TercihListesi() {
                     <div className="col-span-2 mt-2 min-w-0 lg:col-span-1 lg:mt-0">
                       <p className="leading-snug font-semibold text-lacivert">{okunur(k.unvan)}</p>
                       <p className="mt-0.5 text-sm leading-snug text-soluk">{okunur(k.kurum)}</p>
+                      {/* Sayfa “nitelik kodlarını karşıladığınızı kontrol edin” diyor: kodlar kartta görünmeli */}
+                      {k.nitelik.length > 0 && <p className="mt-1 text-xs leading-snug text-soluk">Nitelik kodları: <span className="font-mono text-metin">{k.nitelik.join(", ")}</span></p>}
                     </div>
                     {/* Telefonda il/ilçe kendi satırında: yan yana üç sütunda durum rozeti il sütununu tek harfe eziyordu (360 px) */}
                     <div className="col-span-2 mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-cizgi pt-2 lg:contents">

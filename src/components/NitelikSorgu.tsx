@@ -1,8 +1,9 @@
 "use client";
 import { Check, Plus, Search } from "lucide-react";
+import Link from "next/link";
 import { YenidenDene } from "./YenidenDene";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { ACIK, SEVIYE, SONUC, kadrolar, sade, sayi, type Seviye } from "@/lib/veri";
+import { ACIK, SEVIYE, SONUC, kadrolar, ogrenimKodu, sade, sayi, type Seviye } from "@/lib/veri";
 import { KodRozeti, kodTuru, useSozluk } from "./Kodlar";
 import { useKodSecimi } from "./KodSecimi";
 
@@ -34,7 +35,7 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
       const donem = sozluk[ACIK]?.[kod] ? ACIK : SONUC, metin = sozluk[donem]?.[kod] ?? "";
       const ara = sade(`${kod} ${metin}`);
       return { kod, metin, donem, acik: sayim.m.get(kod) ?? 0, ara, kelime: ` ${ara.replace(/[^\p{L}\p{N}]+/gu, " ")} ` };
-    }).sort((a, b) => b.acik - a.acik || a.kod.localeCompare(b.kod));
+    }).sort((a, b) => Number(ogrenimKodu(b.kod)) - Number(ogrenimKodu(a.kod)) || b.acik - a.acik || a.kod.localeCompare(b.kod));
   }, [sozluk, sayim, seviye]);
 
   const sonuc = useMemo(() => {
@@ -48,6 +49,7 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
 
   return (
     <div>
+      {ornekler && <p className="mb-3 text-sm text-soluk">Nitelik kodu, kadronun aradığı bölümü, belgeyi veya şartı gösteren dört haneli koddur. Mezun olduğunuz bölümü yazıp kodunu ekleyin; kodu bilmiyorsanız <Link href="/kadro-robotu/" prefetch={false} className="font-medium text-lacivert underline underline-offset-4">bölümünüze uygun kadroları bulun</Link>.</p>}
       <label className="block text-sm font-semibold">Kod, bölüm adı veya belge ({SEVIYE[seviye].ad})
         <span className="relative mt-1 block"><Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
           <input className="alan pl-9" type="search" enterKeyHint="search" value={q} placeholder="4531, bilgisayar mühendisliği, B sınıfı ehliyet"

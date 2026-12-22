@@ -50,7 +50,7 @@ export function AltCubuk() {
       {yol === "/"
         ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("kpss:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} /></span>Filtrele{filtre > 0 && <span className="sr-only">, {filtre} etkin filtre</span>}</button>
         : <Link href="/?filtre=1" prefetch={false} className={sinif(false)}><SlidersHorizontal size={21} />Filtrele</Link>}
-      <Link prefetch={false} href="/kadro-robotu/" className={sinif(yol.startsWith("/kadro-robotu"))} aria-current={yol.startsWith("/kadro-robotu") ? "page" : undefined}><Bot size={21} />Robot</Link>
+      <Link prefetch={false} href="/kadro-robotu/" className={sinif(yol.startsWith("/kadro-robotu"))} aria-current={yol.startsWith("/kadro-robotu") ? "page" : undefined}><Bot size={21} />Bölümüm</Link>
       <Link prefetch={false} href="/tercihlerim/" className={sinif(yol.startsWith("/tercihlerim"))} aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}>
         <span className="relative"><ClipboardList size={21} /><Rozet n={liste} /></span>Tercihlerim{liste > 0 && <span className="sr-only">, {liste} tercih</span>}</Link>
       <Link href="/kpss-nasil-isler/" prefetch={false} className={sinif(yol.startsWith("/kpss-nasil-isler") || yol.startsWith("/tercih-rehberi") || yol.startsWith("/sss"))} aria-current={yol.startsWith("/kpss-nasil-isler") ? "page" : undefined}><BookOpen size={21} />Rehber</Link>

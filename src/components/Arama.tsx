@@ -379,6 +379,8 @@ export function Arama() {
               <p className="flex flex-wrap items-baseline gap-x-3"><b data-ustunde className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={ustunde} /></b>
                 <span className="text-sm leading-snug sm:text-base md:text-lg">kadro satırında {d.donem === ACIK ? "geçen dönem tabanının" : `${donemAdi(SONUC)} en düşük puanının`} <b>üstündesiniz</b></span></p>
               <Dagilim t={dagilim} />
+              {/* Kod seçilmeden sayı, bölümünüzün aranmadığı kadroları da sayar; ilk kez gelen aday bunu bilmiyor */}
+              {!d.kod.length && !d.yalniz && <button className="-mb-2 mt-1 inline-flex min-h-11 items-center text-left text-sm text-marka-metin underline decoration-bronz-marka underline-offset-4 md:text-base" onClick={() => setSorgu(true)}>Bölümünüze uygun olanları süzün</button>}
               <p className="mt-2 hidden text-sm text-marka-soluk sm:block">Filtrelerinize uyan <b className="font-mono text-marka-metin"><Sayac n={havuz.length} /></b> satır · <b className="font-mono text-marka-metin"><Sayac n={toplamKadro} /></b> kadro</p>
             </Fragment> : <Fragment key="puansiz">
               <p className="flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={havuz.length} /></b>

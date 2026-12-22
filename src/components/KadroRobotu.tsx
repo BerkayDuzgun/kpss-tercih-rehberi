@@ -1,5 +1,5 @@
 "use client";
-import { Printer, Search, X } from "lucide-react";
+import { ArrowDown, Printer, Search, X } from "lucide-react";
 import { YenidenDene } from "./YenidenDene";
 import { AdSlot } from "./AdSlot";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -54,18 +54,29 @@ function ProgramSecici({ secenekler, secili, sec, duzey }: { secenekler: (Progra
   const kimlik = useId();
   const sonuc = useMemo(() => {
     const l = secenekler.filter((x) => !secili.includes(x.anahtar) && (!q.trim() || eslesir(x.ara, q)));
+    // Adı aynen yazılan program önce gelsin: “işletme” yazana ilk öneri “İşletme Bilgi Yönetimi” oluyordu
+    const s = sade(q).trim(), derece = (x: { ara: string }) => (x.ara === s ? 0 : x.ara.startsWith(s) ? 1 : 2);
+    if (s) l.sort((a, b) => derece(a) - derece(b));
     return l.slice(0, 40);
   }, [secenekler, secili, q]);
-  const al = (x: ProgramKaydi) => { sec(x.anahtar); setQ(""); setAktif(0); };
+  // Seçimden sonra liste kapanır (açık kalınca alttaki “uygun kadroları görün” düğmesini örtüyordu); telefonda klavye de iner
+  const al = (x: ProgramKaydi) => {
+    sec(x.anahtar); setQ(""); setAktif(0); setAcik(false);
+    if (matchMedia("(max-width: 47.99rem)").matches && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  };
   return (
-    <div className="relative">
+    <div className="relative scroll-mt-2" data-program>
       <label htmlFor={`${kimlik}-g`} className="block text-sm font-semibold">Mezun olduğunuz {duzey === "ortaogretim" ? "alan veya dal" : "program"}</label>
       <div className="relative mt-1">
         <Search size={18} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
         <input id={`${kimlik}-g`} className="alan pl-9" role="combobox" enterKeyHint="search" aria-expanded={acik && sonuc.length > 0} aria-controls={`${kimlik}-l`} aria-autocomplete="list"
           aria-activedescendant={acik && sonuc[aktif] ? `${kimlik}-${aktif}` : undefined} autoComplete="off" value={q}
-          placeholder={duzey === "ortaogretim" ? "ör. muhasebe, bilisim" : "ör. isletme, hemsirelik"}
-          onChange={(e) => { setQ(e.target.value); setAcik(true); setAktif(0); }} onFocus={() => setAcik(true)}
+          placeholder={duzey === "ortaogretim" ? "ör. muhasebe, bilişim" : "ör. işletme, hemşirelik"}
+          onChange={(e) => { setQ(e.target.value); setAcik(true); setAktif(0); }} onFocus={(e) => {
+            setAcik(true);
+            // Telefonda kutu ekranın altında kalıyor, öneri listesi klavyenin arkasında görünmüyordu: kutuyu yukarı al
+            if (matchMedia("(max-width: 47.99rem)").matches) { const el = e.currentTarget.closest("[data-program]"); setTimeout(() => el?.scrollIntoView({ block: "start", behavior: "auto" }), 50); }
+          }}
           onBlur={() => setTimeout(() => setAcik(false), 150)}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setAcik(true); setAktif((i) => Math.min(i + 1, sonuc.length - 1)); }
@@ -216,6 +227,10 @@ export function KadroRobotu() {
                   <button key={a} className="cip cip-giris" aria-pressed="true" onClick={() => guncelle({ p: d.p.filter((x) => x !== a) })} aria-label={`${adlar.get(a) ?? a} seçimini kaldır`}>
                     <span className="min-w-0">{adlar.get(a) ?? a}</span><X size={15} aria-hidden className="shrink-0" /></button>))}
               </div>}
+              {/* Telefonda sonuçlar formun ~2.500 px altında: seçim yapılınca tek dokunuşla oraya gidilir */}
+              {d.p.length > 0 && sonuc && <a href="#robot-sonuc" className="dg-ana mt-3 w-full md:hidden"
+                onClick={(e) => { e.preventDefault(); document.getElementById("robot-sonuc-ozet")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>
+                {sayi(sonuc.uygun.length)} uygun kadroyu görün<ArrowDown size={18} aria-hidden /></a>}
               {d.d === "ortaogretim" && <p className="mt-1.5 text-xs text-soluk">Dalınızı seçerseniz alanınızın tüm dallarına açık kadrolar da eklenir.</p>}
             </div>
 
@@ -285,7 +300,7 @@ export function KadroRobotu() {
             <p><b>İl:</b> {d.il.join(", ") || "Tümü"} · <b>Onaylanan şartlar:</b> {d.b.join(", ") || "—"}</p>
           </div>
 
-          <div className="yuzey mb-4 p-4 md:p-5" aria-live="polite" aria-atomic="true">
+          <div id="robot-sonuc-ozet" className="yuzey mb-4 scroll-mt-2 p-4 md:p-5" aria-live="polite" aria-atomic="true">
             {hata ? <div className="text-sm"><p>Kadro verisi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p><YenidenDene /></div>
               : !sonuc ? <p className="text-sm text-soluk">{secimVar ? "Kadrolar yükleniyor…" : "Mezun olduğunuz programı seçin; başvurabileceğiniz kadrolar burada listelenir."}</p>
               : <>

@@ -22,7 +22,7 @@ export function GezinmeYolu({ yol }: { yol: [string, string][] }) {
       <nav aria-label="Gezinme yolu" className="text-sm text-soluk">
         <ol className="flex flex-wrap items-center gap-x-2">
           {yol.map(([h, ad], i) => <li key={h} className="flex min-w-0 items-center gap-2">{i > 0 && <span aria-hidden>/</span>}
-            {i === yol.length - 1 ? <span aria-current="page">{ad}</span> : <Link prefetch={false} href={h} className="inline-flex min-h-11 min-w-11 items-center hover:text-lacivert hover:underline">{ad}</Link>}</li>)}
+            {i === yol.length - 1 ? <span aria-current="page">{ad}</span> : <Link prefetch={false} href={h} className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-lacivert hover:underline">{ad}</Link>}</li>)}
         </ol>
       </nav>
     </>
@@ -81,8 +81,15 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR }: { g: Grup; ala
   const gecmis: (Kadro | Gecmis)[] = g.sonuc.length ? g.sonuc : g.onceki;
   const gecmisDonem = gecmis[0]?.donem;
   const sinir = pay(g.acik, satir), sinirS = pay(gecmis, Math.round(satir * SATIR_SONUC / SATIR));
+  const duzeyler = SEVIYELER.map((s) => [s, g.acik.filter((k) => k.seviye === s).length] as const).filter(([, n]) => n > 0);
   return (
     <>
+      {/* Aramadan gelen aday puanını kıyaslamak için 24 satırı kaydırmasın: süzülmüş arama en üstte */}
+      {duzeyler.length > 0 && <nav aria-label="Puanınızla karşılaştırın" className="mt-5 border-l-4 border-bronz bg-kart p-3">
+        <p className="text-sm font-semibold">Puanınızı yazıp bu kadrolarla karşılaştırın:</p>
+        <ul className="mt-2 flex flex-wrap gap-2">{duzeyler.map(([s, n]) => <li key={s}>
+          <Link href={sorgu(s, ACIK)} prefetch={false} className="cip gecis hover:border-lacivert">{SEVIYE[s].ad} <span className="font-mono text-xs">KPSS{SEVIYE[s].puan} · {sayi(n)}</span></Link></li>)}</ul>
+      </nav>}
       {g.acik.length > 0 && <section className="mt-8">
         <h2 className="text-xl font-semibold text-lacivert">Açık KPSS-2026/2 kadroları</h2>
         <p className="mt-1 text-sm text-soluk">Taban, önceki dönemde aynı bölüm kodlarıyla açılan karşılık kadronun en düşük yerleştirme puanıdır. “≈” yalnızca kurum, unvan ve ilin eşleştiğini, “—” karşılık bulunmadığını gösterir. Puanlar garanti değildir.</p>
