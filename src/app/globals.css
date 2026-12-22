@@ -88,6 +88,8 @@
   .satirlar small { @apply font-sans text-xs font-normal text-soluk; }
   .ciplar { @apply mt-3 flex flex-wrap gap-2; }
   .ciplar li { @apply max-w-full; }
+  .yazi .ciplar { @apply list-none pl-0; }
+  .yazi .ciplar a { @apply no-underline; }
   .ciplar small { @apply font-mono text-xs text-soluk; }
   .dizin { @apply mt-2 divide-y divide-cizgi; }
   .dizin a { @apply flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-kart-2; }

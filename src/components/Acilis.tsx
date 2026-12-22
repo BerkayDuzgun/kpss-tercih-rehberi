@@ -6,7 +6,8 @@ import { SITE } from "@/lib/site";
 import { ACIK, GECMIS, SONUC, SEVIYE, SEVIYELER, donemAdi, okunur, puan, sayi, yer, type DonemPuani, type Kadro, type Seviye } from "@/lib/veri";
 
 /** Sayfada en çok gösterilen satır (düzeylere paylaştırılır); kalanı aramada. Sayfa HTML'i 150 KB altında kalır */
-const SATIR = 48, SATIR_SONUC = 24;
+// İlk ekran hafif kalsın (Lighthouse ≥93): tamamı “aramada göster” bağlantısıyla açılır
+const SATIR = 24, SATIR_SONUC = 12;
 const pay = (l: { seviye: Seviye }[], sinir: number) => Math.floor(sinir / Math.max(1, new Set(l.map((x) => x.seviye)).size));
 
 export function JsonLd({ veri }: { veri: object }) {
@@ -21,7 +22,7 @@ export function GezinmeYolu({ yol }: { yol: [string, string][] }) {
       <nav aria-label="Gezinme yolu" className="text-sm text-soluk">
         <ol className="flex flex-wrap items-center gap-x-2">
           {yol.map(([h, ad], i) => <li key={h} className="flex min-w-0 items-center gap-2">{i > 0 && <span aria-hidden>/</span>}
-            {i === yol.length - 1 ? <span aria-current="page">{ad}</span> : <Link href={h} className="inline-flex min-h-11 min-w-11 items-center hover:text-lacivert hover:underline">{ad}</Link>}</li>)}
+            {i === yol.length - 1 ? <span aria-current="page">{ad}</span> : <Link prefetch={false} href={h} className="inline-flex min-h-11 min-w-11 items-center hover:text-lacivert hover:underline">{ad}</Link>}</li>)}
         </ol>
       </nav>
     </>
@@ -118,7 +119,7 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR }: { g: Grup; ala
             </div>);
         })}
       </section>}
-      <p className="mt-8"><Link href="/kpss-nasil-isler/#tercih" prefetch={false} className="inline-flex min-h-11 items-center font-medium text-lacivert underline underline-offset-4">KPSS tercihi nasıl yapılır? Adım adım rehber</Link></p>
+      <p className="mt-8"><Link href="/tercih-rehberi/" prefetch={false} className="inline-flex min-h-11 items-center font-medium text-lacivert underline underline-offset-4">KPSS tercihi nasıl yapılır? Kılavuza dayalı rehber</Link></p>
       <p className="mt-2 text-xs text-soluk">Kaynak: ÖSYM KPSS-2026/2 tercih kılavuzu kadro tabloları; KPSS-2026/1 ve KPSS-2025/2 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar. Kadro Yolu ÖSYM&apos;nin resmî sitesi değildir; tercih yapmadan önce kılavuzu kontrol ediniz.</p>
     </>
   );

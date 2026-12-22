@@ -21,8 +21,7 @@ export default async function Sayfa({ params }: P) {
       <GezinmeYolu yol={[["/", "Kadro ara"], ["/il/", "İller"], [`/il/${g.slug}/`, g.ad]]} />
       <h1 className="mt-2 text-2xl font-bold text-lacivert md:text-3xl">{g.ad} KPSS kadroları ve taban puanları</h1>
       <p className="mt-3 leading-relaxed">{ozet(g, `${g.ad} ilinde`).join(" ")}</p>
-      {/* İlde kurum ve unvan birlikte yazıldığından satırlar uzun: sayfa 150 KB altında kalsın diye 36 satır */}
-      <KadroBolumleri g={g} alan={null} sorgu={aramaAdresi("il", ham)} satir={36} />
+      <KadroBolumleri g={g} alan={null} sorgu={aramaAdresi("il", ham)} />
       <Baglar baslik={`${g.ad} ilinde kadro açan kurumlar`} baglar={ilgili(g, "kurum", 20)} />
       <Baglar baslik={`${g.ad} ilindeki unvanlar`} baglar={ilgili(g, "unvan", 20)} />
       <KodBaglari baslik="En çok aranan nitelik kodları" baglar={ilgiliKodlar(g, 10)} />

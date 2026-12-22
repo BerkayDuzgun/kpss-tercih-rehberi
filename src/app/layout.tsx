@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#102438" };
 
-const ALT = [["/kpss-nasil-isler/", "KPSS nasıl işler?"], ["/kadro-robotu/", "Kadro robotu"], ["/puan-hesapla/", "Net hesapla"], ["/nitelik-kodlari/", "Nitelik kodları"], ["/kurum/", "Kurumlar"], ["/unvan/", "Unvanlar"], ["/il/", "İller"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"],
+const ALT = [["/kpss-nasil-isler/", "KPSS nasıl işler?"], ["/tercih-rehberi/", "Tercih rehberi"], ["/kadro-robotu/", "Kadro robotu"], ["/puan-hesapla/", "Net hesapla"], ["/nitelik-kodlari/", "Nitelik kodları"], ["/kurum/", "Kurumlar"], ["/unvan/", "Unvanlar"], ["/il/", "İller"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"],
   ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
 
 /** Kardeş siteler (aynı ekibin bağımsız rehberleri); sabit https alan adları */
