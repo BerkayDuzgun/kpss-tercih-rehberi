@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Baglar, GezinmeYolu, KadroBolumleri, KodBaglari, aramaAdresi } from "@/components/Acilis";
-import { aciklama, benzerKurumlar, ilgili, ilgiliKodlar, kurumlar, ozet } from "@/lib/acilis";
+import { aciklama, ince, benzerKurumlar, ilgili, ilgiliKodlar, kurumlar, ozet } from "@/lib/acilis";
 import { sigan } from "@/lib/bicim";
 import { pageMeta } from "@/lib/site";
 
@@ -9,8 +9,8 @@ export const generateStaticParams = () => [...kurumlar.keys()].map((slug) => ({ 
 type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const g = kurumlar.get((await params).slug)!;
-  return pageMeta(sigan(60, `${g.ad} KPSS taban puanları 2026 – Kadro Yolu`, `${g.ad} KPSS taban puanları 2026`, `${g.ad} KPSS taban puanları`, `${g.ad} KPSS`, g.ad),
-    aciklama(g, g.ad), `/kurum/${g.slug}/`);
+  return { ...pageMeta(sigan(60, `${g.ad} KPSS taban puanları 2026 – Kadro Yolu`, `${g.ad} KPSS taban puanları 2026`, `${g.ad} KPSS taban puanları`, `${g.ad} KPSS`, g.ad),
+    aciklama(g, g.ad), `/kurum/${g.slug}/`), ...(ince(g) ? { robots: { index: false, follow: true } } : {}) };
 }
 export default async function Sayfa({ params }: P) {
   const g = kurumlar.get((await params).slug)!;

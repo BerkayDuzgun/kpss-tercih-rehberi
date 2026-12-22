@@ -14,7 +14,7 @@ export default function Sayfa() {
     { "@type": "Organization", "@id": `${kok}#kurulus`, name: SITE.name, url: kok, logo: `${SITE.url}/icon-512.png` },
     { "@type": "WebSite", "@id": `${kok}#site`, name: SITE.name, url: kok, inLanguage: "tr", description: aciklama, publisher: { "@id": `${kok}#kurulus` },
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${kok}?q={search_term_string}` }, "query-input": "required name=search_term_string" } },
-    { "@type": "WebApplication", name: SITE.name, url: kok, applicationCategory: "ReferenceApplication", operatingSystem: "Web", inLanguage: "tr", offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" } },
+    // WebApplication kaldırıldı: Google bu tür için aggregateRating/review ister; sahte puan eklenmez, eksik öğe Search Console'da “geçersiz” görünür
   ] };
   return (
     <>

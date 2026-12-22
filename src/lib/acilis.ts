@@ -38,6 +38,10 @@ function grupla(alan: "kurum" | "unvan" | "il"): Map<string, Grup> {
   return new Map([...m].sort(([, a], [, b]) => a.ad.localeCompare(b.ad, "tr")));
 }
 export const kurumlar = grupla("kurum"), unvanlar = grupla("unvan");
+/** İnce sayfa ölçütü: üç dönemde (2026/2 açık, 2026/1 ve 2025/2 sonuç) toplam INCE_ESIK kadro kaydından azı olan kurum ve unvan
+ *  sayfası açık kalır ama noindex olur ve site haritasına girmez. Nitelik kodu sayfaları ölçüt dışı: ana içerikleri kodun resmî metnidir */
+export const INCE_ESIK = 3;
+export const ince = (g: Grup) => g.acik.length + g.sonuc.length + g.onceki.length < INCE_ESIK;
 /** İl sayfası yalnızca açık dönemde en az IL_ESIK kadro kodu olan illere açılır (ince içerik olmasın) */
 export const IL_ESIK = 15;
 export const iller = new Map([...grupla("il")].filter(([, g]) => g.acik.length >= IL_ESIK));
