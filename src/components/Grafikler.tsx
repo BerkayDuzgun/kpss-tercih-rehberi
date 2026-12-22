@@ -117,10 +117,10 @@ export function SeyirSatiri({ k }: { k: Kadro }) {
   const y = (d: { yaklasik: boolean }) => (d.yaklasik ? "≈" : "");
   return (
     <p className="text-xs text-soluk" data-seyir>
-      <span className="etiket">Seyir</span>{" "}
+      <span className="etiket">En düşük puanın değişimi</span>{" "}
       <span className="font-mono tabular-nums">{kisaDonem(s.onceki.donem)} {y(s.onceki)}{puan(s.onceki.min!)} → {kisaDonem(s.son.donem)} {y(s.son)}{puan(s.son.min!)}</span>{" "}
       <b className="font-mono font-semibold text-metin tabular-nums">({isaretli(s.fark)})</b>
-      <span className="sr-only">. ≈ yaklaşık eşleşme demektir.</span>
+      {(s.onceki.yaklasik || s.son.yaklasik) && <span className="sr-only">; ≈ benzer kadronun puanı demektir</span>}
     </p>
   );
 }

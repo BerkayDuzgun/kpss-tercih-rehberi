@@ -167,12 +167,14 @@ export function KadroRobotu() {
     const sirala = (l: RobotSatiri<Kadro>[]) => puanaGoreSirala(l, (x) => taban(x.k), aday);
     return { uygun: sirala(r.uygun), sartli: sirala(r.sartli) };
   }, [sozluk, acikVeri, profil, secimVar, aday]);
-  const belgeler = useMemo(() => (sozluk && acikVeri && secimVar ? belgeSayimi(acikVeri, profil, sozluk) : []), [sozluk, acikVeri, profil, secimVar]);
+  /** İl seçeneklerindeki sayı: program seçiliyse o ilde başvurabileceğiniz (doğrudan + şartlı) kadro satırı; seçince çıkan sonuçla aynı */
   const iller = useMemo(() => {
     const m = new Map<string, number>();
-    for (const k of acikVeri ?? []) m.set(k.il, (m.get(k.il) ?? 0) + 1);
+    const kaynak = sozluk && acikVeri && secimVar ? (() => { const r = robot(acikVeri, { ...profil, il: [] }, sozluk); return [...r.uygun, ...r.sartli].map((x) => x.k); })() : acikVeri ?? [];
+    for (const k of kaynak) m.set(k.il, (m.get(k.il) ?? 0) + 1);
     return [...m.keys()].sort(tr).map((il) => ({ il, n: m.get(il) ?? 0 }));
-  }, [acikVeri]);
+  }, [acikVeri, sozluk, secimVar, profil]);
+  const belgeler = useMemo(() => (sozluk && acikVeri && secimVar ? belgeSayimi(acikVeri, profil, sozluk) : []), [sozluk, acikVeri, profil, secimVar]);
 
   const seviyeSec = (s: Seviye) => { yaz("seviye", s); guncelle({ d: s, p: [], b: [], puan: kayitliPuan(s) }); };
   const puanDegis = (v: string) => { guncelle({ puan: v }); puanYaz(d.d, puanOku(v)); };
@@ -333,7 +335,7 @@ export function KadroRobotu() {
                 {liste_.slice(0, adet).map((x) => (
                   <li key={x.k.kod} className="flex min-w-0 flex-col">
                     <ul className="flex min-w-0 flex-1 flex-col [&>li]:flex-1 [&>li]:rounded-b-none">
-                      <KadroKarti k={x.k} aday={aday} listede={listeKodlari.has(x.k.kod)} listeDolu={listeDolu} ac={() => ayrintiAc(x.k)} />
+                      <KadroKarti k={x.k} aday={aday} listede={listeKodlari.has(x.k.kod)} listeDolu={listeDolu} ac={() => ayrintiAc(x.k)} soz={sozluk?.[x.k.donem]} />
                     </ul>
                     <SatirEki s={x} sekme={d.sekme} />
                   </li>))}

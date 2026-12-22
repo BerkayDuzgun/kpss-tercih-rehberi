@@ -13,6 +13,13 @@ const SAYFA = 30;
 const esanlam = (q: string) => sade(q).replace(/ehliyet\w*/g, "surucu belgesi").replace(/[^\p{L}\p{N} ]/gu, " ");
 
 /** Nitelik kodlarını numarasıyla veya metniyle arar; tek dokunuşla arama filtresine ekler */
+/** Arama örnekleri öğrenim düzeyine göre: lise mezununa mühendislik örneği gösterilmez */
+const ORNEK: Record<Seviye, { yer: string; liste: string[] }> = {
+  lisans: { yer: "4531, bilgisayar mühendisliği, B sınıfı ehliyet", liste: ["Bilgisayar Mühendisliği", "B sınıfı ehliyet", "Hemşirelik", "Muhasebe", "Güvenlik"] },
+  onlisans: { yer: "3249, bilgisayar programcılığı, B sınıfı ehliyet", liste: ["Bilgisayar Programcılığı", "Büro Yönetimi", "B sınıfı ehliyet", "Muhasebe", "Güvenlik"] },
+  ortaogretim: { yer: "2001, muhasebe, B sınıfı ehliyet", liste: ["Herhangi bir alan", "Muhasebe", "Elektrik", "B sınıfı ehliyet", "Güvenlik"] },
+};
+
 export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; ornekler?: boolean }) {
   const { sozluk, hata } = useSozluk(), { secili, degistir } = useKodSecimi();
   const [sayim, setSayim] = useState<{ s: Seviye; m: Map<string, number>; tum: Set<string> } | null>(null);
@@ -52,10 +59,10 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
       {ornekler && <p className="mb-3 text-sm text-soluk">Nitelik kodu, kadronun aradığı bölümü, belgeyi veya şartı gösteren dört haneli koddur. Mezun olduğunuz bölümü yazıp kodunu ekleyin; kodu bilmiyorsanız <Link href="/kadro-robotu/" prefetch={false} className="font-medium text-lacivert underline underline-offset-4">bölümünüze uygun kadroları bulun</Link>.</p>}
       <label className="block text-sm font-semibold">Kod, bölüm adı veya belge ({SEVIYE[seviye].ad})
         <span className="relative mt-1 block"><Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
-          <input className="alan pl-9" type="search" enterKeyHint="search" value={q} placeholder="4531, bilgisayar mühendisliği, B sınıfı ehliyet"
+          <input className="alan pl-9" type="search" enterKeyHint="search" value={q} placeholder={ORNEK[seviye].yer}
             onChange={(e) => { setQ(e.target.value); setAdet(SAYFA); }} /></span></label>
       {ornekler && !q && <div className="mt-2 flex flex-wrap gap-2">
-        {["Bilgisayar Mühendisliği", "B sınıfı ehliyet", "Hemşirelik", "Muhasebe", "Güvenlik"].map((x) => (
+        {ORNEK[seviye].liste.map((x) => (
           <button key={x} className="cip" onClick={() => setQ(x)}>{x}</button>))}
       </div>}
       <p aria-live="polite" className="mt-3 text-sm text-soluk">{yukleniyor ? "Kodlar yükleniyor…" : hata ? "Kodlar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin." : <><b className="font-mono text-metin">{sayi(sonuc.length)}</b> kod</>}</p>

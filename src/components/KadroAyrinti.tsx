@@ -232,7 +232,7 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
               <Bilgi ad="İl / ilçe" deger={yer(k)} />
               <Bilgi ad="İstihdam şekli" deger={okunur(k.istihdam)} />
               <Bilgi ad="Teşkilat" deger={okunur(k.teskilat)} />
-              <Bilgi ad="Birim" deger={okunur(k.birim)} genis />
+              <Bilgi ad="Birim" deger={k.birim ? okunur(k.birim) : "—"} genis />
             </dl>
             <section className="mt-5">
               <h3 className="text-sm font-semibold text-lacivert">{donemAdi(SONUC)} puan aralığı{acik ? ` · ${refKapsami(k.ref ?? null)} kadrolar${k.ref?.yaklasik ? " (yaklaşık)" : ""}` : ""}</h3>

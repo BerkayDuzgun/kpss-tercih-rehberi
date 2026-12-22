@@ -4,7 +4,8 @@ import { YenidenDene } from "./YenidenDene";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TERCIH_SINIRI, koddanListe, listeDegistir, tasi, useListe, useListeKaybi, usePuanlar, yaz, type Kayit } from "@/lib/store";
-import { ACIK, SEVIYE, SONUC, donemAdi, kadrolar, puan, sayi, okunur, yer, type Kadro, type Seviye } from "@/lib/veri";
+import { ACIK, SEVIYE, SONUC, donemAdi, kadrolar, kodGrubu, puan, sayi, okunur, yer, type Kadro, type Seviye } from "@/lib/veri";
+import { useSozluk } from "./Kodlar";
 import { DurumIsareti } from "./Grafikler";
 import { TercihYazdir } from "./TercihYazdir";
 
@@ -57,10 +58,10 @@ function PaylasilanListe({ kayitlar, benim, kapat }: { kayitlar: Kayit[]; benim:
   return (
     <section aria-labelledby="paylasilan" className="mt-4">
       <div className="yuzey border-l-4 border-l-bronz p-4">
-        <h2 id="paylasilan" className="text-lg font-semibold text-lacivert">Size paylaşılan liste: {kayitlar.length} tercih</h2>
-        <p className="mt-1 text-sm text-soluk">Bağlantı yalnızca kadro kodlarını taşır. Liste siz kaydetmedikçe bu cihaza yazılmaz.</p>
+        <h2 id="paylasilan" className="text-lg font-semibold text-lacivert">Size gönderilen tercih listesi: {kayitlar.length} kadro</h2>
+        <p className="mt-1 text-sm text-soluk">Bu liste bağlantıyı gönderen kişiye aittir, sizin taslağınız değildir. Bağlantı yalnızca kadro kodlarını taşır; siz kaydetmedikçe bu cihaza yazılmaz.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button className="dg-ana" onClick={al}>Taslağıma kaydet</button>
+          <button className="dg-ana" onClick={al}>Kendi taslağım olarak kaydet</button>
           <button className="dg-sade" onClick={kapat}>{benim ? "Kendi taslağıma dön" : "Kapat"}</button>
         </div>
       </div>
@@ -88,6 +89,7 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
   const kayipNotu = kayip !== 0 && <p role="status" className="yuzey mt-4 border-l-4 border-l-kehribar p-3 text-sm">
     {kayip < 0 ? "Bu cihazdaki kayıtlı tercih listeniz okunamadı (kayıt bozulmuş). Yeni bir liste başlatabilirsiniz." : `Kayıtlı listenizdeki ${kayip} kayıt okunamadı ve listeden çıkarıldı.`}</p>;
   const { harita, hata } = useCozum(liste);
+  const { sozluk } = useSozluk();
   const [durum, setDurum] = useState("");
   const [paylasim, setPaylasim] = useState<Kayit[] | null>(null);
   useEffect(() => {
@@ -116,9 +118,10 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
     const a = puanlar[k.seviye], m = k.ref?.min;
     if (a != null && m != null) { if (a >= m) yetiyor++; else yetmiyor++; }
   }
-  const metin = [`KPSS tercih taslağım (${donemAdi(ACIK)})`, ...liste.map((x, i) => {
+  const metin = [`KPSS tercih taslağım (${donemAdi(ACIK)}). Kadro kodu, ÖSYM tercih ekranına yazılan numaradır; puanlar geçen dönemindir ve garanti değildir.`, ...liste.map((x, i) => {
     const k = harita?.get(x.kod);
-    return k ? `${i + 1}. ${k.kod} – ${okunur(k.unvan)}, ${okunur(k.kurum)} (${yer(k)}) [${SEVIYE[k.seviye].puan}]` : `${i + 1}. ${x.kod}`;
+    const taban = !k ? "" : k.ref?.min != null ? `geçen dönem en düşük puan ${k.ref.yaklasik ? "yaklaşık " : ""}${puan(k.ref.min)}` : "geçen dönem puanı yok";
+    return k ? `${i + 1}. ${okunur(k.unvan)}, ${okunur(k.kurum)} (${yer(k)}) · ${taban} · kadro kodu ${k.kod}` : `${i + 1}. kadro kodu ${x.kod}`;
   }), ...(liste.length && typeof location !== "undefined" ? [`Listeyi açmak için: ${paylasimAdresi(liste)}`] : []), "Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi'nden yapılır."].join("\n");
   const tasiDuyur = (i: number, j: number) => {
     if (j < 0 || j >= liste.length || i === j) return;
@@ -184,7 +187,11 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
                       <p className="leading-snug font-semibold text-lacivert">{okunur(k.unvan)}</p>
                       <p className="mt-0.5 text-sm leading-snug text-soluk">{okunur(k.kurum)}</p>
                       {/* Sayfa “nitelik kodlarını karşıladığınızı kontrol edin” diyor: kodlar kartta görünmeli */}
-                      {k.nitelik.length > 0 && <p className="mt-1 text-xs leading-snug text-soluk">Nitelik kodları: <span className="font-mono text-metin">{k.nitelik.join(", ")}</span></p>}
+                      {k.nitelik.length > 0 && (() => { const { ogrenim, sart } = kodGrubu(k.nitelik), soz = sozluk?.[k.donem];
+                        return <div className="mt-1 text-xs leading-snug text-soluk">
+                          {ogrenim.length > 0 && <p>Öğrenim (birini karşılamanız yeterli): <span className="font-mono text-metin">{ogrenim.join(", ")}</span>{soz?.[ogrenim[0]!] && <> · {ogrenim[0]}: {soz[ogrenim[0]!]}</>}</p>}
+                          {sart.length > 0 && <p>Şart (hepsi aranır): <span className="font-mono text-metin">{sart.join(", ")}</span></p>}
+                        </div>; })()}
                     </div>
                     {/* Telefonda il/ilçe kendi satırında: yan yana üç sütunda durum rozeti il sütununu tek harfe eziyordu (360 px) */}
                     <div className="col-span-2 mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-cizgi pt-2 lg:contents">
@@ -229,7 +236,8 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
             <h2 className="mb-3 border-b border-cizgi pb-2 text-base font-semibold text-lacivert">Puan karşılaştırması</h2>
             <p><b className="font-mono text-zumrut-koyu tabular-nums">{yetiyor}</b> kadroda puanınız {donemAdi(SONUC)} en düşük yerleştirme puanına eşit veya üstündeydi.</p>
             <p className="mt-1"><b className="font-mono text-kehribar tabular-nums">{yetmiyor}</b> kadroda altında kalıyordu.</p>
-            <p className="mt-1 text-soluk">{bulunan.length - yetiyor - yetmiyor} kadro için karşılaştırma yok (puan girilmedi ya da önceki dönemde karşılığı yok). Her kadro yalnızca kendi puan türüyle (P3, P93, P94) karşılaştırılır.</p>
+            {(() => { const puansiz = bulunan.filter((k) => puanlar[k.seviye] == null).length, refsiz = bulunan.length - yetiyor - yetmiyor - puansiz;
+              return <p className="mt-1 text-soluk">{refsiz > 0 && <>{refsiz} kadronun geçen dönem puanı yok, karşılaştırılamadı. </>}{puansiz > 0 && <>{puansiz} kadronun puan türü için puan girmediniz. </>}Her kadro yalnızca kendi puan türüyle (P3, P93, P94) karşılaştırılır.</p>; })()}
           </section>
         </div>}
         {new Set(bulunan.map((k) => k.seviye)).size > 1 && <p className="yuzey mt-4 border-l-4 border-l-bronz p-3 text-sm">Listenizde farklı öğrenim düzeylerinden kadrolar var. Her kadro için o düzeyin öğrenim şartını taşımanız ve ilgili puan türünden (P3, P93 veya P94) geçerli puanınızın olması gerekir.</p>}

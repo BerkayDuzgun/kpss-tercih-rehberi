@@ -15,7 +15,7 @@ const kisaIst = (s: string) => s.replace(" PERSONEL", "");
 const aralik = (k: Kadro) => (k.donem === SONUC ? { min: k.min, max: k.max } : { min: k.ref?.min ?? null, max: k.ref?.max ?? null });
 
 /** Satırdaki kod özeti: öğrenim kodları “veya”, diğer şartlar “ve” ile ayrı satırlarda */
-function KodOzeti({ k }: { k: Kadro }) {
+function KodOzeti({ k, soz }: { k: Kadro; soz?: Record<string, string> }) {
   const { secili } = useKodSecimi();
   const { ogrenim, sart } = kodGrubu(k.nitelik);
   // Seçtiğiniz kodlar öne alınır: “+7 kod” içinde kalıp eşleşmenin nedeni görünmez olmasın
@@ -25,7 +25,11 @@ function KodOzeti({ k }: { k: Kadro }) {
       {once(l).slice(0, GOSTERILEN_KOD).map((n, i) => <span key={n}>{i > 0 && <span className="text-xs text-soluk"> {bag} </span>}
         <span className={`font-mono font-semibold ${secili.includes(n) ? "bg-bronz-zemin text-bronz" : ""}`}>{n}</span></span>)}
       {l.length > GOSTERILEN_KOD && <span className="text-xs text-soluk"> +{l.length - GOSTERILEN_KOD} kod</span>}</p>);
-  return <div className="min-w-0">{satir("Öğrenim", ogrenim, "veya")}{satir("Şart", sart, "ve")}</div>;
+  // İlk öğrenim kodunun anlamı kartta görünür: “2086” kodunun meslek lisesi alanı istediği ayrıntı açılmadan anlaşılsın
+  const ilk = once(ogrenim)[0], anlam = ilk ? soz?.[ilk] : undefined;
+  return <div className="min-w-0">{satir("Öğrenim", ogrenim, "veya")}
+    {anlam && <p className="line-clamp-2 text-xs leading-snug text-soluk"><span className="font-mono">{ilk}</span>: {anlam}</p>}
+    {satir("Şart", sart, "ve")}</div>;
 }
 
 /** Tercih listesine ekleme düğmesi; liste doluysa uyarır */
@@ -44,7 +48,7 @@ function EkleDugmesi({ k, listede, listeDolu, genis }: { k: Kadro; listede: bool
 }
 
 /** Kart görünümü: unvan ve kurum okunur, sağda büyük taban puanı, altında puanınıza göre durum rozeti ve aralık şeridi. Kartın tamamı ayrıntıyı açar */
-export function KadroKarti({ k, aday, listede, listeDolu, ac }: { k: Kadro; aday: number | null; listede: boolean; listeDolu: boolean; ac: () => void }) {
+export function KadroKarti({ k, aday, listede, listeDolu, ac, soz }: { k: Kadro; aday: number | null; listede: boolean; listeDolu: boolean; ac: () => void; soz?: Record<string, string> }) {
   const a = aralik(k), dr = puanDurumu(k, aday)?.durum;
   const serit = dr === "ustunde" ? "border-l-ustunde" : dr === "altinda" ? "border-l-altinda" : "border-l-cizgi-koyu";
   return (
@@ -63,7 +67,7 @@ export function KadroKarti({ k, aday, listede, listeDolu, ac }: { k: Kadro; aday
               ? <p className="mt-0.5 max-w-24 text-xs text-soluk">Geçen dönem puanı yok</p>
               : a.min === null ? <p className="mt-0.5 text-xs text-soluk">Yerleşen yok</p>
               : <p className="font-mono text-xl leading-tight font-semibold text-lacivert sm:text-2xl">{k.ref?.yaklasik && <abbr title="Aynı bölüm kodlu karşılık yok; aynı kurum, unvan ve ildeki en düşük puan" className="mr-0.5 no-underline">≈<span className="sr-only">yaklaşık </span></abbr>}{puan(a.min)}</p>}
-            {k.ref?.yaklasik && a.min !== null && <p className="ml-auto max-w-24 text-xs leading-tight text-soluk">yaklaşık: başka nitelik kodlu kadro</p>}
+            {k.ref?.yaklasik && a.min !== null && <p className="ml-auto max-w-24 text-xs leading-tight text-soluk">yaklaşık: benzer kadronun puanı</p>}
             <p className="mt-1 text-sm"><b className="font-mono font-semibold">{sayi(k.adet)}</b> <span className="text-soluk">kadro</span></p>
           </div>
         </div>
@@ -72,7 +76,7 @@ export function KadroKarti({ k, aday, listede, listeDolu, ac }: { k: Kadro; aday
           <div className="min-w-[8rem] flex-1"><AralikCubugu min={a.min} max={a.max} aday={aday} kucuk /></div>
         </div>}
         {k.seyir.length > 1 && <div className="mt-2"><SeyirSatiri k={k} /></div>}
-        <div className="mt-3"><KodOzeti k={k} /></div>
+        <div className="mt-3"><KodOzeti k={k} soz={soz} /></div>
         <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-cizgi pt-3">
           <span className="mr-auto text-xs text-soluk">Kadro kodu <span className="font-mono text-sm font-semibold text-metin">{k.kod}</span></span>
           <button className="dg-sade px-3" onClick={(e) => { e.stopPropagation(); ac(); }} aria-haspopup="dialog">Ayrıntı<ChevronRight size={16} aria-hidden /></button>
