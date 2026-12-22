@@ -197,7 +197,7 @@ function FiltreFormu({ d, guncelle, veri, kurallar, sorgula }: { d: Durum; gunce
       <Coklu ad="Kurum" hepsi={s.kurum.hepsi} sayim={s.kurum.m} secili={d.kurum} sec={(x) => guncelle({ kurum: cevir(d.kurum, x) })} />
       <Coklu ad="Unvan" hepsi={s.unvan.hepsi} sayim={s.unvan.m} secili={d.unvan} sec={(x) => guncelle({ unvan: cevir(d.unvan, x) })} />
       <fieldset><legend className="text-sm font-semibold">İstihdam şekli</legend>
-        <p className="mb-1.5 text-xs text-soluk">Memur, sözleşmeli personel gibi çalışma biçimi; unvan değildir. Unvan (ör. teknisyen, hizmetli) yukarıdaki listededir.</p>
+        <p className="mb-1.5 text-xs text-soluk">Kadronun statüsüdür (memur, sözleşmeli personel, KİT sözleşmeli personel). “Memur” ayrıca bir unvan da olabilir; unvanı (ör. teknisyen, memur) yukarıdaki listeden seçin.</p>
         <div className="flex flex-wrap gap-1.5">{s.ist.hepsi.map((x) => (
           <button key={x} className="cip gecis" aria-pressed={d.ist.includes(x)} onClick={() => guncelle({ ist: cevir(d.ist, x) })}>{okunur(x)} <span className="font-mono text-xs">{sayi(s.ist.m.get(x) ?? 0)}</span></button>))}</div>
       </fieldset>
@@ -453,7 +453,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
             </div>
           </div>
           <div role="group" aria-label="Tek dokunuş süzgeçler" className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:mb-3 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-            <button className="cip gecis disabled:opacity-60" aria-pressed={aday !== null && d.uygun} disabled={aday === null} title={aday === null ? "Önce puanınızı yazın" : undefined} onClick={() => guncelle({ uygun: !d.uygun })}>Puanıma uygun</button>
+            <button className="cip gecis disabled:opacity-60" aria-pressed={aday !== null && d.uygun} disabled={aday === null} title={aday === null ? "Önce puanınızı yazın" : "Geçen dönem en düşük puanı puanınıza eşit ya da altında olan kadrolar; nitelik şartlarına bakmaz"} onClick={() => guncelle({ uygun: !d.uygun })}>Puanıma uygun</button>
             <button className="cip gecis md:hidden" onClick={() => setSorgu(true)}><FileSearch size={16} aria-hidden />Nitelik kodu sorgula</button>
             <button className="cip gecis" aria-pressed={d.yalniz} onClick={() => guncelle({ yalniz: !d.yalniz })}>Yalnızca {sv.genel}<span className="hidden text-xs sm:inline"> (her {sv.ad.toLocaleLowerCase("tr")} mezunu)</span></button>
             <button className="cip gecis" aria-pressed={d.yds} onClick={() => guncelle({ yds: !d.yds })} disabled={!sozluk}>YDS şartlıları gizle</button>

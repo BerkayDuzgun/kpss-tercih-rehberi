@@ -17,7 +17,7 @@ const aralik = (k: Kadro) => (k.donem === SONUC ? { min: k.min, max: k.max } : {
 /** Satırdaki kod özeti: öğrenim kodları “veya”, diğer şartlar “ve” ile ayrı satırlarda */
 function KodOzeti({ k, soz }: { k: Kadro; soz?: Record<string, string> }) {
   const { secili } = useKodSecimi();
-  const { ogrenim, sart } = kodGrubu(k.nitelik);
+  const { ogrenim, sart, bilgi } = kodGrubu(k.nitelik, soz);
   // Seçtiğiniz kodlar öne alınır: “+7 kod” içinde kalıp eşleşmenin nedeni görünmez olmasın
   const once = (l: string[]) => [...l.filter((n) => secili.includes(n)), ...l.filter((n) => !secili.includes(n))];
   const satir = (ad: string, l: string[], bag: string) => l.length > 0 && (
@@ -29,7 +29,7 @@ function KodOzeti({ k, soz }: { k: Kadro; soz?: Record<string, string> }) {
   const ilk = once(ogrenim)[0], anlam = ilk ? soz?.[ilk] : undefined;
   return <div className="min-w-0">{satir("Öğrenim", ogrenim, "veya")}
     {anlam && <p className="line-clamp-2 text-xs leading-snug text-soluk"><span className="font-mono">{ilk}</span>: {anlam}</p>}
-    {satir("Şart", sart, "ve")}</div>;
+    {satir("Şart", sart, "ve")}{satir("Bilgi", bilgi, "ve")}</div>;
 }
 
 /** Tercih listesine ekleme düğmesi; liste doluysa uyarır */

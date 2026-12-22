@@ -10,11 +10,17 @@ export interface RobotKadro { donem: string; kod: string; nitelik: string[]; il:
 
 /** Öğrenim kodunun ilk hanesi: 4 lisans, 3 ön lisans, 2 ortaöğretim (ÖSYM kod yapısı) */
 const ONEK: Record<Seviye, string> = { lisans: "4", onlisans: "3", ortaogretim: "2" };
-export const ogrenimMi = (kod: string) => /^[234]\d{3}$/.test(kod);
+const rakam = (c: number) => c >= 48 && c <= 57;
+/** /^[234]\d{3}$/ ile aynı; robot her kadronun her kodu için çağırdığından karakter denetimi */
+export const ogrenimMi = (kod: string) => kod.length === 4 && kod.charCodeAt(0) >= 50 && kod.charCodeAt(0) <= 52 && rakam(kod.charCodeAt(1)) && rakam(kod.charCodeAt(2)) && rakam(kod.charCodeAt(3));
 
 /** veri.ts'teki `sade` ile aynı: Türkçe harf, şapka ve büyük/küçük farkını yok sayar (çalışma zamanı içe aktarımı olmasın diye kopya) */
-export const sade = (s: string) =>
-  s.replace(/[İIı]/g, "i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+const sadeBellek = new Map<string, string>();
+export const sade = (s: string) => {
+  let v = sadeBellek.get(s);
+  if (v === undefined) sadeBellek.set(s, (v = s.replace(/[İIı]/g, "i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim()));
+  return v;
+};
 /** Program anahtarı: sade biçim, virgülsüz (adres çubuğunda virgül ayırıcıdır) */
 export const anahtar = (ad: string) => sade(ad).replace(/,/g, " ").replace(/\s+/g, " ").trim();
 
@@ -155,13 +161,22 @@ export function ayristirmaKapsami(sozluk: Sozluk, donem: string, seviye: Seviye)
 type SartTuru = "cinsiyet" | "bilgi" | "yds" | "belge" | "ozel" | "diger";
 export interface Sart { kod: string; tur: SartTuru; cinsiyet?: "erkek" | "kadin"; metin: string }
 /** Şart kodunun türü yalnızca metinden anlaşılır */
+const sartBellek = new Map<string, Sart>();
+/** Sonuç yalnızca kod ve metne bağlı; robot her kadro için çağırdığından saklanır (dönen nesne değiştirilmez) */
 export function sartTuru(kod: string, metin: string | undefined): Sart {
+  const a = `${kod}\u0000${metin ?? ""}`;
+  let s = sartBellek.get(a);
+  if (!s) sartBellek.set(a, (s = sartTuruHesapla(kod, metin)));
+  return s;
+}
+function sartTuruHesapla(kod: string, metin: string | undefined): Sart {
   const t = (metin ?? "").trim();
   const c = t.match(/cinsiyeti\s+(erkek|kadın)/iu);
   if (c) return { kod, tur: "cinsiyet", cinsiyet: (c[1] ?? "").toLocaleLowerCase("tr") === "erkek" ? "erkek" : "kadin", metin: t };
   if (/^bakınız/iu.test(t)) return { kod, tur: "ozel", metin: t };
   if (/\bYDS\b/.test(t)) return { kod, tur: "yds", metin: t };
   // Yükümlülük bildirmeyen (‑mak/‑mek ile bitmeyen) cümleler bilgi notudur: “… vardiya sistemi uygulanmaktadır.”
+  // veri.ts bilgiNotu ile aynı kural (bu dosya node testinde tek başına yüklendiği için içe aktarılmaz)
   if (t && !/m[ae]k\.?$/u.test(t)) return { kod, tur: "bilgi", metin: t };
   if (/belge|sertifika|ruhsat|kimlik kart|brövesi|brovesi|ehliyet|lisansına sahip|diploma/iu.test(t)) return { kod, tur: "belge", metin: t };
   return { kod, tur: "diger", metin: t };

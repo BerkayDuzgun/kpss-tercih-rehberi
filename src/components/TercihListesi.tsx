@@ -187,10 +187,11 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
                       <p className="leading-snug font-semibold text-lacivert">{okunur(k.unvan)}</p>
                       <p className="mt-0.5 text-sm leading-snug text-soluk">{okunur(k.kurum)}</p>
                       {/* Sayfa “nitelik kodlarını karşıladığınızı kontrol edin” diyor: kodlar kartta görünmeli */}
-                      {k.nitelik.length > 0 && (() => { const { ogrenim, sart } = kodGrubu(k.nitelik), soz = sozluk?.[k.donem];
+                      {k.nitelik.length > 0 && (() => { const soz = sozluk?.[k.donem], { ogrenim, sart, bilgi } = kodGrubu(k.nitelik, soz);
                         return <div className="mt-1 text-xs leading-snug text-soluk">
                           {ogrenim.length > 0 && <p>Öğrenim (birini karşılamanız yeterli): <span className="font-mono text-metin">{ogrenim.join(", ")}</span>{soz?.[ogrenim[0]!] && <> · {ogrenim[0]}: {soz[ogrenim[0]!]}</>}</p>}
                           {sart.length > 0 && <p>Şart (hepsi aranır): <span className="font-mono text-metin">{sart.join(", ")}</span></p>}
+                          {bilgi.length > 0 && <p>Bilgi (şart değil): {bilgi.map((n) => `${n}: ${soz?.[n] ?? ""}`).join(" · ")}</p>}
                         </div>; })()}
                     </div>
                     {/* Telefonda il/ilçe kendi satırında: yan yana üç sütunda durum rozeti il sütununu tek harfe eziyordu (360 px) */}

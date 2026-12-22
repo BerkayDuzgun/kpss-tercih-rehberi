@@ -149,11 +149,13 @@ export function KadroRobotu() {
   const secenekler = useMemo(() => {
     if (!sozluk || !acikVeri) return [];
     const ix = programIndeksi(sozluk, ACIK, d.d);
-    const kodaGore = new Map<string, number>();
-    for (const k of acikVeri) for (const n of new Set(k.nitelik)) kodaGore.set(n, (kodaGore.get(n) ?? 0) + 1);
+    // Ters dizin (kod → kadro sıraları): çok kodlu her program için tüm kadroları yeniden taramak açılışta en uzun görevdi
+    const kodaGore = new Map<string, number[]>();
+    acikVeri.forEach((k, i) => { for (const n of new Set(k.nitelik)) { const l = kodaGore.get(n); if (l) l.push(i); else kodaGore.set(n, [i]); } });
     return [...ix.values()].map((x) => {
-      const kodlar = new Set(x.kodlar);
-      const n = x.kodlar.length === 1 ? kodaGore.get(x.kodlar[0]!) ?? 0 : acikVeri.filter((k) => k.nitelik.some((c) => kodlar.has(c))).length;
+      let n: number;
+      if (x.kodlar.length === 1) n = kodaGore.get(x.kodlar[0]!)?.length ?? 0;
+      else { const s = new Set<number>(); for (const c of x.kodlar) for (const i of kodaGore.get(c) ?? []) s.add(i); n = s.size; }
       return { ...x, n, ara: x.anahtar };
     }).sort((a, b) => b.n - a.n || tr(a.ad, b.ad));
   }, [sozluk, acikVeri, d.d]);
@@ -271,7 +273,7 @@ export function KadroRobotu() {
 
             <fieldset>
               <legend className="text-sm font-semibold">Belgeleriniz ve şartlarınız</legend>
-              <p className="mt-0.5 text-xs text-soluk">Uygun kadrolarınızda (her mezuna açık kadrolar dahil) geçen şartlar, en sık görülen önce. Karşıladıklarınızı işaretleyin; işaretlenmeyenler “şartlı” listede kalır. “Bakınız” diye başlayan şartların metni ÖSYM’nin özel koşullar belgesindedir.</p>
+              <p className="mt-0.5 text-xs text-soluk">Uygun kadrolarınızda (her mezuna açık kadrolar dahil) geçen şartlar, en sık görülen önce. Karşıladıklarınızı işaretleyin; işaretlenmeyenler “şartlı” listede kalır. “Bakınız” diye başlayan şartların ayrıntısı tercih kılavuzunun “Başvurma Özel Şartları” bölümündedir; ÖSYM’nin kod listesinde yalnızca başlığı yer alır.</p>
               {!secimVar ? <p className="mt-2 text-sm text-soluk">Önce programınızı seçin.</p>
                 : belgeler.length === 0 ? <p className="mt-2 text-sm text-soluk">{sonuc ? "Uygun kadrolarınızda ek şart yok." : "Yükleniyor…"}</p>
                 : <>

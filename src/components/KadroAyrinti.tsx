@@ -145,7 +145,8 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
   const sekmeRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   const acik = k.donem === ACIK;
-  const { ogrenim, sart } = kodGrubu(k.nitelik);
+  const { sozluk } = useSozluk();
+  const { ogrenim, sart, bilgi } = kodGrubu(k.nitelik, sozluk?.[k.donem]);
   const puanTuru = `KPSS${SEVIYE[k.seviye].puan}`;
 
   const eslesen = useMemo(() => tum.filter((x) => x.donem === (acik ? SONUC : ACIK) && ayniYer(x, k)), [tum, k, acik]);
@@ -260,7 +261,8 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
           <>
             {!k.nitelik.length && <p className="text-sm text-soluk">Bu kadroda nitelik kodu yok.</p>}
             <KodSatiri k={k} kodlar={ogrenim} baslik="Öğrenim şartı" aciklama="Birini karşılamanız yeterlidir (VEYA)." />
-            <KodSatiri k={k} kodlar={sart} baslik="Diğer şartlar" aciklama="Hepsi birlikte aranır (VE)." />
+            <KodSatiri k={k} kodlar={sart} baslik="Diğer şartlar" aciklama="Hepsi birlikte aranır (VE). Eşdeğer kabul edilen belgeler (ör. B sınıfı şartında BE, C veya D sınıfı sürücü belgesi) kılavuzun Diğer Hususlar bölümündedir." />
+            <KodSatiri k={k} kodlar={bilgi} baslik="Bilgi notu" aciklama="Şart değildir; kadro hakkında bilgi verir." />
             <p className="mt-3 text-xs text-soluk">Koda dokunarak resmî açıklamayı açabilir, filtreye ekleyebilirsiniz.</p>
           </>
         )}

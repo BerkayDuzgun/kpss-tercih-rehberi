@@ -177,9 +177,17 @@ export { fark, okunur, puan, puanOku, sayi, tarih } from "./bicim";
 export const yer = (k: Pick<Kadro, "il" | "ilce">) => okunur(k.ilce && k.ilce !== "MERKEZ" ? `${k.il} / ${k.ilce}` : k.il);
 
 /** Öğrenim kodları (2xxx ortaöğretim, 3xxx ön lisans, 4xxx lisans): kadroda birden çoksa birini karşılamak yeterlidir (VEYA) */
-export const ogrenimKodu = (kod: string) => /^[234]\d{3}$/.test(kod);
+/** Öğrenim (bölüm) kodu: 2xxx, 3xxx, 4xxx. Sık çağrıldığı için düzenli ifade yerine karakter denetimi (/^[234]\d{3}$/ ile aynı) */
+const rakam = (c: number) => c >= 48 && c <= 57;
+export const ogrenimKodu = (kod: string) => kod.length === 4 && kod.charCodeAt(0) >= 50 && kod.charCodeAt(0) <= 52 && rakam(kod.charCodeAt(1)) && rakam(kod.charCodeAt(2)) && rakam(kod.charCodeAt(3));
 /** Kadronun kodlarını iki satıra ayırır: öğrenim (VEYA) ve diğer şartlar (hepsi birlikte aranır, VE) */
-export const kodGrubu = (nitelik: string[]) => ({ ogrenim: nitelik.filter(ogrenimKodu), sart: nitelik.filter((n) => !ogrenimKodu(n)) });
+/** Yükümlülük bildirmeyen (‑mak/‑mek ile bitmeyen) kod metni bilgi notudur, şart değildir: “Bu kadro/pozisyonda vardiya sistemi uygulanmaktadır.” (7300) */
+export const bilgiNotu = (metin: string | undefined) => { const t = (metin ?? "").trim(); return t !== "" && !/^bakınız/iu.test(t) && !/m[ae]k\.?$/u.test(t); };
+/** Öğrenim kodları (VEYA), şartlar (VE) ve bilgi notları; sözlük yüklenmeden bilgi notu ayrılamaz, şartlarda kalır */
+export function kodGrubu(nitelik: string[], soz?: Record<string, string>) {
+  const diger = nitelik.filter((n) => !ogrenimKodu(n));
+  return { ogrenim: nitelik.filter(ogrenimKodu), sart: diger.filter((n) => !bilgiNotu(soz?.[n])), bilgi: diger.filter((n) => bilgiNotu(soz?.[n])) };
+}
 /** O dönemin sözlüğünde açıklamasında “YDS” geçen kodlar; kod anlamı asla sabit yazılmaz, her dönem metinden türetilir */
 export function ydsKodlari(soz: Sozluk, donem: string): Set<string> {
   return new Set(Object.entries(soz[donem] ?? {}).filter(([, t]) => /\bYDS\b/.test(t)).map(([k]) => k));
@@ -193,4 +201,4 @@ export function puanDurumu(k: Kadro, aday: number | null): PuanDurumu | null {
   return { durum: aday >= esik ? "ustunde" : "altinda", fark: Math.abs(aday - esik), esik };
 }
 /** Durumun her yerde aynı metni */
-export const DURUM_METNI = { ustunde: "Puanınız tabanın üstünde", altinda: "Puanınız tabanın altında" } as const;
+export const DURUM_METNI = { ustunde: "Puanınız tabana eşit ya da üstünde", altinda: "Puanınız tabanın altında" } as const;
