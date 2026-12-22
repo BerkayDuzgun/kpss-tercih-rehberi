@@ -280,6 +280,8 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
   const tum = gelen?.s === seviye ? gelen.veri : null;
   const veri = useMemo(() => tum?.filter((k) => k.donem === d.donem) ?? null, [tum, d.donem]);
   const fd = useDeferredValue(d);
+  /** “Ankara memur” yazan aday çoğu zaman statüyü (istihdam şekli) kasteder; arama ise unvana bakar */
+  const memurAranan = sade(d.q).split(" ").includes("memur") && !d.ist.includes("MEMUR");
   const yds = useMemo(() => (sozluk ? ydsKodlari(sozluk, fd.donem) : null), [sozluk, fd.donem]);
 
   const aktif = useMemo<Kural[]>(() => {
@@ -395,14 +397,14 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
           <div data-ozet className="yazdirma min-h-[168px] self-end rounded-lg bg-marka-2 p-3.5 ring-1 ring-marka-cizgi sm:min-h-[156px] md:min-h-[180px] md:p-5 lg:min-h-[232px]" aria-live="polite" aria-atomic="true">
             {veri ? aday !== null ? <Fragment key="puanli">
               <p className="flex flex-wrap items-baseline gap-x-3"><b data-ustunde className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={ustunde} /></b>
-                <span className="text-sm leading-snug sm:text-base md:text-lg">kadro satırında {d.donem === ACIK ? "geçen dönem tabanının" : `${donemAdi(SONUC)} en düşük puanının`} <b>üstündesiniz</b></span></p>
+                <span className="text-sm leading-snug sm:text-base md:text-lg">kadro kodunda {d.donem === ACIK ? "geçen dönem tabanının" : `${donemAdi(SONUC)} en düşük puanının`} <b>üstündesiniz</b></span></p>
               <Dagilim t={dagilim} />
               {/* Kod seçilmeden sayı, bölümünüzün aranmadığı kadroları da sayar; ilk kez gelen aday bunu bilmiyor */}
               {!d.kod.length && !d.yalniz && <button className="-mb-2 mt-1 inline-flex min-h-11 items-center text-left text-sm text-marka-metin underline decoration-bronz-marka underline-offset-4 md:text-base" onClick={() => setSorgu(true)}>Bölüm şartına göre süzün (nitelik kodu)</button>}
               <p className="mt-2 hidden text-sm text-marka-soluk sm:block">Filtrelerinize uyan <b className="font-mono text-marka-metin"><Sayac n={havuz.length} /></b> satır · <b className="font-mono text-marka-metin"><Sayac n={toplamKadro} /></b> kadro</p>
             </Fragment> : <Fragment key="puansiz">
               <p className="flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl"><Sayac n={havuz.length} /></b>
-                <span className="text-base md:text-lg">kadro satırı · <b className="font-mono"><Sayac n={toplamKadro} /></b> kadro</span></p>
+                <span className="text-base md:text-lg">kadro kodu · <b className="font-mono"><Sayac n={toplamKadro} /></b> kadro</span></p>
               <p className="mt-2 text-sm text-marka-soluk">Puanınızı yazınca bunların kaçında tabanın üstünde olduğunuz burada görünür.</p>
             </Fragment> : <>
               <p className="flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl" aria-hidden>…</b>
@@ -417,8 +419,9 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
         <div className="mx-auto max-w-7xl px-4 py-2">
           <label className="relative block"><span className="sr-only">Kurum, unvan, il veya kod ara</span>
             <Search size={20} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
-            <input ref={aramaRef} className="alan min-h-12 bg-zemin pr-12 pl-10 text-base" type="search" enterKeyHint="search" placeholder="Kurum, unvan, il veya kadro kodu" value={d.q}
-              onChange={(e) => guncelle({ q: e.target.value })} />
+            <input ref={aramaRef} className="alan min-h-12 bg-zemin pr-12 pl-10 text-base" type="search" enterKeyHint="search" placeholder="Kurum, unvan, il, kadro/nitelik kodu" value={d.q}
+              onChange={(e) => guncelle({ q: e.target.value })}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.currentTarget.blur(); sonucaGit(); } }} />
             <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-cizgi-koyu bg-kart px-1.5 font-mono text-xs text-soluk md:block" aria-hidden>/</kbd>
           </label>
           {/* "Puanıma uygun" hızlı süzgeç düğmesinde görünür; burada yinelenmez, böylece kayıtlı puanla açılışta bant kaymaz */}
@@ -465,8 +468,8 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
             <p className="text-base"><b data-sonuc className="font-mono text-lg">{veri ? sayi(sonuc.length) : "…"}</b> sonuç{/* Geniş ekranda açıklamanın yeri hep ayrılır: kayıtlı puanla açılışta sıralama düğmeleri kaymaz */}
               <span className={d.uygun && aday !== null ? "text-soluk" : "hidden sm:invisible sm:inline"} aria-hidden={!(d.uygun && aday !== null)}>{/* Üstteki sayaçla aynı sayılar: liste = tabanın üstünde olunanlar + karşılaştırılacak puanı olmayanlar */}
                 {(() => { const acik = d.uygun && aday !== null; // kapalıyken aynı biçimde görünmez yer tutucu: puan yazılınca satır kaymaz
-                  return <>: <b className="font-mono font-semibold text-zumrut-koyu">{acik ? sayi(dagilim.ust) : "000"}</b> kadroda tabanın üstündesiniz{(!acik || dagilim.yok > 0) && <>, <b className="font-mono font-semibold">{acik ? sayi(dagilim.yok) : "000"}</b> kadronun geçen dönem puanı yok</>}</>; })()}</span>
-              {d.uygun && aday !== null && dagilim.alt > 0 && <>{" "}<button className="-my-2 inline-flex min-h-11 items-center text-sm text-lacivert underline underline-offset-4" onClick={() => guncelle({ uygun: false })}>Tabanı puanınızdan yüksek {sayi(dagilim.alt)} kadroyu da gösterin</button></>}</p>
+                  return <>: <b className="font-mono font-semibold text-zumrut-koyu">{acik ? sayi(dagilim.ust) : "000"}</b> kadro kodunda tabanın üstündesiniz{(!acik || dagilim.yok > 0) && <>, <b className="font-mono font-semibold">{acik ? sayi(dagilim.yok) : "000"}</b> kadro kodunun geçen dönem puanı yok</>}</>; })()}</span>
+              {d.uygun && aday !== null && dagilim.alt > 0 && <>{" "}<button className="-my-2 inline-flex min-h-11 items-center text-sm text-lacivert underline underline-offset-4" onClick={() => guncelle({ uygun: false })}>Tabanı puanınızdan yüksek {sayi(dagilim.alt)} kadro kodu gizlendi; tümünü gösterin</button></>}</p>
             <div className="flex w-full gap-1.5 sm:w-auto">
               <select aria-label="Sıralama ölçütü" className="min-h-11 min-w-0 flex-1 rounded-md border bg-kart px-2 text-base sm:flex-none" value={d.sira}
                 onChange={(e) => { const s = e.target.value as SiraAnahtari; guncelle({ sira: s, yon: varsayilanYon(s) }); }}>
@@ -476,6 +479,9 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
                 {d.yon === "artan" ? <ArrowUp size={16} aria-hidden /> : <ArrowDown size={16} aria-hidden />}<span className="text-xs">{yonEtiketi}</span></button>
             </div>
           </div>
+          {memurAranan && <p role="note" className="mb-3 mt-1 border-l-2 border-kehribar bg-kehribar-zemin p-3 text-sm">
+            Aramadaki “memur” sözcüğü yalnızca <b>unvanda</b> aranır; unvanında “memur” geçen kadroların bir kısmı sözleşmelidir. Kadronun statüsü “istihdam şekli”dir.{" "}
+            <button className="-my-3 min-h-11 font-semibold text-lacivert underline underline-offset-4" onClick={() => { guncelle({ q: d.q.split(/\s+/).filter((w) => sade(w) !== "memur").join(" "), ist: ["MEMUR"] }); sonucaGit(); }}>İstihdam şekli Memur olan kadroları gösterin</button></p>}
           {hata && !veri && <div role="alert" className="yuzey p-5"><p className="mb-3">Kadro verisi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>
             <button className="dg-ana" onClick={() => { setHata(false); setDeneme((n) => n + 1); }}>Yeniden deneyin</button></div>}
           {!veri && !hata && <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2" aria-hidden>{Array.from({ length: 6 }, (_, i) => <li key={i} className="yuzey h-52 motion-safe:animate-pulse" />)}</ul>}

@@ -59,10 +59,11 @@ export function KadroKarti({ k, aday, listede, listeDolu, ac, soz }: { k: Kadro;
             <h3><button className="-mx-1 flex min-h-11 items-center px-1 text-left text-[17px] leading-snug font-semibold text-lacivert hover:underline sm:text-lg"
               onClick={(e) => { e.stopPropagation(); ac(); }} aria-haspopup="dialog">{okunur(k.unvan)}</button></h3>
             <p className="line-clamp-2 text-sm leading-snug text-metin">{okunur(k.kurum)}</p>
-            <p className="mt-1 text-sm text-soluk">{yer(k)} · {okunur(kisaIst(k.istihdam))}</p>
+            <p className="mt-1 text-sm text-soluk">{yer(k)} · <span className="sr-only">İstihdam şekli: </span>{okunur(kisaIst(k.istihdam))}</p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="etiket whitespace-nowrap">{k.donem === ACIK ? `${SONUC.replace("-", "/")} taban` : "En düşük"}</p>
+            {/* Açık dönem kartında puan önceki dönemindir: ilk kez gelen aday “2026/1 taban”ı bu dönemin tabanı sanıyordu */}
+            <p className="etiket leading-tight">{k.donem === ACIK ? <>Geçen dönem<br />{SONUC.replace("-", "/")} tabanı</> : "En düşük"}</p>
             {k.donem === ACIK && !k.ref
               ? <p className="mt-0.5 max-w-24 text-xs text-soluk">Geçen dönem puanı yok</p>
               : a.min === null ? <p className="mt-0.5 text-xs text-soluk">Yerleşen yok</p>

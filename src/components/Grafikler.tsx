@@ -101,7 +101,7 @@ export function DurumIsareti({ k, aday, kisa }: { k: Kadro; aday: number | null;
     <span className="durum" data-durum={d.durum}>
       <Ikon size={16} aria-hidden className="shrink-0" />
       <span className={kisa ? "sr-only" : undefined}>{DURUM_METNI[d.durum]}</span>
-      <span className="font-mono font-semibold tabular-nums">{d.durum === "ustunde" ? "+" : "−"}{fark(d.fark)}<span className="sr-only"> puan</span></span>
+      <span className="font-mono font-semibold whitespace-nowrap tabular-nums">{d.durum === "ustunde" ? "+" : "−"}{fark(d.fark)}<span className="sr-only"> puan</span></span>
     </span>
   );
 }

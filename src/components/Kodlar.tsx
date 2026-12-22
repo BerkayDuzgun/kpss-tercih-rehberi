@@ -27,7 +27,7 @@ export function kodTuru(kod: string, metin?: string | null) {
     : b === "1" ? "Cinsiyet şartı" : "Ek nitelik (belge, sertifika, sürücü belgesi, yabancı dil vb.)";
 }
 
-function KodAciklama({ kod, donem, sozluk }: { kod: string; donem: string; sozluk: Sozluk | null }) {
+function KodAciklama({ kod, donem, sozluk, kapat }: { kod: string; donem: string; sozluk: Sozluk | null; kapat: () => void }) {
   const { secili, degistir } = useKodSecimi();
   const var_ = secili.includes(kod);
   const metin = sozluk?.[donem]?.[kod];
@@ -36,7 +36,7 @@ function KodAciklama({ kod, donem, sozluk }: { kod: string; donem: string; sozlu
       <p className="etiket">{kodTuru(kod, metin)} · {donemAdi(donem)}</p>
       <p className="mt-2 text-base leading-relaxed">{sozluk ? metin ?? "Bu kodun açıklaması sitedeki listede bulunamadı; tercih kılavuzunu kontrol edin." : "Yükleniyor…"}</p>
       {metin?.startsWith("Bakınız") && <p className="mt-2 text-sm text-soluk">Şartın tam metni ÖSYM tercih kılavuzunun “Başvurma Özel Şartları” bölümündedir.</p>}
-      <button className={`${var_ ? "dg-sade" : "dg-bronz"} mt-4 w-full`} onClick={() => degistir(kod)}>
+      <button className={`${var_ ? "dg-sade" : "dg-bronz"} mt-4 w-full`} onClick={() => { degistir(kod); if (!var_) kapat(); /* eklenince pencere kapanır: arkadaki “… kodla … göster” düğmesi görünür */ }}>
         {var_ ? <><Check size={18} aria-hidden />Filtrede · çıkarmak için dokunun</> : <><Plus size={18} aria-hidden />{kod} kodunu filtreye ekleyin</>}</button>
     </div>
   );
@@ -51,7 +51,7 @@ export function KodRozeti({ kod, donem }: { kod: string; donem: string }) {
     <>
       <button type="button" className="kod" data-secili={secili.includes(kod)} onClick={(e) => { e.stopPropagation(); setAcik(true); }}
         aria-label={`${kod} nitelik kodunun açıklaması`}>{kod}</button>
-      {acik && <Pencere baslik={`Nitelik kodu ${kod}`} kapat={() => setAcik(false)}><KodAciklama kod={kod} donem={donem} sozluk={sozluk} /></Pencere>}
+      {acik && <Pencere baslik={`Nitelik kodu ${kod}`} kapat={() => setAcik(false)}><KodAciklama kod={kod} donem={donem} sozluk={sozluk} kapat={() => setAcik(false)} /></Pencere>}
     </>
   );
 }
