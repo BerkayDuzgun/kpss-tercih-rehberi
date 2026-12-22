@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { Kayit } from "@/lib/store";
-import { ACIK, SEVIYE, SEVIYELER, donemAdi, puan, tarih, okunur, yer, type Kadro, type Seviye } from "@/lib/veri";
+import { ACIK, SEVIYE, SEVIYELER, SONUC, donemAdi, puan, tarih, okunur, yer, type Kadro, type Seviye } from "@/lib/veri";
 import { BrandLogo } from "./BrandLogo";
 
 const abone = () => () => {};
@@ -11,8 +11,8 @@ const useBugun = () => useSyncExternalStore(abone, () => tarih(new Date()), () =
 const hucre = "border border-black px-1.5 py-1 text-left align-top";
 
 /** Yalnızca yazdırmada görünen sade, resmî kılavuz düzeninde tercih tablosu */
-export function TercihYazdir({ liste, harita, puanlar }: {
-  liste: Kayit[]; harita: Map<string, Kadro> | null; puanlar: Partial<Record<Seviye, number>>;
+export function TercihYazdir({ liste, harita, puanlar, veriTarihi }: {
+  liste: Kayit[]; harita: Map<string, Kadro> | null; puanlar: Partial<Record<Seviye, number>>; veriTarihi: string;
 }) {
   const bugun = useBugun();
   const turler = SEVIYELER.filter((s) => liste.some((x) => x.s === s));
@@ -38,7 +38,9 @@ export function TercihYazdir({ liste, harita, puanlar }: {
             <th scope="col" className={hucre}>Kurum</th>
             <th scope="col" className={hucre}>Kadro Unvanı</th>
             <th scope="col" className={hucre}>İl/İlçe</th>
+            <th scope="col" className={`${hucre} w-[7em]`}>Nitelik Kodları</th>
             <th scope="col" className={`${hucre} w-[4.5em]`}>Puan Türü</th>
+            <th scope="col" className={`${hucre} w-[6.5em]`}>{donemAdi(SONUC).replace("KPSS-", "")} en düşük</th>
           </tr>
         </thead>
         <tbody>
@@ -52,13 +54,16 @@ export function TercihYazdir({ liste, harita, puanlar }: {
                   <td className={hucre}>{okunur(k.kurum)}</td>
                   <td className={hucre}>{okunur(k.unvan)}</td>
                   <td className={hucre}>{yer(k)}</td>
-                </> : <td className={hucre} colSpan={3}>Güncel {donemAdi(ACIK)} tablolarında bulunamadı.</td>}
+                  <td className={`${hucre} font-mono`}>{k.nitelik.join(", ")}</td>
+                </> : <td className={hucre} colSpan={4}>Güncel {donemAdi(ACIK)} tablolarında bulunamadı.</td>}
                 <td className={hucre}>{SEVIYE[x.s].puan}</td>
+                <td className={`${hucre} text-right whitespace-nowrap`}>{!k?.ref ? "—" : k.ref.min === null ? "yerleşen yok" : `${k.ref.yaklasik ? "≈" : ""}${puan(k.ref.min)}`}</td>
               </tr>);
           })}
         </tbody>
       </table>
-      <p className="mt-3 text-[8pt]">Taslaktır. Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır.</p>
+      <p className="mt-3 text-[8pt]">Kaynak: ÖSYM {donemAdi(ACIK)} tercih kılavuzu kadro tabloları; en düşük puan, {donemAdi(SONUC)} yerleştirme sonuçlarında aynı kurum, unvan, il ve bölüm kodlu kadronundur (≈: yalnızca kurum, unvan ve il eşleşti) ve garanti değildir.{veriTarihi && ` Veri güncellemesi: ${veriTarihi}.`}</p>
+      <p className="mt-1 text-[8pt]">Taslaktır. Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır. Kadro Yolu ÖSYM&apos;nin resmî sitesi değildir.</p>
     </div>
   );
 }

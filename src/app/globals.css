@@ -143,6 +143,7 @@ header.bg-marka { padding-top: env(safe-area-inset-top); }
 body > footer { padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right)) !important; }
 header.bg-marka, nav[aria-label="Alt menü"], dialog { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right) !important; }
 dialog.genis { --guvenli-ust: env(safe-area-inset-top); }
+@page { size: A4; margin: 14mm 12mm; }
 @media print {
   .yazdirma { display: none !important; }
   :root { --zemin: #fff; --kart: #fff; --kart-2: #fff; --cizgi: #999; --metin: #000; --lacivert: #102438; color-scheme: light; }

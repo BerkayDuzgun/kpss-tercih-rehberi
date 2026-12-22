@@ -1,9 +1,9 @@
 "use client";
-import { ArrowDown, ArrowUp, Copy, MessageCircle, Printer, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Link2, MessageCircle, Printer, Trash2 } from "lucide-react";
 import { YenidenDene } from "./YenidenDene";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { TERCIH_SINIRI, listeDegistir, tasi, useListe, useListeKaybi, usePuanlar, yaz, type Kayit } from "@/lib/store";
+import { TERCIH_SINIRI, koddanListe, listeDegistir, tasi, useListe, useListeKaybi, usePuanlar, yaz, type Kayit } from "@/lib/store";
 import { ACIK, SEVIYE, SONUC, donemAdi, kadrolar, puan, sayi, okunur, yer, type Kadro, type Seviye } from "@/lib/veri";
 import { DurumIsareti } from "./Grafikler";
 import { TercihYazdir } from "./TercihYazdir";
@@ -43,12 +43,65 @@ function Dagilim({ baslik, satir }: { baslik: string; satir: [string, number][] 
   );
 }
 
-export function TercihListesi() {
+/** Paylaşım bağlantısı yalnızca kadro kodlarını taşır (puan, cihaz bilgisi ya da kişisel veri yok) */
+const PARAM = "l";
+const paylasimAdresi = (l: Kayit[]) => `${location.origin}${location.pathname}?${PARAM}=${l.map((x) => x.kod).join(".")}`;
+
+/** Bağlantıyla açılan liste: salt okunur gösterilir; kullanıcı isterse kendi taslağına alır */
+function PaylasilanListe({ kayitlar, benim, kapat }: { kayitlar: Kayit[]; benim: number; kapat: () => void }) {
+  const { harita, hata } = useCozum(kayitlar);
+  const al = () => {
+    if (benim && !window.confirm(`Bu liste, cihazınızdaki ${benim} tercihlik taslağın yerine geçsin mi?`)) return;
+    yaz("liste", kayitlar); kapat();
+  };
+  return (
+    <section aria-labelledby="paylasilan" className="mt-4">
+      <div className="yuzey border-l-4 border-l-bronz p-4">
+        <h2 id="paylasilan" className="text-lg font-semibold text-lacivert">Size paylaşılan liste: {kayitlar.length} tercih</h2>
+        <p className="mt-1 text-sm text-soluk">Bağlantı yalnızca kadro kodlarını taşır. Liste siz kaydetmedikçe bu cihaza yazılmaz.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className="dg-ana" onClick={al}>Taslağıma kaydet</button>
+          <button className="dg-sade" onClick={kapat}>{benim ? "Kendi taslağıma dön" : "Kapat"}</button>
+        </div>
+      </div>
+      {hata && <div role="alert" className="yuzey mt-3 p-3 text-sm"><p>Kadro bilgileri yüklenemedi.</p><YenidenDene /></div>}
+      <ol className="mt-3 grid gap-2">
+        {kayitlar.map((x, i) => {
+          const k = harita?.get(x.kod);
+          return (
+            <li key={x.kod} className="yuzey grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 p-3">
+              <span className="flex size-9 items-center justify-center rounded-md bg-ana font-mono font-semibold text-ana-metin"><span className="sr-only">Sıra </span>{i + 1}</span>
+              <div className="min-w-0 text-sm">
+                {k ? <><p className="font-semibold text-lacivert">{okunur(k.unvan)}</p><p className="text-soluk">{okunur(k.kurum)} · {yer(k)}</p></>
+                  : <p className="text-soluk">{harita ? `Güncel ${donemAdi(ACIK)} tablolarında bulunamadı.` : "Yükleniyor…"}</p>}
+                <p className="mt-0.5 font-mono text-xs">{x.kod} · {SEVIYE[x.s].puan}{k?.ref ? ` · ${ONCEKI} ${k.ref.min === null ? "yerleşen yok" : `${k.ref.yaklasik ? "≈" : ""}${puan(k.ref.min)}`}` : ""}</p>
+              </div>
+            </li>);
+        })}
+      </ol>
+    </section>
+  );
+}
+
+export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
   const liste = useListe(), puanlar = usePuanlar(), kayip = useListeKaybi();
   const kayipNotu = kayip !== 0 && <p role="status" className="yuzey mt-4 border-l-4 border-l-kehribar p-3 text-sm">
     {kayip < 0 ? "Bu cihazdaki kayıtlı tercih listeniz okunamadı (kayıt bozulmuş). Yeni bir liste başlatabilirsiniz." : `Kayıtlı listenizdeki ${kayip} kayıt okunamadı ve listeden çıkarıldı.`}</p>;
   const { harita, hata } = useCozum(liste);
   const [durum, setDurum] = useState("");
+  const [paylasim, setPaylasim] = useState<Kayit[] | null>(null);
+  useEffect(() => {
+    const l = koddanListe(new URLSearchParams(location.search).get(PARAM));
+    if (l.length) setPaylasim(l);
+  }, []);
+  const paylasimKapat = () => { history.replaceState(history.state, "", location.pathname); setPaylasim(null); };
+  const baglantiKopyala = async () => {
+    const u = paylasimAdresi(liste);
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title: "KPSS tercih taslağım", url: u }); return; }
+      await navigator.clipboard.writeText(u); setDurum("Paylaşım bağlantısı panoya kopyalandı. Bağlantı yalnızca kadro kodlarını içerir.");
+    } catch (e) { if ((e as Error)?.name !== "AbortError") setDurum("Tarayıcı kopyalamaya izin vermedi."); }
+  };
   const [kopyalandi, setKopyalandi] = useState(false);
   const zaman = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(zaman.current), []);
@@ -66,7 +119,7 @@ export function TercihListesi() {
   const metin = [`KPSS tercih taslağım (${donemAdi(ACIK)})`, ...liste.map((x, i) => {
     const k = harita?.get(x.kod);
     return k ? `${i + 1}. ${k.kod} – ${okunur(k.unvan)}, ${okunur(k.kurum)} (${yer(k)}) [${SEVIYE[k.seviye].puan}]` : `${i + 1}. ${x.kod}`;
-  }), "Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi'nden yapılır."].join("\n");
+  }), ...(liste.length && typeof location !== "undefined" ? [`Listeyi açmak için: ${paylasimAdresi(liste)}`] : []), "Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi'nden yapılır."].join("\n");
   const tasiDuyur = (i: number, j: number) => {
     if (j < 0 || j >= liste.length || i === j) return;
     tasi(i, j); setDurum(`${i + 1}. tercih ${j + 1}. sıraya taşındı.`);
@@ -90,6 +143,7 @@ export function TercihListesi() {
     } catch { setDurum("Tarayıcı kopyalamaya izin vermedi."); }
   };
 
+  if (paylasim) return <PaylasilanListe kayitlar={paylasim} benim={liste.length} kapat={paylasimKapat} />;
   if (!liste.length) return (<>
     {kayipNotu}
     <div className="yuzey mt-6 p-5">
@@ -107,6 +161,7 @@ export function TercihListesi() {
           <button className="dg-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />Yazdır / PDF</button>
           <a className="dg-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
           <button className="dg-sade" onClick={kopyala}><Copy size={18} aria-hidden />{kopyalandi ? "Kopyalandı" : "Kopyala"}</button>
+          <button className="dg-sade" onClick={baglantiKopyala}><Link2 size={18} aria-hidden />Bağlantıyla paylaş</button>
           <button className="dg-sade" onClick={() => window.confirm("Taslaktaki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>
         </div>
         <p aria-live="polite" className="mt-1 min-h-5 text-sm text-zumrut-koyu">{durum}</p>
@@ -180,7 +235,7 @@ export function TercihListesi() {
         {new Set(bulunan.map((k) => k.seviye)).size > 1 && <p className="yuzey mt-4 border-l-4 border-l-bronz p-3 text-sm">Listenizde farklı öğrenim düzeylerinden kadrolar var. Her kadro için o düzeyin öğrenim şartını taşımanız ve ilgili puan türünden (P3, P93 veya P94) geçerli puanınızın olması gerekir.</p>}
         <p className="mt-4 max-w-prose text-sm text-soluk">Bu bir taslaktır. Her kadronun nitelik kodlarını karşıladığınızı kontrol edin; aranan niteliklere sahip olmayan adayların yerleşseler bile ataması yapılmaz. Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır.</p>
       </div>
-      <TercihYazdir liste={liste} harita={harita} puanlar={puanlar} />
+      <TercihYazdir liste={liste} harita={harita} puanlar={puanlar} veriTarihi={veriTarihi} />
     </>
   );
 }

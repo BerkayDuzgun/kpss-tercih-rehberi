@@ -18,6 +18,11 @@ const GECERLI: Record<string, (x: unknown) => boolean> = {
 };
 /** Kadro kodunun ilk hanesi tabloyu gösterir: 1 ortaöğretim, 2 ön lisans, 3 lisans (ÖSYM Tablo-1/2/3) */
 const KOD_DUZEY: Record<string, Seviye> = { "1": "ortaogretim", "2": "onlisans", "3": "lisans" };
+/** Paylaşılan bağlantıdaki kod listesini (“302010101.202010822”) kayda çevirir; geçersiz kodlar atlanır */
+export function koddanListe(ham: string | null): Kayit[] {
+  const g = new Set<string>();
+  return (ham ?? "").split(/[.,\s]+/).filter((k) => /^[123]\d{8}$/.test(k) && !g.has(k) && !!g.add(k)).slice(0, TERCIH_SINIRI).map((kod) => ({ kod, s: KOD_DUZEY[kod[0]!]! }));
+}
 /** Kayıtlı liste okunurken kaybolan kayıt: -1 hiç okunamadı, n > 0 ayıklanan kayıt sayısı. Kullanıcıya açıklanır */
 let listeKaybi = 0;
 /** Tekrarlanan kodları ayıklar ve listeyi sınırda keser */
