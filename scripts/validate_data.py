@@ -48,6 +48,11 @@ for ad, esik in ESIK.items():
             or x["min"] is not None and not 50 <= x["min"] <= x["max"] <= 100]
     kontrol(puanli and not kotu, f"{ad}: puanlar 50-100 arasında ve tutarlı {kotu[:5]}")
 kontrol(len({(x["donem"], x["kod"]) for x in hepsi}) == len(hepsi), "kadro kodları tekil")
+# Kadro PDF'inde tek satırlık hücreye sığmayan kurum adı kesik basılabiliyor ("TAPU VE KADASTRO GENEL");
+# tamamlanmamış kesik ad, başka bir kurum adının sözcük öneki olur ya da bağlaç/"GENEL" ile biter.
+kurumlar = {x["kurum"] for x in hepsi}
+kesik = sorted(a for a in kurumlar if a.split()[-1] in ("GENEL", "VE", "İLE") or any(b.startswith(a + " ") for b in kurumlar))
+kontrol(not kesik, f"kurum adlarında kesik ad yok {kesik[:5]}")
 # Geçmiş dönem (yalnızca sonuç dosyası): 2025/2 en küçük / en büyük puanlar
 for ad in ESIK:
     g = oku(f"onceki_{ad}.json")
