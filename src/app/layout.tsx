@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: SITE.name,
   description: "KPSS kadro, nitelik kodu ve önceki dönem yerleştirme puanı sorgulama aracı.",
   applicationName: SITE.name, appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" }, formatDetection: { telephone: false },
-  icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }], apple: `${SITE.base}/apple-touch-icon.png` },
+  icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }, { url: `${SITE.base}/favicon-48.png`, sizes: "48x48", type: "image/png" }, { url: `${SITE.base}/favicon.ico`, sizes: "16x16 32x32 48x48" }], apple: `${SITE.base}/apple-touch-icon.png` },
   ...(REKLAM_ETKIN ? { other: { "google-adsense-account": REKLAM_ISTEMCI } } : {}),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#102438" };
