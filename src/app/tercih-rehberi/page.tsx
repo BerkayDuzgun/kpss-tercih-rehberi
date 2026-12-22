@@ -13,6 +13,10 @@ const KILAVUZ = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavu
 const TABLO3 = "https://dokuman.osym.gov.tr/web/2026/12/tablo-3-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-9h81io-16151244.pdf";
 const NITELIK = "https://dokuman.osym.gov.tr/web/2026/12/lisans-mezunlari-cin-nitelik-kodlari-yas7q7-16152004.pdf";
 const OZEL = "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf";
+const TABLO = {
+  "2026-1": ["https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/tablo1_t1d03072026.pdf", "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/tablo2_t1d03062026.pdf", "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/tablo3_t1d03072026.pdf"],
+  "2026-2": ["https://dokuman.osym.gov.tr/web/2026/12/tablo-1ortaogretim-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-wc0ydr-16151005.pdf", "https://dokuman.osym.gov.tr/web/2026/12/tablo-2on-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-mbv6da-16151005.pdf", TABLO3],
+} as const;
 const PUANLAR = "https://dokuman.osym.gov.tr/web/2026/7/kpss-20261-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-lsans-24q42vum.pdf";
 const K = "KPSS-2026/1 Tercih Kılavuzu (ÖSYM, Temmuz 2026)";
 
@@ -76,9 +80,9 @@ const SORULAR: { id: string; soru: string; yanit: string; govde: ReactNode }[] =
     yanit: "Sitemizdeki taban, ÖSYM'nin yerleştirme sonuçlarında her kadro için açıkladığı “En Küçük Puan”dır: o dönem o kadroya yerleşen adayların en düşük puanı. Kadroya kimse yerleşmediyse ÖSYM listesinde puan yerine “--” yazar ve sitemizde “yerleşen yok” görünür. Açık dönemdeki bir kadronun önceki dönemde karşılığı bulunamazsa “—” gösterilir.",
     govde: <>
       <p>ÖSYM&apos;nin yerleştirme sonuçları listesinde her kadro için kontenjan sayısı, yerleşen aday sayısı, boş kalan kontenjan sayısı, en küçük puan ve en büyük puan yer alır. Örneğin KPSS-2026/1 lisans listesinde 301017843 kodlu Yükseköğretim Kurulu Başkanlığı Bilgisayar İşletmeni kadrosunda kontenjan 1, yerleşen 0 ve boş kalan 1&apos;dir; en küçük ve en büyük puan sütunlarında “--” yazar (PDF s. 14).</p>
-      <p>Taban bir baraj değildir; o dönem tercih eden adaylara göre oluşmuş bir sonuçtur. Kılavuza göre yüksek puan almak tek başına yerleştirme hakkı vermez (Bölüm 7). Aynı puanı alan adaylar arasında önce mezun olmuş olana, mezuniyet tarihi de aynıysa yaşı büyük olana öncelik tanınır (madde 4.2).</p>
-      <p>Kadro kodları her dönemin tablosunda yeniden verilir (KPSS-2026/1 kodları 301, KPSS-2026/2 kodları 302 ile başlar). Bu yüzden açık dönem kadrosunun tabanını, önceki dönemde aynı kurum, unvan, il ve bölüm kodlarıyla açılan kadrodan buluruz; yöntem <Link href="/hakkinda/">Hakkında sayfasında</Link> anlatılır. “≈” işareti yalnızca kurum, unvan ve ilin eşleştiğini gösterir.</p>
-      <Kaynak><Dis href={PUANLAR}>KPSS-2026/1 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar, lisans (ÖSYM, Temmuz 2026)</Dis>, PDF s. 1 ve 14; <Dis href={KILAVUZ}>{K}</Dis>, s. 4 (madde 4.2) ve s. 5 (Bölüm 7).</Kaynak>
+      <p>Kılavuza göre “KPSS&apos;de yüksek puan almak, bu kılavuzda yer alan kadro ve pozisyonlara yerleştirmede tek başına bir hak teşkil etmeyecektir.” (Bölüm 7). Bizim yorumumuz: taban bir baraj değil, o dönem tercih eden adaylara göre oluşmuş bir sonuçtur. Aynı puanı alan adaylar arasında önce mezun olmuş olana, mezuniyet tarihi de aynıysa yaşı büyük olana öncelik tanınır (madde 4.2).</p>
+      <p>Kadro kodları her dönemin tablosunda yeniden verilir. Kodun ilk hanesi tabloyu, sonraki iki hanesi dönemi gösterir: ortaöğretimde (Tablo-1) KPSS-2026/1 kodları 101, KPSS-2026/2 kodları 102; ön lisansta (Tablo-2) 201 ve 202; lisansta (Tablo-3) 301 ve 302 ile başlar. Bu yüzden açık dönem kadrosunun tabanını, önceki dönemde aynı kurum, unvan, il ve bölüm kodlarıyla açılan kadrodan buluruz; yöntem <Link href="/hakkinda/">Hakkında sayfasında</Link> anlatılır. “≈” işareti yalnızca kurum, unvan ve ilin eşleştiğini gösterir.</p>
+      <Kaynak><Dis href={PUANLAR}>KPSS-2026/1 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar, lisans (ÖSYM, Temmuz 2026)</Dis>, PDF s. 1 ve 14; <Dis href={KILAVUZ}>{K}</Dis>, s. 4 (madde 4.2) ve s. 5 (Bölüm 7); kadro kodları: KPSS-2026/1 Tablo-<Dis href={TABLO["2026-1"][0]}>1</Dis>, <Dis href={TABLO["2026-1"][1]}>2</Dis>, <Dis href={TABLO["2026-1"][2]}>3</Dis> (Temmuz 2026) ve KPSS-2026/2 Tablo-<Dis href={TABLO["2026-2"][0]}>1</Dis>, <Dis href={TABLO["2026-2"][1]}>2</Dis>, <Dis href={TABLO["2026-2"][2]}>3</Dis> (Aralık 2026), her biri PDF s. 1.</Kaynak>
     </>,
   },
   {
