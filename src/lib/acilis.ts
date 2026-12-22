@@ -180,3 +180,6 @@ export const ozelListeler = (): Bag[] => [
   ...[...duzeyler.values()].map((g) => ({ href: `/duzey/${g.slug}/`, ad: `${g.ad} kadroları`, n: g.acik.length })),
   ...[...istihdamlar.values()].map((g) => ({ href: `/istihdam/${g.slug}/`, ad: `${g.ad} (istihdam şekli)`, n: g.acik.length })),
 ];
+/** Grubun açık kadro kodlarının istihdam şekline göre dağılımı; sayfası olan şekiller bağlantılı (unvan sayfaları) */
+export const istihdamDagilimi = (g: Grup): Bag[] => [...g.acik.reduce((m, k) => m.set(k.istihdam, (m.get(k.istihdam) ?? 0) + 1), new Map<string, number>())]
+  .sort((a, b) => b[1] - a[1]).filter(([a]) => istihdamlar.has(slug(a))).map(([a, n]) => ({ href: `/istihdam/${slug(a)}/`, ad: `${okunur(a)} (istihdam şekli)`, n }));

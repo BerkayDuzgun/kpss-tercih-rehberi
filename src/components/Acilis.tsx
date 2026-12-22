@@ -74,9 +74,15 @@ function sonucSatir(r: Kadro | Gecmis, alan: "kurum" | "unvan" | null): string {
 const Satirlar = ({ html }: { html: string[] }) => <ul className="satirlar yuzey" dangerouslySetInnerHTML={{ __html: html.join("") }} />;
 
 const sirala = <T extends { il: string; unvan: string; kod: string }>(l: T[]) => [...l].sort((a, b) => a.il.localeCompare(b.il, "tr") || a.unvan.localeCompare(b.unvan, "tr") || a.kod.localeCompare(b.kod));
+/** Ülke geneli listeler (düzey, istihdam): il sırası ilk satırları tek ile (Adana) yığıyordu; kadro sayısı çok olan önce */
+const adet = (r: Kadro | Gecmis) => ("adet" in r ? r.adet : r.kont);
+const siralaAdet = <T extends Kadro | Gecmis>(l: T[]) => [...l].sort((a, b) => adet(b) - adet(a) || a.il.localeCompare(b.il, "tr") || a.unvan.localeCompare(b.unvan, "tr") || a.kod.localeCompare(b.kod));
 
 /** Kurum, unvan ve nitelik kodu sayfalarının ortak veri bölümü. alan null ise satırda kurum ve unvan birlikte yazılır */
-export function KadroBolumleri({ g, alan, sorgu, satir = SATIR }: { g: Grup; alan: "kurum" | "unvan" | null; sorgu: (s: Seviye, donem: string) => string; satir?: number }) {
+export function KadroBolumleri({ g, alan, sorgu, satir = SATIR, sira = "il" }: { g: Grup; alan: "kurum" | "unvan" | null; sorgu: (s: Seviye, donem: string) => string; satir?: number; sira?: "il" | "adet" }) {
+  const dizi = <T extends Kadro | Gecmis>(l: T[]) => (sira === "adet" ? siralaAdet(l) : sirala(l));
+  // Gösterilen ilk satırların hangi sırayla seçildiği: tek ilin listesinde il sırası anlamsız, unvan sırasıdır
+  const sirasi = (l: { il: string }[]) => sira === "adet" ? "kadro sayısı en çok olan" : `${alan === null && l.every((k) => k.il === l[0]!.il) ? "unvan" : "il"} sırasıyla`;
   const ozetler = donemOzetleri(g);
   const gecmis: (Kadro | Gecmis)[] = g.sonuc.length ? g.sonuc : g.onceki;
   const gecmisDonem = gecmis[0]?.donem;
@@ -95,14 +101,14 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR }: { g: Grup; ala
         <h2 className="text-xl font-semibold text-lacivert">Açık KPSS-2026/2 kadroları</h2>
         <p className="mt-1 text-sm text-soluk">Taban, önceki dönemde aynı bölüm kodlarıyla açılan karşılık kadronun en düşük yerleştirme puanıdır. “≈” yalnızca kurum, unvan ve ilin eşleştiğini, “—” karşılık bulunmadığını gösterir. Puanlar garanti değildir.</p>
         {SEVIYELER.map((s) => {
-          const l = sirala(g.acik.filter((k) => k.seviye === s));
+          const l = dizi(g.acik.filter((k) => k.seviye === s));
           if (!l.length) return null;
           return (
             <div key={s} className="mt-4">
               <h3 className="font-semibold">{SEVIYE[s].ad} (KPSS{SEVIYE[s].puan}) <span className="text-sm font-normal text-soluk">{sayi(l.length)} kadro kodu</span></h3>
               <Satirlar html={l.slice(0, sinir).map((k) => acikSatir(k, alan))} />
-              <p className="mt-2"><Link href={sorgu(s, ACIK)} prefetch={false} className="dg-sade">{l.length > sinir ? `${sayi(l.length)} kadronun tümünü aramada göster` : "Aramada süzün ve karşılaştırın"}</Link>
-                {l.length > sinir && <span className="ml-2 text-sm text-soluk">Burada {alan === null && g.acik.every((k) => k.il === g.acik[0]!.il) ? "unvan" : "il"} sırasıyla ilk {sinir} kadro var.</span>}</p>
+              <p className="mt-2"><Link href={sorgu(s, ACIK)} prefetch={false} className="dg-sade">{l.length > sinir ? `${sayi(l.length)} kadro kodunun tümünü aramada göster` : "Aramada süzün ve karşılaştırın"}</Link>
+                {l.length > sinir && <span className="ml-2 text-sm text-soluk">Burada {sirasi(l)} ilk {sinir} kadro kodu var.</span>}</p>
             </div>);
         })}
       </section>}
@@ -117,13 +123,13 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR }: { g: Grup; ala
           </table>
         </div>
         {SEVIYELER.map((s) => {
-          const l = sirala(gecmis.filter((k) => k.seviye === s));
+          const l = dizi(gecmis.filter((k) => k.seviye === s));
           if (!l.length || !gecmisDonem) return null;
           return (
             <div key={s} className="mt-4">
               <h3 className="font-semibold">{donemAdi(gecmisDonem)} sonuçları: {SEVIYE[s].ad} <span className="text-sm font-normal text-soluk">{sayi(l.length)} kadro kodu</span></h3>
               <Satirlar html={l.slice(0, sinirS).map((r) => sonucSatir(r, alan))} />
-              {l.length > sinirS && <p className="mt-2 text-sm text-soluk">Burada il sırasıyla ilk {sinirS} sonuç var.{g.sonuc.length > 0 && <> <Link href={sorgu(s, gecmisDonem)} prefetch={false} className="inline-flex min-h-11 items-center font-medium text-lacivert underline underline-offset-4">Tümünü aramada göster</Link></>}</p>}
+              {l.length > sinirS && <p className="mt-2 text-sm text-soluk">Burada {sira === "adet" ? "kontenjanı en çok olan" : sirasi(l)} ilk {sinirS} sonuç var.{g.sonuc.length > 0 && <> <Link href={sorgu(s, gecmisDonem)} prefetch={false} className="inline-flex min-h-11 items-center font-medium text-lacivert underline underline-offset-4">Tümünü aramada göster</Link></>}</p>}
             </div>);
         })}
       </section>}

@@ -21,6 +21,6 @@ export default async function Sayfa({ params }: P) {
     tanim={<>ÖSYM kadro tablolarının “istihdam şekli” sütununda “{ham}” yazan kadrolar. İstihdam şekli kadronun statüsüdür, unvanı değildir. 2025/2 puan listesinde bu sütun bulunmadığından önceki dönem olarak yalnızca 2026/1 sonuçları gösterilir.</>}
     sorgu={aramaAdresi("ist", ham)} baglar={[
       { baslik: "Diğer istihdam şekilleri", baglar: diger },
-      { baslik: "Düzeye göre", baglar: [...duzeyler.values()].map((x) => ({ href: `/duzey/${x.slug}/`, ad: `${x.ad} kadroları`, n: x.acik.length })) },
-    ]} />;
+      { baslik: "Düzeye göre (tüm istihdam şekilleri)", baglar: [...duzeyler.values()].map((x) => ({ href: `/duzey/${x.slug}/`, ad: `${x.ad} kadroları` })) },
+    ]} ulke />;
 }

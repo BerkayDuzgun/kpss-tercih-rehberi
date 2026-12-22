@@ -22,6 +22,6 @@ export default async function Sayfa({ params }: P) {
     sorgu={duzeyAdresi} baglar={[
       { baslik: `İllere göre ${g.ad.toLocaleLowerCase("tr-TR")} kadroları`, baglar: duzeyinIlleri(s) },
       { baslik: "Diğer düzeyler", baglar: diger },
-      { baslik: "İstihdam şekline göre", baglar: [...istihdamlar.values()].map((x) => ({ href: `/istihdam/${x.slug}/`, ad: x.ad, n: x.acik.length })) },
-    ]} />;
+      { baslik: "İstihdam şekline göre (tüm düzeyler)", baglar: [...istihdamlar.values()].map((x) => ({ href: `/istihdam/${x.slug}/`, ad: x.ad })) },
+    ]} ulke />;
 }
