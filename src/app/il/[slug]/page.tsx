@@ -1,7 +1,7 @@
 import { VeriKunyesi } from "@/components/VeriKunyesi";
 import type { Metadata } from "next";
 import { Baglar, GezinmeYolu, KadroBolumleri, KodBaglari, aramaAdresi } from "@/components/Acilis";
-import { aciklama, ilgili, ilgiliKodlar, iller, ozet } from "@/lib/acilis";
+import { aciklama, ilgili, ilgiliKodlar, iller, ilinDuzeyleri, ozet } from "@/lib/acilis";
 import { sigan } from "@/lib/bicim";
 import { pageMeta } from "@/lib/site";
 
@@ -23,6 +23,7 @@ export default async function Sayfa({ params }: P) {
       <h1 className="mt-2 text-2xl font-bold text-lacivert md:text-3xl">{g.ad} KPSS kadroları ve taban puanları</h1>
       <VeriKunyesi className="mt-1.5" />
       <p className="mt-3 leading-relaxed">{ozet(g, `${g.ad} ilinde`).join(" ")}</p>
+      <Baglar baslik={`${g.ad} ilinde düzeye göre`} baglar={ilinDuzeyleri(g.slug)} />
       <KadroBolumleri g={g} alan={null} sorgu={aramaAdresi("il", ham)} />
       <Baglar baslik={`${g.ad} ilinde kadro açan kurumlar`} baglar={ilgili(g, "kurum", 20)} />
       <Baglar baslik={`${g.ad} ilindeki unvanlar`} baglar={ilgili(g, "unvan", 20)} />

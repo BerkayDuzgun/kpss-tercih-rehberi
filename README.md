@@ -16,6 +16,20 @@ KPSS tercih ve kadro arama aracı. Depo ve klasör adı: `kpss-tercih-rehberi`.
 - Açılış sayfaları: `/kurum/…`, `/unvan/…`, `/nitelik/…` (derlemede `src/lib/acilis.ts` verisinden; yalnızca son üç dönemde kullanılan kodlar)
 - Yüklenebilir uygulama (PWA): çevrimdışı kadro verisi ve tercih taslağı
 
+## Sayfa ölçütleri
+
+Liste sayfaları derlemede `src/lib/acilis.ts` verisinden üretilir. Ölçütün altında kalan sayfa hiç üretilmez (noindex de değildir) ve site haritasına girmez. Sayılar KPSS-2026/2 açık kadro kodlarıdır.
+
+| Sayfa | Adres | Ölçüt | Bugün |
+|---|---|---|---|
+| İl | `/il/<il>/` | ilde en az 15 kadro kodu (`IL_ESIK`) | 42 |
+| Öğrenim düzeyi | `/duzey/lisans/`, `/duzey/on-lisans/`, `/duzey/ortaogretim/` | düzeyde en az 50 kadro kodu (`DUZEY_ESIK`) | 3 |
+| İstihdam şekli | `/istihdam/<şekil>/` | ÖSYM tablosunun “istihdam şekli” sütunundaki değerde en az 50 kadro kodu (`ISTIHDAM_ESIK`). 2025/2 puan listesinde bu sütun olmadığından önceki dönem yalnızca 2026/1 | 3 |
+| İl × düzey | `/il/<il>/<düzey>/` | il sayfası olan ilde o düzeyde en az 20 kadro kodu (`IL_DUZEY_ESIK`) ve ilde birden çok düzey (tek düzeyli ilde il sayfasının aynısı olurdu). İl sayfası düzey başına en çok 8 satır, bu sayfa 24 satır gösterir | 15 |
+| Kurum, unvan | `/kurum/…`, `/unvan/…` | üç dönemde toplam 3 kayıttan azsa sayfa noindex olur ve haritaya girmez (`INCE_ESIK`) | — |
+
+Düzey ve istihdam sayfalarına kurum, unvan ve il dizinlerinden; il × düzey sayfalarına il sayfasından ve düzey sayfasından bağlantı verilir.
+
 ## Yerel kurulum
 
 Node.js 20.9+ gerekir.

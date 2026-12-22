@@ -1,8 +1,8 @@
 import { VeriKunyesi } from "@/components/VeriKunyesi";
-import type { Grup } from "@/lib/acilis";
+import { ozelListeler, type Grup } from "@/lib/acilis";
 import { sayi } from "@/lib/bicim";
 import { SITE } from "@/lib/site";
-import { GezinmeYolu, kac } from "./Acilis";
+import { Baglar, GezinmeYolu, kac } from "./Acilis";
 import { DizinSuzgec } from "./DizinSuzgec";
 
 /** Kurum ve unvan dizini: baş harfe göre bölünmüş bağlantı listesi */
@@ -25,6 +25,7 @@ export function DizinSayfasi({ tur, baslik, giris, gruplar }: { tur: "kurum" | "
         <section key={h} id={`harf-${i}`} className="mt-6 scroll-mt-4"><h2 className="font-semibold text-lacivert">{h}</h2>
           <ul className="dizin yuzey" dangerouslySetInnerHTML={{ __html: l.map((g) => `<li><a href="${SITE.base}/${tur}/${g.slug}/"><span>${kac(g.ad)}</span><small>${g.acik.length ? `${sayi(g.acik.length)} açık` : "geçmiş dönem"}</small></a></li>`).join("") }} /></section>))}
       </div>
+      <Baglar baslik="Düzeye ve istihdam şekline göre KPSS kadroları" baglar={ozelListeler()} />
     </div>
   );
 }

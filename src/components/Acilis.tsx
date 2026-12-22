@@ -133,6 +133,8 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR }: { g: Grup; ala
   );
 }
 
+/** Yalnızca düzey (ve dönem) seçili arama */
+export const duzeyAdresi = (s: Seviye, donem: string) => `/?d=${s}${donem === ACIK ? "" : "&donem=sonuc"}`;
 /** Aramada tek değerli süzgeç; virgüllü adlar tekrarlı parametre biçiminde yazılır (bkz. lib/urlDurum) */
-export const aramaAdresi = (alan: "kurum" | "unvan" | "kod" | "il", deger: string) => (s: Seviye, donem: string) =>
+export const aramaAdresi = (alan: "kurum" | "unvan" | "kod" | "il" | "ist", deger: string) => (s: Seviye, donem: string) =>
   `/?d=${s}&${alan}=${encodeURIComponent(deger)}${deger.includes(",") ? `&${alan}=` : ""}${donem === ACIK ? "" : "&donem=sonuc"}${alan === "kod" ? "&genel=0" : ""}`;

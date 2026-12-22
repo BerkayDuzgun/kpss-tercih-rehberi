@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { aramaAdresi } from "@/components/Acilis";
+import { OzelListe } from "@/components/OzelListe";
+import { aciklama, duzeyler, istihdamlar } from "@/lib/acilis";
+import { sigan } from "@/lib/bicim";
+import { pageMeta } from "@/lib/site";
+
+export const dynamicParams = false;
+export const generateStaticParams = () => [...istihdamlar.keys()].map((slug) => ({ slug }));
+type P = { params: Promise<{ slug: string }> };
+/** “Memur” aynı zamanda bir unvan (/unvan/memur/): başlık istihdam şekli olduğunu söyler */
+const ad = (x: string) => (x === "Memur" ? "Memur statüsündeki" : x);
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const g = istihdamlar.get((await params).slug)!;
+  return pageMeta(sigan(60, `${ad(g.ad)} KPSS kadroları 2026 – Kadro Yolu`, `${ad(g.ad)} KPSS kadroları 2026`), aciklama(g, `${ad(g.ad)} KPSS kadroları`), `/istihdam/${g.slug}/`);
+}
+export default async function Sayfa({ params }: P) {
+  const g = istihdamlar.get((await params).slug)!, ham = g.acik[0]!.istihdam;
+  const diger = [...istihdamlar.values()].filter((x) => x.slug !== g.slug).map((x) => ({ href: `/istihdam/${x.slug}/`, ad: x.ad, n: x.acik.length }));
+  return <OzelListe g={g} yol={[["/", "Kadro ara"], [`/istihdam/${g.slug}/`, `${g.ad} (istihdam şekli)`]]} baslik={`${ad(g.ad)} KPSS kadroları ve taban puanları`}
+    tanim={<>ÖSYM kadro tablolarının “istihdam şekli” sütununda “{ham}” yazan kadrolar. İstihdam şekli kadronun statüsüdür, unvanı değildir. 2025/2 puan listesinde bu sütun bulunmadığından önceki dönem olarak yalnızca 2026/1 sonuçları gösterilir.</>}
+    sorgu={aramaAdresi("ist", ham)} baglar={[
+      { baslik: "Diğer istihdam şekilleri", baglar: diger },
+      { baslik: "Düzeye göre", baglar: [...duzeyler.values()].map((x) => ({ href: `/duzey/${x.slug}/`, ad: `${x.ad} kadroları`, n: x.acik.length })) },
+    ]} />;
+}

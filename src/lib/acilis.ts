@@ -139,3 +139,44 @@ export function benzerKurumlar(g: Grup, sinir: number): Bag[] {
 /** Öğrenim kodunun düzeyi (4xxx lisans, 3xxx ön lisans, 2xxx ortaöğretim) */
 export const kodSeviyesi = (kod: string): Seviye | null => (!ogrenimKodu(kod) ? null : kod[0] === "4" ? "lisans" : kod[0] === "3" ? "onlisans" : "ortaogretim");
 export const kullananKadro = (s: Seviye, kod: string) => kadroListesi.filter((k) => k.seviye === s && k.donem === ACIK && k.nitelik.includes(kod)).length;
+
+/* ---------- Arama niyeti sayfaları (Yenileme 11): ölçütün altındaki sayfa hiç üretilmez, haritaya da girmez (README “Sayfa ölçütleri”) ---------- */
+export type AltGrup = Grup & { seviye: Seviye | null };
+const suz = (slug: string, ad: string, f: (x: Kadro | Gecmis) => boolean, oncekiDahil: boolean, seviye: Seviye | null): AltGrup => ({
+  slug, ad, seviye, acik: kadroListesi.filter((k) => k.donem === ACIK && f(k)), sonuc: kadroListesi.filter((k) => k.donem !== ACIK && f(k)), onceki: oncekiDahil ? gecmisListesi.filter(f) : [],
+});
+/** Düzey adresleri ve arama kalıbındaki adları (ortaöğretim kadrolarını adaylar “lise mezunu” diye arar) */
+export const DUZEY: Record<Seviye, { slug: string; ad: string }> = { lisans: { slug: "lisans", ad: "Lisans" }, onlisans: { slug: "on-lisans", ad: "Ön lisans" }, ortaogretim: { slug: "ortaogretim", ad: "Lise mezunu" } };
+/** Düzey sayfası: 2026/2'de en az DUZEY_ESIK kadro kodu */
+export const DUZEY_ESIK = 50;
+export const duzeyler = new Map(SEVIYELER.map((s) => [DUZEY[s].slug, suz(DUZEY[s].slug, DUZEY[s].ad, (x) => x.seviye === s, true, s)] as const).filter(([, g]) => g.acik.length >= DUZEY_ESIK));
+/** İstihdam şekli sayfası: ÖSYM tablosunun “istihdam şekli” sütunu; 2026/2'de en az ISTIHDAM_ESIK kadro kodu.
+ *  2025/2 puan listesinde bu sütun yok: istihdam sayfaları yalnızca 2026/2 ve 2026/1 kadrolarını kullanır */
+export const ISTIHDAM_ESIK = 50;
+export const istihdamlar: Map<string, AltGrup> = (() => {
+  const adlar = [...new Set(kadroListesi.map((k) => k.istihdam))];
+  return new Map(adlar.map((a) => [slug(a), suz(slug(a), okunur(a), (x) => "istihdam" in x && x.istihdam === a, false, null)] as const)
+    .filter(([, g]) => g.acik.length >= ISTIHDAM_ESIK).sort(([, a], [, b]) => b.acik.length - a.acik.length));
+})();
+/** İl × düzey sayfası: il sayfası olan ilde, o düzeyde 2026/2'de en az IL_DUZEY_ESIK kadro kodu ve ilde birden çok düzey
+ *  (tek düzeyli ilde sayfa il sayfasının aynısı olurdu). İl sayfası düzey başına en çok 8 satır gösterir; bu sayfa 24 */
+export const IL_DUZEY_ESIK = 20;
+export const ilDuzeyler: Map<string, AltGrup & { il: Grup }> = (() => {
+  const m = new Map<string, AltGrup & { il: Grup }>();
+  for (const il of iller.values()) {
+    const ham = il.acik[0]!.il, var_ = SEVIYELER.filter((s) => il.acik.some((k) => k.seviye === s));
+    if (var_.length < 2) continue;
+    for (const s of var_) {
+      const g = suz(DUZEY[s].slug, `${il.ad} ${DUZEY[s].ad.toLocaleLowerCase("tr-TR")}`, (x) => x.il === ham && x.seviye === s, true, s);
+      if (g.acik.length >= IL_DUZEY_ESIK) m.set(`${il.slug}/${DUZEY[s].slug}`, { ...g, il });
+    }
+  }
+  return m;
+})();
+export const ilinDuzeyleri = (ilSlug: string) => [...ilDuzeyler].filter(([k]) => k.startsWith(`${ilSlug}/`)).map(([k, g]) => ({ href: `/il/${k}/`, ad: `${g.il.ad} ${DUZEY[g.seviye!].ad.toLocaleLowerCase("tr-TR")} kadroları`, n: g.acik.length }));
+export const duzeyinIlleri = (s: Seviye) => [...ilDuzeyler].filter(([, g]) => g.seviye === s).sort(([, a], [, b]) => b.acik.length - a.acik.length).map(([k, g]) => ({ href: `/il/${k}/`, ad: g.il.ad, n: g.acik.length }));
+/** Düzey ve istihdam sayfalarına hub bağlantıları */
+export const ozelListeler = (): Bag[] => [
+  ...[...duzeyler.values()].map((g) => ({ href: `/duzey/${g.slug}/`, ad: `${g.ad} kadroları`, n: g.acik.length })),
+  ...[...istihdamlar.values()].map((g) => ({ href: `/istihdam/${g.slug}/`, ad: `${g.ad} (istihdam şekli)`, n: g.acik.length })),
+];
