@@ -17,10 +17,32 @@ const GECERLI: Record<string, (x: unknown) => boolean> = {
 };
 /** Kadro kodunun ilk hanesi tabloyu gösterir: 1 ortaöğretim, 2 ön lisans, 3 lisans (ÖSYM Tablo-1/2/3) */
 const KOD_DUZEY: Record<string, Seviye> = { "1": "ortaogretim", "2": "onlisans", "3": "lisans" };
-/** Paylaşılan bağlantıdaki kod listesini (“302010101.202010822”) kayda çevirir; geçersiz kodlar atlanır */
-export function koddanListe(ham: string | null): Kayit[] {
-  const g = new Set<string>();
-  return (ham ?? "").split(/[.,\s]+/).filter((k) => /^[123]\d{8}$/.test(k) && !g.has(k) && !!g.add(k)).slice(0, TERCIH_SINIRI).map((kod) => ({ kod, s: KOD_DUZEY[kod[0]!]! }));
+/** Bağlantıdan okunan liste ve atlananlar: kullanıcıya neyin neden alınmadığı söylenir */
+export interface KodCozumu { kayitlar: Kayit[]; bozuk: string[]; tekrar: number; kesik: number }
+/** Elle uzatılmış bağlantı tarayıcıyı yormasın: bu kadar parçadan sonrası okunmaz (sınır aşımı sayılır) */
+const EN_COK_PARCA = 100;
+/**
+ * Paylaşılan bağlantıdaki kod listesini (“302010101.202010822”) sırası korunarak kayda çevirir.
+ * Biçimi bozuk kodlar ve tekrarlar atlanıp sayılır. 30 sınırı burada uygulanmaz: güncel dönemde
+ * olmayan kodlar ayıklandıktan sonra kesilir, yoksa eski kodlar geçerli kadroların yerini kapardı.
+ */
+export function koddanListe(ham: string | null): KodCozumu {
+  const parca = (ham ?? "").split(/[.,\s]+/).filter(Boolean);
+  const g = new Set<string>(), kayitlar: Kayit[] = [], bozuk: string[] = [];
+  let tekrar = 0;
+  for (const k of parca.slice(0, EN_COK_PARCA)) {
+    if (!/^[123]\d{8}$/.test(k)) bozuk.push(k.slice(0, 16));
+    else if (g.has(k)) tekrar++;
+    else { g.add(k); kayitlar.push({ kod: k, s: KOD_DUZEY[k[0]!]! }); }
+  }
+  return { kayitlar, bozuk, tekrar, kesik: Math.max(0, parca.length - EN_COK_PARCA) };
+}
+/** Paylaşılan listeyi kendi taslağının sonuna ekler; zaten olanlar ve sınıra sığmayanlar sayılır */
+export function sonaEkle(yeni: Kayit[]) {
+  const l = oku("liste", BOS), var_ = new Set(l.map((x) => x.kod));
+  const farkli = yeni.filter((x) => !var_.has(x.kod)), eklenen = farkli.slice(0, Math.max(0, TERCIH_SINIRI - l.length));
+  if (eklenen.length) yaz("liste", [...l, ...eklenen.map((x) => ({ kod: x.kod, s: x.s }))]);
+  return { eklenen: eklenen.length, zatenVar: yeni.length - farkli.length, sigmayan: farkli.length - eklenen.length };
 }
 /** Kayıtlı liste okunurken kaybolan kayıt: -1 hiç okunamadı, n > 0 ayıklanan kayıt sayısı. Kullanıcıya açıklanır */
 let listeKaybi = 0;

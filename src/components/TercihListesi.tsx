@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Copy, Link2, MessageCircle, Printer, Trash2 } from 
 import { YenidenDene } from "./YenidenDene";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { TERCIH_SINIRI, koddanListe, listeDegistir, tasi, useListe, useListeKaybi, usePuanlar, yaz, type Kayit } from "@/lib/store";
+import { TERCIH_SINIRI, koddanListe, listeDegistir, sonaEkle, tasi, useListe, useListeKaybi, usePuanlar, yaz, type KodCozumu, type Kayit } from "@/lib/store";
 import { ACIK, SEVIYE, SONUC, donemAdi, kadrolar, kodGrubu, puan, sayi, okunur, yer, type Kadro, type Seviye } from "@/lib/veri";
 import { useSozluk } from "./Kodlar";
 import { DurumIsareti } from "./Grafikler";
@@ -49,33 +49,59 @@ function Dagilim({ baslik, satir }: { baslik: string; satir: [string, number][] 
 const PARAM = "l";
 const paylasimAdresi = (l: Kayit[]) => `${location.origin}${location.pathname}?${PARAM}=${l.map((x) => x.kod).join(".")}`;
 
-/** Bağlantıyla açılan liste: salt okunur gösterilir; kullanıcı isterse kendi taslağına alır */
-function PaylasilanListe({ kayitlar, benim, kapat }: { kayitlar: Kayit[]; benim: number; kapat: () => void }) {
-  const { harita, hata } = useCozum(kayitlar);
-  const al = () => {
-    if (benim && !window.confirm(`Bu liste, cihazınızdaki ${benim} tercihlik taslağın yerine geçsin mi?`)) return;
-    yaz("liste", kayitlar); kapat();
+/** Bağlantıyla açılan liste: salt okunur gösterilir; kullanıcı isterse kendi taslağına alır (yerine koyar ya da sona ekler) */
+function PaylasilanListe({ cozum, benim, bitir }: { cozum: KodCozumu; benim: number; bitir: (mesaj?: string) => void }) {
+  const { harita, hata } = useCozum(cozum.kayitlar);
+  // Güncel dönemde olmayan kodlar ayıklanır, 30 sınırı ondan sonra uygulanır
+  const hazir = !cozum.kayitlar.length || !!harita;
+  const gecerli = harita ? cozum.kayitlar.filter((x) => harita.has(x.kod)) : cozum.kayitlar;
+  const eski = harita ? cozum.kayitlar.filter((x) => !harita.has(x.kod)).map((x) => x.kod) : [];
+  const alinacak = gecerli.slice(0, TERCIH_SINIRI);
+  const fazla = Math.max(0, gecerli.length - TERCIH_SINIRI) + cozum.kesik;
+  const yerineKoy = () => {
+    if (benim && !window.confirm(`Cihazınızdaki ${benim} tercihlik taslak silinecek ve yerine paylaşılan ${alinacak.length} kadroluk liste konulacak. Onaylıyor musunuz?`)) return;
+    yaz("liste", alinacak);
+    bitir(`Paylaşılan listedeki ${alinacak.length} kadro aynı sırayla taslağınıza aktarıldı.`);
   };
+  const ekle = () => {
+    const r = sonaEkle(alinacak);
+    bitir([`Paylaşılan listeden ${r.eklenen} kadro taslağınızın sonuna eklendi.`,
+      r.zatenVar ? `${r.zatenVar} kadro zaten listenizdeydi.` : "",
+      r.sigmayan ? `${r.sigmayan} kadro ${TERCIH_SINIRI} tercih sınırı nedeniyle eklenemedi.` : ""].filter(Boolean).join(" "));
+  };
+  const notlar = [
+    cozum.bozuk.length > 0 && `Bağlantıdaki ${cozum.bozuk.length} değer geçerli bir kadro kodu değil (kadro kodu 1, 2 ya da 3 ile başlayan 9 hanelik sayıdır) ve atlandı.`,
+    cozum.tekrar > 0 && `${cozum.tekrar} kod bağlantıda birden fazla geçiyordu; her kod bir kez alındı.`,
+    eski.length > 0 && `${eski.length} kadro kodu güncel ${donemAdi(ACIK)} tablolarında yok (eski dönemden ya da yanlış yazılmış olabilir) ve atlandı: ${eski.slice(0, 5).join(", ")}${eski.length > 5 ? " …" : ""}.`,
+    fazla > 0 && `Bağlantıda ${TERCIH_SINIRI} tercih sınırından fazla kadro vardı; ilk ${TERCIH_SINIRI} kadro alındı, ${fazla} kadro atlandı.`,
+  ].filter((x): x is string => !!x);
+  const gosterilen = harita ? alinacak : cozum.kayitlar.slice(0, TERCIH_SINIRI);
   return (
     <section aria-labelledby="paylasilan" className="mt-4">
       <div className="yuzey border-l-4 border-l-bronz p-4">
-        <h2 id="paylasilan" className="text-lg font-semibold text-lacivert">Size gönderilen tercih listesi: {kayitlar.length} kadro</h2>
-        <p className="mt-1 text-sm text-soluk">Bu liste bağlantıyı gönderen kişiye aittir, sizin taslağınız değildir. Bağlantı yalnızca kadro kodlarını taşır; siz kaydetmedikçe bu cihaza yazılmaz.</p>
+        <h2 id="paylasilan" className="text-lg font-semibold text-lacivert">Paylaşılan liste: {hazir ? alinacak.length : gosterilen.length} kadro</h2>
+        <p className="mt-1 text-sm text-soluk">Bu liste bağlantıyı gönderen kişiye aittir, sizin taslağınız değildir. Bağlantı yalnızca kadro kodlarını ve sırasını taşır; siz aktarmadıkça bu cihaza yazılmaz.</p>
+        {hazir && notlar.length > 0 && <ul role="status" className="mt-3 grid gap-1 border-l-4 border-l-kehribar bg-zemin p-3 text-sm">{notlar.map((n) => <li key={n}>{n}</li>)}</ul>}
+        {hazir && !alinacak.length && <p className="mt-3 text-sm font-semibold">Bu bağlantıda taslağınıza aktarılabilecek kadro yok.</p>}
+        {benim > 0 && alinacak.length > 0 && <p className="mt-3 text-sm">Cihazınızda {benim} tercihlik kendi taslağınız var. Paylaşılan listeyi onun yerine koyabilir ya da sonuna ekleyebilirsiniz.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
-          <button className="dg-ana" onClick={al}>Kendi taslağım olarak kaydet</button>
-          <button className="dg-sade" onClick={kapat}>{benim ? "Kendi taslağıma dön" : "Kapat"}</button>
+          {alinacak.length > 0 && (benim
+            ? <><button className="dg-ana" disabled={!hazir} onClick={ekle}>Listemin sonuna ekle</button>
+                <button className="dg-sade" disabled={!hazir} onClick={yerineKoy}>Listemin yerine koy</button></>
+            : <button className="dg-ana" disabled={!hazir} onClick={yerineKoy}>Listeme aktar</button>)}
+          <button className="dg-sade" onClick={() => bitir()}>{benim ? "Kendi taslağıma dön" : "Kapat"}</button>
         </div>
       </div>
-      {hata && <div role="alert" className="yuzey mt-3 p-3 text-sm"><p>Kadro bilgileri yüklenemedi.</p><YenidenDene /></div>}
+      {hata && !harita && <div role="alert" className="yuzey mt-3 p-3 text-sm"><p>Kadro bilgileri yüklenemedi; kodların güncel dönemde olup olmadığı denetlenemediği için aktarma bekletiliyor.</p><YenidenDene /></div>}
       <ol className="mt-3 grid gap-2">
-        {kayitlar.map((x, i) => {
+        {gosterilen.map((x, i) => {
           const k = harita?.get(x.kod);
           return (
             <li key={x.kod} className="yuzey grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 p-3">
               <span className="flex size-9 items-center justify-center rounded-md bg-ana font-mono font-semibold text-ana-metin"><span className="sr-only">Sıra </span>{i + 1}</span>
               <div className="min-w-0 text-sm">
                 {k ? <><p className="font-semibold text-lacivert">{okunur(k.unvan)}</p><p className="text-soluk">{okunur(k.kurum)} · {yer(k)}</p></>
-                  : <p className="text-soluk">{harita ? `Güncel ${donemAdi(ACIK)} tablolarında bulunamadı.` : "Yükleniyor…"}</p>}
+                  : <p className="text-soluk">Yükleniyor…</p>}
                 <p className="mt-0.5 font-mono text-xs">{x.kod} · {SEVIYE[x.s].puan}{k?.ref ? ` · ${ONCEKI} ${k.ref.min === null ? "yerleşen yok" : `${k.ref.yaklasik ? "≈" : ""}${puan(k.ref.min)}`}` : ""}</p>
               </div>
             </li>);
@@ -92,18 +118,35 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
   const { harita, hata } = useCozum(liste);
   const { sozluk } = useSozluk();
   const [durum, setDurum] = useState("");
-  const [paylasim, setPaylasim] = useState<Kayit[] | null>(null);
+  const [paylasim, setPaylasim] = useState<KodCozumu | null>(null);
   useEffect(() => {
-    const l = koddanListe(new URLSearchParams(location.search).get(PARAM));
-    if (l.length) setPaylasim(l);
+    const ham = new URLSearchParams(location.search).get(PARAM);
+    // Boş olmayan her “?l=” gösterilir: tümü bozuk olsa bile kullanıcıya neden alınmadığı söylenir
+    if (ham?.trim()) setPaylasim(koddanListe(ham));
   }, []);
-  const paylasimKapat = () => { history.replaceState(history.state, "", location.pathname); setPaylasim(null); };
-  const baglantiKopyala = async () => {
+  // Paylaşılan görünüm dizine girmesin (canonical zaten /tercihlerim/); statik sayfa olduğu için etiket istemcide eklenir
+  useEffect(() => {
+    if (!paylasim) return;
+    const m = document.createElement("meta");
+    m.name = "robots"; m.content = "noindex, follow";
+    document.head.append(m);
+    return () => m.remove();
+  }, [paylasim]);
+  const paylasimBitir = (mesaj?: string) => {
+    history.replaceState(history.state, "", location.pathname); setPaylasim(null);
+    if (mesaj) setDurum(mesaj);
+  };
+  const [elleBaglanti, setElleBaglanti] = useState("");
+  /** Web Share API varsa sistemin paylaşım penceresi, yoksa (ya da başarısızsa) panoya kopyalama */
+  const baglantiPaylas = async () => {
     const u = paylasimAdresi(liste);
-    try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title: "KPSS tercih taslağım", url: u }); return; }
-      await navigator.clipboard.writeText(u); setDurum("Paylaşım bağlantısı panoya kopyalandı. Bağlantı yalnızca kadro kodlarını içerir.");
-    } catch (e) { if ((e as Error)?.name !== "AbortError") setDurum("Tarayıcı kopyalamaya izin vermedi."); }
+    setElleBaglanti("");
+    if (typeof navigator.share === "function") {
+      try { await navigator.share({ title: "KPSS tercih taslağım", text: `KPSS tercih taslağım (${liste.length} kadro)`, url: u }); setDurum("Paylaşım bağlantısı gönderildi. Bağlantı yalnızca kadro kodlarını ve sırasını içerir."); return; }
+      catch (e) { if ((e as Error)?.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(u); setDurum("Bağlantı kopyalandı. Bağlantı yalnızca kadro kodlarını ve sırasını içerir; puanınız eklenmez."); }
+    catch { setDurum("Tarayıcı kopyalamaya izin vermedi. Bağlantıyı aşağıdaki kutudan seçip kopyalayabilirsiniz."); setElleBaglanti(u); }
   };
   const [kopyalandi, setKopyalandi] = useState(false);
   const zaman = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -147,8 +190,9 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
     } catch { setDurum("Tarayıcı kopyalamaya izin vermedi."); }
   };
 
-  if (paylasim) return <PaylasilanListe kayitlar={paylasim} benim={liste.length} kapat={paylasimKapat} />;
+  if (paylasim) return <PaylasilanListe cozum={paylasim} benim={liste.length} bitir={paylasimBitir} />;
   if (!liste.length) return (<>
+    {durum && <p role="status" className="mt-4 text-sm text-zumrut-koyu">{durum}</p>}
     {kayipNotu}
     <div className="yuzey mt-6 p-5">
       <h2 className="text-lg font-semibold text-lacivert">Tercih taslağınız boş</h2>
@@ -165,10 +209,12 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
           <button className="dg-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />Yazdır / PDF</button>
           <a className="dg-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
           <button className="dg-sade" onClick={kopyala}><Copy size={18} aria-hidden />{kopyalandi ? "Kopyalandı" : "Kopyala"}</button>
-          <button className="dg-sade" onClick={baglantiKopyala}><Link2 size={18} aria-hidden />Bağlantıyla paylaş</button>
+          <button className="dg-sade" onClick={baglantiPaylas}><Link2 size={18} aria-hidden />Bağlantıyla paylaş</button>
           <button className="dg-sade" onClick={() => window.confirm("Taslaktaki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>
         </div>
         <p aria-live="polite" className="mt-1 min-h-5 text-sm text-zumrut-koyu">{durum}</p>
+        {elleBaglanti && <><label className="sr-only" htmlFor="elle-baglanti">Paylaşım bağlantısı</label>
+          <input id="elle-baglanti" readOnly value={elleBaglanti} onFocus={(e) => e.currentTarget.select()} className="mb-2 min-h-11 w-full rounded-md border border-cizgi-koyu bg-kart px-2 font-mono text-sm" /></>}
         {kayipNotu}
         {hata && <div role="alert" className="yuzey mb-3 border-l-4 border-l-kehribar p-3 text-sm"><p>Kadro bilgileri yüklenemedi. Listeniz silinmedi; bağlantınızı kontrol edip yeniden deneyin.</p><YenidenDene /></div>}
 
