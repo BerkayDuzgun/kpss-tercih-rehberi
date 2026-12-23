@@ -1,3 +1,4 @@
+import { ACIK_AD, GECMIS_AD, SONUC_AD } from "@/lib/donem";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import Link from "next/link";
@@ -43,7 +44,7 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
             <nav aria-label="Alt bilgi" className="flex flex-wrap gap-x-5">{ALT.map(([h, a]) => <Link key={h} href={h} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center hover:text-lacivert hover:underline">{a}</Link>)}</nav>
             <nav aria-label="Diğer rehberler" className="mt-2 flex flex-wrap items-center gap-x-5 border-t border-cizgi pt-2"><span className="etiket">Diğer rehberler</span>
               {KARDES.map(([h, a, d]) => <a key={h} href={h} className="inline-flex min-h-11 items-center hover:text-lacivert hover:underline">{a}<span className="ml-1.5 text-xs">· {d}</span></a>)}</nav>
-            <div className="mt-3 flex items-start gap-3 border-t border-cizgi pt-3"><BrandLogo tur="amblem" ton="acik" boyut={28} /><p className="max-w-3xl">{SITE.name} bağımsız bir bilgi aracıdır; ÖSYM veya kadro ilan eden kurumlarla resmî bağı yoktur. Tercihler yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır. Veri: ÖSYM KPSS-2026/2 tercih kılavuzu tabloları, KPSS-2026/1 ve KPSS-2025/2 yerleştirme puanları.</p></div>
+            <div className="mt-3 flex items-start gap-3 border-t border-cizgi pt-3"><BrandLogo tur="amblem" ton="acik" boyut={28} /><p className="max-w-3xl">{SITE.name} bağımsız bir bilgi aracıdır; ÖSYM veya kadro ilan eden kurumlarla resmî bağı yoktur. Tercihler yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır. Veri: ÖSYM {ACIK_AD} tercih kılavuzu tabloları, {SONUC_AD} ve {GECMIS_AD} yerleştirme puanları.</p></div>
           </div>
         </footer>
         <AltCubuk />

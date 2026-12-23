@@ -1,3 +1,4 @@
+import { BASLIK_YILI } from "@/lib/donem";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { aramaAdresi } from "@/components/Acilis";
@@ -13,7 +14,7 @@ type P = { params: Promise<{ slug: string; duzey: string }> };
 const al = async (params: P["params"]) => { const p = await params; return ilDuzeyler.get(`${p.slug}/${p.duzey}`)!; };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const g = await al(params);
-  return pageMeta(sigan(60, `${g.ad} KPSS kadroları 2026 ve taban puanları – Kadro Yolu`, `${g.ad} KPSS kadroları 2026 ve taban puanları`, `${g.ad} KPSS kadroları 2026`),
+  return pageMeta(sigan(60, `${g.ad} KPSS kadroları ${BASLIK_YILI} ve taban puanları – Kadro Yolu`, `${g.ad} KPSS kadroları ${BASLIK_YILI} ve taban puanları`, `${g.ad} KPSS kadroları ${BASLIK_YILI}`),
     aciklama(g, `${g.ad} KPSS kadroları`), `/il/${g.il.slug}/${g.slug}/`);
 }
 export default async function Sayfa({ params }: P) {

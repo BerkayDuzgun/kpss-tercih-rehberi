@@ -1,3 +1,4 @@
+import { BASLIK_YILI } from "@/lib/donem";
 import { VeriKunyesi } from "@/components/VeriKunyesi";
 import type { Metadata } from "next";
 import { Baglar, GezinmeYolu, KadroBolumleri, KodBaglari, aramaAdresi } from "@/components/Acilis";
@@ -10,7 +11,7 @@ export const generateStaticParams = () => [...iller.keys()].map((slug) => ({ slu
 type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const g = iller.get((await params).slug)!;
-  return pageMeta(sigan(60, `${g.ad} KPSS kadroları 2026 ve taban puanları – Kadro Yolu`, `${g.ad} KPSS kadroları 2026 ve taban puanları`, `${g.ad} KPSS kadroları 2026`),
+  return pageMeta(sigan(60, `${g.ad} KPSS kadroları ${BASLIK_YILI} ve taban puanları – Kadro Yolu`, `${g.ad} KPSS kadroları ${BASLIK_YILI} ve taban puanları`, `${g.ad} KPSS kadroları ${BASLIK_YILI}`),
     aciklama(g, `${g.ad} KPSS kadroları`), `/il/${g.slug}/`);
 }
 export default async function Sayfa({ params }: P) {

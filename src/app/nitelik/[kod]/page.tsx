@@ -1,3 +1,4 @@
+import { ACIK_K } from "@/lib/donem";
 import { VeriKunyesi } from "@/components/VeriKunyesi";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,7 +13,7 @@ export const generateStaticParams = () => [...kodlar.keys()].map((kod) => ({ kod
 type P = { params: Promise<{ kod: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { kod } = await params, g = kodlar.get(kod)!, m = kodMetinleri(kod)[0]!.metin;
-  const son = g.acik.length ? ` 2026/2'de ${sayi(kadroSayisi(g))} açık kadroda ${bilgiNotu(m) ? "yer alıyor" : "aranıyor"}.` : " Kadrolar ve önceki dönem puanları.";
+  const son = g.acik.length ? ` ${ACIK_K}'de ${sayi(kadroSayisi(g))} açık kadroda ${bilgiNotu(m) ? "yer alıyor" : "aranıyor"}.` : " Kadrolar ve önceki dönem puanları.";
   return pageMeta(`KPSS ${kod} nitelik kodu ne demek? Kadrolar – Kadro Yolu`, `${sigan(155 - son.length - 7, `${m}`)}${son} (${kod})`, `/nitelik/${kod}/`);
 }
 export default async function Sayfa({ params }: P) {

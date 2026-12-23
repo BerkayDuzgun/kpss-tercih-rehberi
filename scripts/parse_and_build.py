@@ -10,7 +10,8 @@ import pymupdf
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW, OUT, PUB = ROOT / "data/raw", ROOT / "data/processed", ROOT / "public/data"
 LEVELS = ("lisans", "onlisans", "ortaogretim")
-PERIODS = ("2026-2", "2026-1")  # ana kayıtlar; geçmiş dönemler aşağıdaki GECMIS ile ayrı dosyaya yazılır
+# Dönem kimlikleri tek yerde: data/donemler.json (acik: tercihi açık, sonuc: puanı açıklanmış son dönem, gecmis: seyir dönemi)
+DONEMLER = json.loads((ROOT / "data/donemler.json").read_text("utf-8"))
 CODE = re.compile(r"\d{9}")
 key = lambda s: re.sub(r"[\W_]", "", s)
 clean = lambda s: re.sub(r"\s+", " ", s or "").strip()
@@ -38,9 +39,26 @@ def scores(path: str) -> dict:
     return out
 
 
-# Geçmiş dönemler: sonuç (en küçük / en büyük puan) dosyası esas; aynı dönemin kadro tablosu ve nitelik sözlüğü
-# varsa ilçe ve nitelik kodları koda göre eklenir (kod kümeleri, unvan, il ve adet birebir tutmalı).
-GECMIS = {"2025-2": "kpss_2025-2_{}_minmax.pdf"}
+# Geçmiş dönem: sonuç (en küçük / en büyük puan) dosyası kpss_<dönem>_<düzey>_minmax.pdf esas; aynı dönemin kadro tablosu
+# ve nitelik sözlüğü varsa ilçe ve nitelik kodları koda göre eklenir (kod kümeleri, unvan, il ve adet birebir tutmalı).
+
+
+def ayar(argv: list[str]):
+    """Dönemler ve klasörler. Varsayılan: data/donemler.json, data/raw → data/processed + public/data.
+    --donemler ACIK,SONUC,GECMIS dönemleri değiştirir; --kuru HAM CIKTI başka klasörden okuyup yalnızca CIKTI'ya yazar
+    (yayındaki veriye dokunmadan yeni dönem dosya adlarını denemek için)."""
+    dn = dict(DONEMLER)
+    if "--donemler" in argv:
+        dn["acik"], dn["sonuc"], dn["gecmis"] = argv[argv.index("--donemler") + 1].split(",")
+    for v in (dn["acik"], dn["sonuc"], dn["gecmis"]):
+        assert re.fullmatch(r"20\d\d-[12]", v), f"dönem biçimi YYYY-1 ya da YYYY-2 olmalı: {v}"
+    ham, cikti = RAW, (OUT, PUB)
+    if "--kuru" in argv:
+        i = argv.index("--kuru")
+        ham, hedef = pathlib.Path(argv[i + 1]).resolve(), pathlib.Path(argv[i + 2]).resolve()
+        assert not hedef.is_relative_to(ROOT / "public") and not hedef.is_relative_to(ROOT / "data"), "kuru çalıştırma yayındaki veriye yazamaz"
+        cikti = (hedef,)
+    return (dn["acik"], dn["sonuc"]), {dn["gecmis"]: f"kpss_{dn['gecmis']}_{{}}_minmax.pdf"}, ham, cikti
 
 
 def minmax(path: str) -> dict:
@@ -133,6 +151,8 @@ def codes(path: str) -> dict:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    PERIODS, GECMIS, RAW, CIKTI = ayar(sys.argv[1:])
+    print("dönemler: açık", PERIODS[0], "| sonuç", PERIODS[1], "| geçmiş", *GECMIS, "| ham:", RAW, "| çıktı:", *CIKTI)
     jobs, missing = {}, []
     with cf.ProcessPoolExecutor(8) as ex:
         for p in PERIODS:
@@ -144,11 +164,13 @@ def main() -> int:
                     path = RAW / f"kpss{p}_{kind}_{n}.pdf"
                     if path.exists():
                         jobs[p, kind, n] = ex.submit(fn, str(path))
-                    elif not p.startswith("2025"):
+                    else:
                         missing.append(path.name)
         for p, ad in GECMIS.items():
             for n in LEVELS:
-                for kind, fn, path in (("minmax", minmax, RAW / ad.format(n)), ("tablo", posts, RAW / f"kpss{p}_tablo_{n}.pdf"),
+                # Sonuç dönemi bir sonraki geçişte geçmişe kayar: aynı belge kpss<dönem>_puan_<düzey>.pdf adıyla durur
+                mm = RAW / ad.format(n) if (RAW / ad.format(n)).exists() else RAW / f"kpss{p}_puan_{n}.pdf"
+                for kind, fn, path in (("minmax", minmax, mm), ("tablo", posts, RAW / f"kpss{p}_tablo_{n}.pdf"),
                                        ("nitelik", codes, RAW / f"kpss{p}_nitelik_{n}.pdf")):
                     if path.exists():
                         jobs[p, kind, n] = ex.submit(fn, str(path))
@@ -162,8 +184,8 @@ def main() -> int:
             for k, t in d.items():
                 assert w.get(k, t) == t, f"{p} {k}: aynı dönemde iki farklı metin"
                 w[k] = t
-    OUT.mkdir(parents=True, exist_ok=True)
-    PUB.mkdir(parents=True, exist_ok=True)
+    for hedef in CIKTI:
+        hedef.mkdir(parents=True, exist_ok=True)
     total, duzeltilen = {}, {}
     for lv in LEVELS:
         rows = []
@@ -183,7 +205,7 @@ def main() -> int:
                     duzeltilen[lv] = duzeltilen.get(lv, 0) + 1
                 rows.append(dict(donem=p, kod=c, **r, yer=s.get("yer"), min=s.get("min"), max=s.get("max")))
         total[lv] = len(rows)
-        for d in (OUT, PUB):
+        for d in CIKTI:
             (d / f"{lv}.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), "utf-8")
     gecmis = {}
     for lv in LEVELS:
@@ -199,9 +221,9 @@ def main() -> int:
                 # Kurum adı sonuç dosyasından (kadro tablosunda kesik basılabiliyor); ilçe ve nitelik kodları kadro tablosundan
                 satir.append(dict(donem=p, kod=k, **v, ilce=t and t["ilce"], nitelik=t["nitelik"] if t else None))
         gecmis[lv] = len(satir)
-        for d in (OUT, PUB):
+        for d in CIKTI:
             (d / f"onceki_{lv}.json").write_text(json.dumps(satir, ensure_ascii=False, separators=(",", ":")), "utf-8")
-    for d in (OUT, PUB):
+    for d in CIKTI:
         (d / "nitelik_kodlari.json").write_text(
             json.dumps({p: dict(sorted(w.items())) for p, w in words.items()}, ensure_ascii=False, separators=(",", ":")), "utf-8")
     print("kayıt", total, "| nitelik kodu", {p: len(w) for p, w in words.items()}, "| puan tablosundan tamamlanan kurum adı", duzeltilen, "| geçmiş dönem sonuç satırı", gecmis)

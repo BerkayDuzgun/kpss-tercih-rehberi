@@ -1,3 +1,4 @@
+import { ACIK_AD, KILAVUZ_DONEM_AD } from "@/lib/donem";
 import Link from "next/link";
 import { Dis, K, KILAVUZ, Kaynak, KilavuzYazisi, Yorum, type Soru } from "@/components/KilavuzYazisi";
 import { istihdamlar, kurumlar } from "@/lib/acilis";
@@ -15,7 +16,7 @@ const SORULAR: Soru[] = [
     yanit: "ÖSYM kadro tablolarında her kadronun istihdam şekli Memur, Sözleşmeli Personel veya KİT Sözleşmeli Personel olarak yazılır. Kılavuz genel şartlarda “Memur” kadrolarından, “Sözleşmeli Personel” pozisyonlarından ve kamu iktisadi teşebbüslerine ait “KİT Sözleşmeli Personel” pozisyonlarından söz eder.",
     govde: <>
       <p>Kılavuz başvurma genel şartlarında “Kılavuzda yer alan “Memur” kadrolarını ve “Sözleşmeli Personel” pozisyonlarını tercih edecek adaylar için” ve “Kılavuzda yer alan Kamu İktisadi Teşebbüslerine ait “KİT Sözleşmeli Personel” pozisyonlarını tercih edecek adaylar için” diye ayrı hükümler yazar (Başvurma Genel Şartları, ç ve e bentleri).</p>
-      <Kaynak><Dis href={KILAVUZ}>{K}</Dis>, s. 5–6; istihdam şekli: ÖSYM KPSS-2026/2 kadro tabloları (Tablo-1, 2, 3), “istihdam şekli” sütunu.</Kaynak>
+      <Kaynak><Dis href={KILAVUZ}>{K}</Dis>, s. 5–6; istihdam şekli: ÖSYM {ACIK_AD} kadro tabloları (Tablo-1, 2, 3), “istihdam şekli” sütunu.</Kaynak>
     </>,
   },
   {
@@ -58,21 +59,21 @@ const SORULAR: Soru[] = [
 
 export default function Sayfa() {
   const ist = [...istihdamlar.values()];
-  // KPSS-2026/2 tablolarında KİT sözleşmeli personel kadrosu açan kurumlar (veriden)
+  // Açık dönem tablolarında KİT sözleşmeli personel kadrosu açan kurumlar (veriden)
   const kit = istihdamlar.get("kit-sozlesmeli-personel");
   const kitKurum = kit ? [...new Set(kit.acik.map((k) => k.kurum))].map((a) => kurumlar.get(slug(a))).filter((g) => !!g) : [];
   return <KilavuzYazisi yol={[["/", "Kadro ara"], ["/tercih-rehberi/", "Tercih rehberi"], [YOL, "Memur ve sözleşmeli personel"]]}
     baslik="Memur, sözleşmeli personel ve KİT sözleşmeli personel: kılavuz ne diyor?" etiket={`${SORULAR.length} soru · ${K} · sayfa numarasıyla`} sorular={SORULAR}
     giris={<>
-      <p>Bu yazı, KPSS kılavuzunda üç istihdam şekli için <b>ayrıca</b> yazılan hükümleri özetler. Maaş, izin, kadroya geçiş gibi konular kılavuzda yer almadığı için burada da yoktur; bunları kadroyu ilan eden kurumdan öğrenin. KPSS-2026/2 kılavuzunun genel bölümü arşivimizde olmadığından hükümler <Dis href={KILAVUZ}>KPSS-2026/1 Tercih Kılavuzu</Dis>&apos;ndan alınmıştır.</p>
-      <p>KPSS-2026/2 kadro tablolarındaki dağılım: {ist.map((g, i) => <span key={g.slug}>{i > 0 && ", "}<Link href={`/istihdam/${g.slug}/`} prefetch={false}>{istihdamKucuk(g.ad)}</Link> {sayi(g.acik.length)} kadro kodu</span>)}.</p>
+      <p>Bu yazı, KPSS kılavuzunda üç istihdam şekli için <b>ayrıca</b> yazılan hükümleri özetler. Maaş, izin, kadroya geçiş gibi konular kılavuzda yer almadığı için burada da yoktur; bunları kadroyu ilan eden kurumdan öğrenin. {ACIK_AD} kılavuzunun genel bölümü arşivimizde olmadığından hükümler <Dis href={KILAVUZ}>{KILAVUZ_DONEM_AD} Tercih Kılavuzu</Dis>&apos;ndan alınmıştır.</p>
+      <p>{ACIK_AD} kadro tablolarındaki dağılım: {ist.map((g, i) => <span key={g.slug}>{i > 0 && ", "}<Link href={`/istihdam/${g.slug}/`} prefetch={false}>{istihdamKucuk(g.ad)}</Link> {sayi(g.acik.length)} kadro kodu</span>)}.</p>
     </>}
     sonra={<>
       {kitKurum.length > 0 && <section aria-labelledby="kit-kurumlar">
-        <h2 id="kit-kurumlar">KPSS-2026/2&apos;de KİT sözleşmeli personel pozisyonu açan kurumlar</h2>
+        <h2 id="kit-kurumlar">{ACIK_AD}&apos;de KİT sözleşmeli personel pozisyonu açan kurumlar</h2>
         <p>Kadro tablolarındaki istihdam şekli sütununa göre:</p>
         <ul>{kitKurum.map((g) => <li key={g!.slug}><Link href={`/kurum/${g!.slug}/`} prefetch={false}>{g!.ad}</Link></li>)}</ul>
-        <Kaynak>ÖSYM KPSS-2026/2 tercih kılavuzu kadro tabloları (Tablo-1, 2, 3), “istihdam şekli” sütunu.</Kaynak>
+        <Kaynak>ÖSYM {ACIK_AD} tercih kılavuzu kadro tabloları (Tablo-1, 2, 3), “istihdam şekli” sütunu.</Kaynak>
       </section>}
       <Yorum>İstihdam şekli kadronun statüsüdür, unvanı değildir: kadro tablolarında “Memur” hem bir istihdam şekli hem de bir unvan olarak geçer. Tercih etmeden önce kadronun her iki sütununu da okuyun.</Yorum>
     </>} />;

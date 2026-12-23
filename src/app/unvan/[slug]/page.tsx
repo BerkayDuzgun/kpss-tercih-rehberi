@@ -1,3 +1,4 @@
+import { BASLIK_YILI } from "@/lib/donem";
 import { VeriKunyesi } from "@/components/VeriKunyesi";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,8 +12,8 @@ export const generateStaticParams = () => [...unvanlar.keys()].map((slug) => ({ 
 type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const g = unvanlar.get((await params).slug)!;
-  if (g.slug === "memur") return pageMeta("Memur unvanlı KPSS kadroları ve taban puanları 2026", aciklama(g, "Memur unvanlı KPSS kadroları"), `/unvan/${g.slug}/`);
-  return { ...pageMeta(sigan(60, `${g.ad} kadroları ve KPSS taban puanları 2026 – Kadro Yolu`, `${g.ad} kadroları ve KPSS taban puanları 2026`, `${g.ad} KPSS kadroları ve taban puanları`, `${g.ad} KPSS taban puanları 2026`, `${g.ad} KPSS taban puanları`, `${g.ad} KPSS`),
+  if (g.slug === "memur") return pageMeta(`Memur unvanlı KPSS kadroları ve taban puanları ${BASLIK_YILI}`, aciklama(g, "Memur unvanlı KPSS kadroları"), `/unvan/${g.slug}/`);
+  return { ...pageMeta(sigan(60, `${g.ad} kadroları ve KPSS taban puanları ${BASLIK_YILI} – Kadro Yolu`, `${g.ad} kadroları ve KPSS taban puanları ${BASLIK_YILI}`, `${g.ad} KPSS kadroları ve taban puanları`, `${g.ad} KPSS taban puanları ${BASLIK_YILI}`, `${g.ad} KPSS taban puanları`, `${g.ad} KPSS`),
     aciklama(g, `${g.ad} kadroları`), `/unvan/${g.slug}/`), ...(ince(g) ? { robots: { index: false, follow: true } } : {}) };
 }
 export default async function Sayfa({ params }: P) {

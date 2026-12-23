@@ -6,8 +6,8 @@ import { DonemUyarisi } from "@/components/DonemUyarisi";
 
 /* Kılavuza dayalı rehber yazıları. Her bilgi aşağıdaki ÖSYM belgesinden alınır; belgede bulunmayan kural yazılmaz.
    Sayfa: kılavuzda belgenin üzerindeki basılı numara (kapaktan sonraki ilk sayfa 1). */
-export const KILAVUZ = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf";
-export const K = "KPSS-2026/1 Tercih Kılavuzu (ÖSYM, Temmuz 2026)";
+export { KILAVUZ } from "@/lib/donem";
+export { KILAVUZ_AD as K } from "@/lib/donem";
 
 export function Dis({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;

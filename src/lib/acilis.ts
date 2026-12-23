@@ -1,3 +1,4 @@
+import { ACIK_AD, ACIK_K, GECMIS_K } from "./donem";
 // Yalnızca derlemede çalışır: kurum, unvan ve nitelik kodu açılış sayfalarının verisi public/data'dan okunur.
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
@@ -38,7 +39,7 @@ function grupla(alan: "kurum" | "unvan" | "il"): Map<string, Grup> {
   return new Map([...m].sort(([, a], [, b]) => a.ad.localeCompare(b.ad, "tr")));
 }
 export const kurumlar = grupla("kurum"), unvanlar = grupla("unvan");
-/** İnce sayfa ölçütü: üç dönemde (2026/2 açık, 2026/1 ve 2025/2 sonuç) toplam INCE_ESIK kadro kaydından azı olan kurum ve unvan
+/** İnce sayfa ölçütü: üç dönemde (ACIK açık, SONUC ve GECMIS sonuç) toplam INCE_ESIK kadro kaydından azı olan kurum ve unvan
  *  sayfası açık kalır ama noindex olur ve site haritasına girmez. Nitelik kodu sayfaları ölçüt dışı: ana içerikleri kodun resmî metnidir */
 const INCE_ESIK = 3;
 export const ince = (g: Grup) => g.acik.length + g.sonuc.length + g.onceki.length < INCE_ESIK;
@@ -99,12 +100,12 @@ export function ozet(g: Grup, konu: string): string[] {
   if (g.acik.length) {
     const dz = SEVIYELER.map((s) => [s, topla(g.acik.filter((x) => x.seviye === s), (x) => x.adet)] as const).filter(([, n]) => n > 0);
     const il = new Set(g.acik.map((x) => x.il)).size;
-    c.push(`KPSS-2026/2 tercih döneminde ${konu} ${sayi(g.acik.length)} kadro kodunda toplam ${sayi(kadroSayisi(g))} kadro ilan edildi${dz.length > 1 ? ` (${dz.map(([s, n]) => `${SEVIYE[s].ad.toLocaleLowerCase("tr-TR")} ${sayi(n)}`).join(", ")})` : `; tamamı ${SEVIYE[dz[0]![0]].ad.toLocaleLowerCase("tr-TR")} düzeyinde`}${il > 1 ? `. Kadrolar ${il} ilde yer alıyor` : ""}.`);
-  } else c.push(`KPSS-2026/2 tercih döneminde ${konu} kadro ilan edilmedi; aşağıda önceki dönemlerin sonuçları yer alıyor.`);
+    c.push(`${ACIK_AD} tercih döneminde ${konu} ${sayi(g.acik.length)} kadro kodunda toplam ${sayi(kadroSayisi(g))} kadro ilan edildi${dz.length > 1 ? ` (${dz.map(([s, n]) => `${SEVIYE[s].ad.toLocaleLowerCase("tr-TR")} ${sayi(n)}`).join(", ")})` : `; tamamı ${SEVIYE[dz[0]![0]].ad.toLocaleLowerCase("tr-TR")} düzeyinde`}${il > 1 ? `. Kadrolar ${il} ilde yer alıyor` : ""}.`);
+  } else c.push(`${ACIK_AD} tercih döneminde ${konu} kadro ilan edilmedi; aşağıda önceki dönemlerin sonuçları yer alıyor.`);
   const o = donemOzetleri(g), sonDonem = o.some((x) => x.donem === SONUC && x.min !== null) ? SONUC : GECMIS;
   const p = o.filter((x) => x.donem === sonDonem && x.min !== null);
   const once = (x: DonemOzeti) => sonDonem === SONUC ? o.find((y) => y.donem === GECMIS && y.seviye === x.seviye && y.min !== null) : undefined;
-  if (p.length) c.push(`KPSS-${sonDonem.replace("-", "/")} yerleştirmesinde en düşük puan ${p.map((x) => `${SEVIYE[x.seviye].ad.toLocaleLowerCase("tr-TR")} düzeyinde ${puan(x.min)}${once(x) ? ` (2025/2'de ${puan(once(x)!.min)})` : ""}`).join(", ")} oldu.`);
+  if (p.length) c.push(`KPSS-${sonDonem.replace("-", "/")} yerleştirmesinde en düşük puan ${p.map((x) => `${SEVIYE[x.seviye].ad.toLocaleLowerCase("tr-TR")} düzeyinde ${puan(x.min)}${once(x) ? ` (${GECMIS_K}'de ${puan(once(x)!.min)})` : ""}`).join(", ")} oldu.`);
   return c;
 }
 
@@ -112,7 +113,7 @@ export function ozet(g: Grup, konu: string): string[] {
 export function aciklama(g: Grup, konu: string): string {
   const o = donemOzetleri(g), son = o.find((x) => x.donem === SONUC && x.min !== null) ?? o.find((x) => x.min !== null);
   const taban = son ? ` ${son.donem.replace("-", "/")} ${SEVIYE[son.seviye].ad.toLocaleLowerCase("tr-TR")} tabanı ${puan(son.min)}.` : "";
-  const acik = g.acik.length ? `2026/2'de ${sayi(kadroSayisi(g))} açık kadro.` : "2026/2'de açık kadro yok.";
+  const acik = g.acik.length ? `${ACIK_K}'de ${sayi(kadroSayisi(g))} açık kadro.` : `${ACIK_K}'de açık kadro yok.`;
   return sigan(155, `${konu}: ${acik}${taban} İl, nitelik kodu ve önceki dönem puanlarını karşılaştırın.`, `${konu}: ${acik}${taban} İl ve nitelik kodlarıyla.`, `${konu}: ${acik}${taban}`, `${acik}${taban} ${konu}`);
 }
 
@@ -147,18 +148,18 @@ const suz = (slug: string, ad: string, f: (x: Kadro | Gecmis) => boolean, onceki
 });
 /** Düzey adresleri ve arama kalıbındaki adları (ortaöğretim kadrolarını adaylar “lise mezunu” diye arar) */
 export const DUZEY: Record<Seviye, { slug: string; ad: string }> = { lisans: { slug: "lisans", ad: "Lisans" }, onlisans: { slug: "on-lisans", ad: "Ön lisans" }, ortaogretim: { slug: "ortaogretim", ad: "Lise mezunu" } };
-/** Düzey sayfası: 2026/2'de en az DUZEY_ESIK kadro kodu */
+/** Düzey sayfası: açık dönemde en az DUZEY_ESIK kadro kodu */
 export const DUZEY_ESIK = 50;
 export const duzeyler = new Map(SEVIYELER.map((s) => [DUZEY[s].slug, suz(DUZEY[s].slug, DUZEY[s].ad, (x) => x.seviye === s, true, s)] as const).filter(([, g]) => g.acik.length >= DUZEY_ESIK));
-/** İstihdam şekli sayfası: ÖSYM tablosunun “istihdam şekli” sütunu; 2026/2'de en az ISTIHDAM_ESIK kadro kodu.
- *  2025/2 puan listesinde bu sütun yok: istihdam sayfaları yalnızca 2026/2 ve 2026/1 kadrolarını kullanır */
+/** İstihdam şekli sayfası: ÖSYM tablosunun “istihdam şekli” sütunu; açık dönemde en az ISTIHDAM_ESIK kadro kodu.
+ *  GECMIS puan listesinde bu sütun yok: istihdam sayfaları yalnızca ACIK ve SONUC kadrolarını kullanır */
 export const ISTIHDAM_ESIK = 50;
 export const istihdamlar: Map<string, AltGrup> = (() => {
   const adlar = [...new Set(kadroListesi.map((k) => k.istihdam))];
   return new Map(adlar.map((a) => [slug(a), suz(slug(a), okunur(a), (x) => "istihdam" in x && x.istihdam === a, false, null)] as const)
     .filter(([, g]) => g.acik.length >= ISTIHDAM_ESIK).sort(([, a], [, b]) => b.acik.length - a.acik.length));
 })();
-/** İl × düzey sayfası: il sayfası olan ilde, o düzeyde 2026/2'de en az IL_DUZEY_ESIK kadro kodu ve ilde birden çok düzey
+/** İl × düzey sayfası: il sayfası olan ilde, o düzeyde açık dönemde en az IL_DUZEY_ESIK kadro kodu ve ilde birden çok düzey
  *  (tek düzeyli ilde sayfa il sayfasının aynısı olurdu). İl sayfası düzey başına en çok 8 satır gösterir; bu sayfa 24 */
 export const IL_DUZEY_ESIK = 20;
 export const ilDuzeyler: Map<string, AltGrup & { il: Grup }> = (() => {

@@ -1,3 +1,4 @@
+import { ACIK_AD, GECMIS_AD, GECMIS_K, SONUC_AD, SONUC_K } from "@/lib/donem";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdSlot } from "@/components/AdSlot";
@@ -66,7 +67,7 @@ function acikSatir(k: Kadro, alan: "kurum" | "unvan" | null): string {
     const d: DonemPuani | undefined = k.seyir.find((x) => x.donem === donem);
     return !d ? "—" : d.min === null ? "<small>yerleşen yok</small>" : `${d.yaklasik ? "≈" : ""}${puan(d.min)}`;
   };
-  return `<li><div><a href="${SITE.base}/?d=${k.seviye}&amp;ayrinti=${k.kod}">${baslik(k, alan)}</a><p>${kac(yer(k))} · kod <i>${k.kod}</i>${nitelikMetni(k.nitelik)}</p></div><dl>${kutu("Kadro", sayi(k.adet))}${kutu("2026/1 taban", p(SONUC))}${kutu("2025/2 taban", p(GECMIS))}</dl></li>`;
+  return `<li><div><a href="${SITE.base}/?d=${k.seviye}&amp;ayrinti=${k.kod}">${baslik(k, alan)}</a><p>${kac(yer(k))} · kod <i>${k.kod}</i>${nitelikMetni(k.nitelik)}</p></div><dl>${kutu("Kadro", sayi(k.adet))}${kutu(`${SONUC_K} taban`, p(SONUC))}${kutu(`${GECMIS_K} taban`, p(GECMIS))}</dl></li>`;
 }
 function sonucSatir(r: Kadro | Gecmis, alan: "kurum" | "unvan" | null): string {
   return `<li><div><b>${baslik(r, alan)}</b><p>${kac(yer(r))} · kod <i>${r.kod}</i>${nitelikMetni(r.nitelik)}</p></div><dl>${kutu("Yerleşen", `${sayi(r.yer)}/${sayi("adet" in r ? r.adet : r.kont)}`)}${kutu("En düşük", puan(r.min))}${kutu("En yüksek", puan(r.max))}</dl></li>`;
@@ -98,7 +99,7 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR, sira = "il" }: {
           <Link href={sorgu(s, ACIK)} prefetch={false} className="cip gecis whitespace-nowrap hover:border-lacivert">{SEVIYE[s].ad} <span className="font-mono text-xs">KPSS{SEVIYE[s].puan} · {sayi(n)}</span></Link></li>)}</ul>
       </nav>}
       {g.acik.length > 0 && <section className="mt-8">
-        <h2 className="text-xl font-semibold text-lacivert">Açık KPSS-2026/2 kadroları</h2>
+        <h2 className="text-xl font-semibold text-lacivert">Açık {ACIK_AD} kadroları</h2>
         <p className="mt-1 text-sm text-soluk">Taban, önceki dönemde aynı bölüm kodlarıyla açılan karşılık kadronun en düşük yerleştirme puanıdır. “≈” yalnızca kurum, unvan ve ilin eşleştiğini, “—” karşılık bulunmadığını gösterir. Puanlar garanti değildir.</p>
         {SEVIYELER.map((s) => {
           const l = dizi(g.acik.filter((k) => k.seviye === s));
@@ -134,7 +135,7 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR, sira = "il" }: {
         })}
       </section>}
       <p className="mt-8"><Link href="/tercih-rehberi/" prefetch={false} className="inline-flex min-h-11 items-center font-medium text-lacivert underline underline-offset-4">KPSS tercihi nasıl yapılır? Kılavuza dayalı rehber</Link></p>
-      <p className="mt-2 text-xs text-soluk">Kaynak: ÖSYM KPSS-2026/2 tercih kılavuzu kadro tabloları; KPSS-2026/1 ve KPSS-2025/2 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar. Kadro Yolu ÖSYM&apos;nin resmî sitesi değildir; tercih yapmadan önce kılavuzu kontrol ediniz.</p>
+      <p className="mt-2 text-xs text-soluk">Kaynak: ÖSYM {ACIK_AD} tercih kılavuzu kadro tabloları; {SONUC_AD} ve {GECMIS_AD} yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar. Kadro Yolu ÖSYM&apos;nin resmî sitesi değildir; tercih yapmadan önce kılavuzu kontrol ediniz.</p>
     </>
   );
 }

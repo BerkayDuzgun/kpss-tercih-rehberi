@@ -1,0 +1,6 @@
+{
+  "_aciklama": "Dönem kimlikleri: yeni dönem verisi geldiğinde değiştirilen tek yer. Ayrıştırıcı (scripts/parse_and_build.py), doğrulayıcı (scripts/validate_data.py) ve site (src/lib/donem.ts) buradan okur. Adımlar: README, 'Yeni dönem verisi geldiğinde'.",
+  "acik": "2026-2",
+  "sonuc": "2026-1",
+  "gecmis": "2025-2"
+}

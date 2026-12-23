@@ -11,7 +11,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 hata = []
 ESIK = {"lisans": 1000, "onlisans": 700, "ortaogretim": 200}
 ONEK = {"lisans": "3", "onlisans": "2", "ortaogretim": "1"}  # kadro kodu: düzey + dönem no (01/02) ...
-ACIK = "2026-2"
+# Dönem kimlikleri tek yerde: data/donemler.json
+DONEMLER = json.loads((ROOT / "data/donemler.json").read_text("utf-8"))
+ACIK, SONUC, GECMIS = DONEMLER["acik"], DONEMLER["sonuc"], DONEMLER["gecmis"]
 ISTIHDAM = {"MEMUR", "SÖZLEŞMELİ PERSONEL", "KİT SÖZLEŞMELİ PERSONEL"}
 TESKILAT = {"MERKEZ", "TAŞRA", "DÖNER SERMAYE", "YURTDIŞI"}
 # PDF'te dar sütunda tiresiz kırılan yer adı: uzun sözcükten sonra gelen 1-3 harflik büyük harf parça (ŞEREFLİKOÇHİSA R)
@@ -43,7 +45,7 @@ for ad, esik in ESIK.items():
     kontrol(not bol, f"{ad}: il/ilçe adlarında bölünmüş sözcük yok {bol[:5]}")
     eksik = {k for x in r for k in x["nitelik"] if k not in nit.get(x["donem"], {})}
     kontrol(not eksik, f"{ad}: her nitelik kodunun açıklaması var {sorted(eksik)[:5]}")
-    puanli = [x for x in r if x["donem"] != "2026-2"]
+    puanli = [x for x in r if x["donem"] != ACIK]
     kotu = [x["kod"] for x in puanli if x["yer"] is None or x["yer"] > x["adet"] or (x["yer"] > 0) != (x["min"] is not None)
             or x["min"] is not None and not 50 <= x["min"] <= x["max"] <= 100]
     kontrol(puanli and not kotu, f"{ad}: puanlar 50-100 arasında ve tutarlı {kotu[:5]}")
@@ -53,19 +55,20 @@ kontrol(len({(x["donem"], x["kod"]) for x in hepsi}) == len(hepsi), "kadro kodla
 kurumlar = {x["kurum"] for x in hepsi}
 kesik = sorted(a for a in kurumlar if a.split()[-1] in ("GENEL", "VE", "İLE") or any(b.startswith(a + " ") for b in kurumlar))
 kontrol(not kesik, f"kurum adlarında kesik ad yok {kesik[:5]}")
-# Geçmiş dönem (yalnızca sonuç dosyası): 2025/2 en küçük / en büyük puanlar
+# Geçmiş dönem (yalnızca sonuç dosyası): en küçük / en büyük puanlar
+kontrol({x["donem"] for x in hepsi} == {ACIK, SONUC}, f"kadro dosyalarında yalnızca {ACIK} ve {SONUC} dönemleri var")
 for ad in ESIK:
     g = oku(f"onceki_{ad}.json")
-    kontrol(len(g) > 100 and {x["donem"] for x in g} == {"2025-2"}, f"onceki_{ad}: {len(g)} satır, dönem 2025-2")
-    kontrol(all(re.fullmatch(r"\d{9}", x["kod"]) and x["kod"][0] == ONEK[ad] and x["kod"][1:3] == "02" for x in g), f"onceki_{ad}: kod biçimi /2 dönemi")
+    kontrol(len(g) > 100 and {x["donem"] for x in g} == {GECMIS}, f"onceki_{ad}: {len(g)} satır, dönem {GECMIS}")
+    kontrol(all(re.fullmatch(r"\d{9}", x["kod"]) and x["kod"][0] == ONEK[ad] and x["kod"][1:3] == "0" + GECMIS[-1] for x in g), f"onceki_{ad}: kod biçimi /{GECMIS[-1]} dönemi")
     kotu = [x["kod"] for x in g if not (x["kurum"] and x["unvan"] and x["il"] and x["teskilat"] in TESKILAT) or x["yer"] + x["bos"] != x["kont"]
             or (x["yer"] > 0) != (x["min"] is not None) or x["min"] is not None and not 50 <= x["min"] <= x["max"] <= 100]
     kontrol(not kotu, f"onceki_{ad}: alanlar dolu, yerleşen + boş = kontenjan, puanlar 50-100 {kotu[:5]}")
     kontrol(len({x["kod"] for x in g}) == len(g), f"onceki_{ad}: kodlar tekil")
     kotu = [x["kod"] for x in g if not x.get("nitelik") or not all(re.fullmatch(r"\d{4}", n) for n in x["nitelik"])
-            or not all(n in nit["2025-2"] for n in x["nitelik"] if n[0] in "234")]
-    kontrol(not kotu, f"onceki_{ad}: nitelik kodları dolu, öğrenim kodları 2025-2 sözlüğünde {kotu[:5]}")
-    kontrol(not ({x["il"] for x in g} - {x["il"] for x in hepsi}), f"onceki_{ad}: il adları 2026 verisiyle aynı yazımda")
+            or not all(n in nit[GECMIS] for n in x["nitelik"] if n[0] in "234")]
+    kontrol(not kotu, f"onceki_{ad}: nitelik kodları dolu, öğrenim kodları {GECMIS} sözlüğünde {kotu[:5]}")
+    kontrol(not ({x["il"] for x in g} - {x["il"] for x in hepsi}), f"onceki_{ad}: il adları {ACIK}/{SONUC} verisiyle aynı yazımda")
 bozuk = [(d, k) for d, w in nit.items() for k, v in w.items() if v.count("mezun olmak") > 1 or not v[:1].isupper() or v == v.upper()]
 kontrol(not bozuk, f"nitelik metinleri bozulmamış (yinelenen/yapışmış metin yok) {bozuk[:5]}")
 ADLAR = ("lisans.json", "onlisans.json", "ortaogretim.json", "nitelik_kodlari.json", "onceki_lisans.json", "onceki_onlisans.json", "onceki_ortaogretim.json")

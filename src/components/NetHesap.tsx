@@ -1,4 +1,5 @@
 "use client";
+import { KILAVUZ_DONEM_AD, SINAV_YILI } from "@/lib/donem";
 // KPSS net → standart değer hesaplayıcı. Net canlı hesaplanır; z, ağırlıklı değer ve "1 net" karşılaştırması
 // public/data/hesap.json'daki ÖSYM ortalama/standart sapmalarıyla yapılır. 100'lük puan tahmini PUAN_TAHMINI ile kapalıdır. Tüm girişler adres çubuğundadır: /puan-hesapla/?d=lisans&gy=40-8&gk=35-10
 import Link from "next/link";
@@ -68,7 +69,7 @@ const netYaz = (n: number | null) => (n === null ? "—" : n.toLocaleString("tr-
 const puanYazi = (n: number | null) => (n === null ? "—" : n.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 5 }));
 const zYaz = (n: number | null) => (n === null ? "—" : n.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3, signDisplay: "exceptZero" }));
 const ondalik = (n: number, b = 5) => n.toLocaleString("tr-TR", { minimumFractionDigits: b, maximumFractionDigits: b });
-const SAYISAL_KAYNAK = "ÖSYM, 2026-KPSS Lisans Sınavı Sonuçlarına İlişkin Sayısal Bilgiler, Tablo 2 (s. 2)";
+const SAYISAL_KAYNAK = `ÖSYM, ${SINAV_YILI}-KPSS Lisans Sınavı Sonuçlarına İlişkin Sayısal Bilgiler, Tablo 2 (s. 2)`;
 const kisaTarih = (s: string) => new Date(s).toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "2-digit" });
 
 function Kaynak({ children }: { children: React.ReactNode }) {
@@ -142,7 +143,7 @@ function StandartDeger({ k, netler, enAz }: { k: PuanTuruKatsayi; netler: Record
     <>
       <section aria-labelledby="z-baslik" className="yuzey p-4 md:p-5">
         <h2 id="z-baslik" className="text-lg font-semibold text-lacivert">Standart değeriniz (z)</h2>
-        <p className="mt-1 text-sm leading-relaxed text-soluk">z, netinizin o testteki 2026 ortalamasından kaç standart sapma uzakta olduğunu gösterir: 0 ortalamada, +1 ortalamanın bir standart sapma üstünde, −1 bir standart sapma altında demektir. ÖSYM&apos;nin standart puanı bu değerden hesaplanır; ancak kullandığı ölçek kaynaklarda yazmadığından burada z gösterilir.</p>
+        <p className="mt-1 text-sm leading-relaxed text-soluk">z, netinizin o testteki {SINAV_YILI} ortalamasından kaç standart sapma uzakta olduğunu gösterir: 0 ortalamada, +1 ortalamanın bir standart sapma üstünde, −1 bir standart sapma altında demektir. ÖSYM&apos;nin standart puanı bu değerden hesaplanır; ancak kullandığı ölçek kaynaklarda yazmadığından burada z gösterilir.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2" aria-live="polite">
           {TESTLER.map((t) => {
             const x = k.testler[t];
@@ -164,7 +165,7 @@ function StandartDeger({ k, netler, enAz }: { k: PuanTuruKatsayi; netler: Record
           <p className="mt-2 text-sm text-soluk">Bu değer, kılavuzdaki ağırlıklı standart puanın (ASP) z cinsinden karşılığıdır; resmî ASP değildir. İki testte de ortalamada olan adayın değeri 0 olur.</p>
           {eksik.length > 0 && <p className="mt-2 border-l-[3px] border-altinda pl-2 text-sm text-altinda">{eksik.map((t) => TEST_ADI[t]).join(" ve ")} testinde en az {enAz} netiniz olmadığı için KPSSP3 hesaplanmaz (kılavuz madde 3.10).</p>}
         </div>
-        <Kaynak>z = (net − ortalama) / standart sapma; ortalama ve standart sapma: {SAYISAL_KAYNAK}, ham puan sütunları. Ağırlıklar: 2026 KPSS Kılavuzu (Lisans), Tablo-2, s. 36. En az {enAz} net kuralı: aynı kılavuz, madde 3.10, s. 22.</Kaynak>
+        <Kaynak>z = (net − ortalama) / standart sapma; ortalama ve standart sapma: {SAYISAL_KAYNAK}, ham puan sütunları. Ağırlıklar: {SINAV_YILI} KPSS Kılavuzu (Lisans), Tablo-2, s. 36. En az {enAz} net kuralı: aynı kılavuz, madde 3.10, s. 22.</Kaynak>
       </section>
 
       {kars && deger.gy !== null && deger.gk !== null && (
@@ -180,7 +181,7 @@ function StandartDeger({ k, netler, enAz }: { k: PuanTuruKatsayi; netler: Record
             <span className="block">Oran: {ondalik(deger[kars.buyuk]!)} / {ondalik(deger[kars.kucuk]!)} = {ondalik(kars.oran, 4)}</span>
             {olcek && TESTLER.map((t) => <span key={`p-${t}`} className="block">{TEST_ADI[t]} 1 net ≈ {ondalik(olcek.carpan * deger[t]!, 3)} KPSSP3 puanı</span>)}
           </Formul>
-          <Kaynak>Ağırlıklar: 2026 KPSS Kılavuzu (Lisans), Tablo-2, s. 36. Standart sapmalar: {SAYISAL_KAYNAK}. Oran ölçekten bağımsızdır; kılavuzdaki formüle göre KPSS puanı ASP&apos;ye göre doğrusaldır. Her testin standart puanının aynı ölçekle hesaplandığı varsayılırsa puana etkisi de aynı orandadır; kılavuz bu ölçeği yazmaz.</Kaynak>
+          <Kaynak>Ağırlıklar: {SINAV_YILI} KPSS Kılavuzu (Lisans), Tablo-2, s. 36. Standart sapmalar: {SAYISAL_KAYNAK}. Oran ölçekten bağımsızdır; kılavuzdaki formüle göre KPSS puanı ASP&apos;ye göre doğrusaldır. Her testin standart puanının aynı ölçekle hesaplandığı varsayılırsa puana etkisi de aynı orandadır; kılavuz bu ölçeği yazmaz.</Kaynak>
         </section>
       )}
     </>
@@ -190,9 +191,9 @@ function StandartDeger({ k, netler, enAz }: { k: PuanTuruKatsayi; netler: Record
 /** 2026 test ortalamaları ve standart sapmaları */
 export function TestIstatistik({ k }: { k: PuanTuruKatsayi }) {
   return (
-    <div className="mt-3 max-w-full overflow-x-auto" role="region" aria-label="2026 test ortalamaları ve standart sapmaları" tabIndex={0}>
+    <div className="mt-3 max-w-full overflow-x-auto" role="region" aria-label={`${SINAV_YILI} test ortalamaları ve standart sapmaları`} tabIndex={0}>
       <table className="w-full border-collapse border border-cizgi text-sm">
-        <caption className="py-1 text-left text-xs text-soluk">2026-KPSS Lisans, Genel Yetenek - Genel Kültür oturumu (en az 1 neti olan adaylar)</caption>
+        <caption className="py-1 text-left text-xs text-soluk">{SINAV_YILI}-KPSS Lisans, Genel Yetenek - Genel Kültür oturumu (en az 1 neti olan adaylar)</caption>
         <thead className="bg-kart-2 text-left">
           <tr className="border-b border-cizgi">
             <th scope="col" className="etiket px-2 py-1.5">Test</th>
@@ -283,7 +284,7 @@ export function NetHesap() {
               className={`gecis min-h-12 rounded-md px-1 text-sm font-semibold sm:text-base ${d.d === s ? "bg-ana text-ana-metin" : "text-soluk hover:bg-kart-2 hover:text-lacivert"}`}>
               {SEVIYE_ADI[s]} <span className="font-mono text-xs sm:text-sm">{SEVIYE_PUAN[s]}</span></button>))}
         </div>
-        <Kaynak>KPSS-2026/1 Tercih Kılavuzu, madde 1.4: lisans KPSSP3, ön lisans KPSSP93, ortaöğretim KPSSP94.</Kaynak>
+        <Kaynak>{KILAVUZ_DONEM_AD} Tercih Kılavuzu, madde 1.4: lisans KPSSP3, ön lisans KPSSP93, ortaöğretim KPSSP94.</Kaynak>
       </section>
 
       <section aria-labelledby="net-baslik">
@@ -297,15 +298,15 @@ export function NetHesap() {
           <p className="text-sm text-marka-soluk">Genel Yetenek <span className="font-mono text-marka-metin tabular-nums">{netYaz(netler.gy)}</span> · Genel Kültür <span className="font-mono text-marka-metin tabular-nums">{netYaz(netler.gk)}</span></p>
         </div>
         {lisans ? (
-          <Kaynak>Net = doğru − yanlış / {bolen}: “doğru cevap sayısından yanlış cevap sayısının dörtte biri çıkarılarak ham puanlar bulunacak” (2026 KPSS Kılavuzu (Lisans), madde 3.10, s. 22). Genel Yetenek 60, Genel Kültür 60 soru (aynı kılavuz, madde 3.1, s. 16).</Kaynak>
+          <Kaynak>Net = doğru − yanlış / {bolen}: “doğru cevap sayısından yanlış cevap sayısının dörtte biri çıkarılarak ham puanlar bulunacak” ({SINAV_YILI} KPSS Kılavuzu (Lisans), madde 3.10, s. 22). Genel Yetenek 60, Genel Kültür 60 soru (aynı kılavuz, madde 3.1, s. 16).</Kaynak>
         ) : (
-          <Kaynak>Net = doğru − yanlış / {bolen}. Bu kural ve 60&apos;ar soru 2026 KPSS Kılavuzu&apos;nda (Lisans) lisans düzeyi için yazılıdır (madde 3.10, s. 22; madde 3.1, s. 16). Ortaöğretim/ön lisans kılavuzu ayrıca hazırlanır (madde 1.4, s. 1) ve arşivimizde olmadığından {SEVIYE_ADI[d.d].toLocaleLowerCase("tr-TR")} için doğrulama bekleniyor; boş soru sayısı “—” gösterilir.</Kaynak>
+          <Kaynak>Net = doğru − yanlış / {bolen}. Bu kural ve 60&apos;ar soru {SINAV_YILI} KPSS Kılavuzu&apos;nda (Lisans) lisans düzeyi için yazılıdır (madde 3.10, s. 22; madde 3.1, s. 16). Ortaöğretim/ön lisans kılavuzu ayrıca hazırlanır (madde 1.4, s. 1) ve arşivimizde olmadığından {SEVIYE_ADI[d.d].toLocaleLowerCase("tr-TR")} için doğrulama bekleniyor; boş soru sayısı “—” gösterilir.</Kaynak>
         )}
       </section>
 
       {katsayi ? <StandartDeger k={katsayi} netler={girilen} enAz={enAz} /> : hv && (
         <p className="border-l-[3px] border-cizgi-koyu bg-kart px-3 py-2 text-sm leading-relaxed">
-          <strong>{SEVIYE_ADI[d.d]} (KPSS{pt}):</strong> bu oturumun test ortalamaları ve standart sapmaları arşivimizde yok. Standart değer yalnızca lisans (KPSSP3) için, ÖSYM&apos;nin 2026-KPSS Lisans sayısal bilgilerinden hesaplanır.
+          <strong>{SEVIYE_ADI[d.d]} (KPSS{pt}):</strong> bu oturumun test ortalamaları ve standart sapmaları arşivimizde yok. Standart değer yalnızca lisans (KPSSP3) için, ÖSYM&apos;nin {SINAV_YILI}-KPSS Lisans sayısal bilgilerinden hesaplanır.
         </p>
       )}
 
@@ -318,7 +319,7 @@ export function NetHesap() {
           </>
         ) : (
           <p className="mt-2 border-l-[3px] border-bronz bg-bronz-zemin px-3 py-2 text-sm leading-relaxed">
-            <strong>Puan tahmini yapılmıyor:</strong> {PUAN_TAHMINI_YOK}{katsayi ? " Yukarıdaki standart değer, netlerinizin 2026 ortalamalarına göre nerede olduğunu gösterir; puan veya sıralama değildir." : ` ${SEVIYE_ADI[d.d]} düzeyinin test ortalamaları ve standart sapmaları da arşivimizde yok.`} Sonuç belgenizdeki puanı aşağıya yazabilirsiniz.
+            <strong>Puan tahmini yapılmıyor:</strong> {PUAN_TAHMINI_YOK}{katsayi ? ` Yukarıdaki standart değer, netlerinizin ${SINAV_YILI} ortalamalarına göre nerede olduğunu gösterir; puan veya sıralama değildir.` : ` ${SEVIYE_ADI[d.d]} düzeyinin test ortalamaları ve standart sapmaları da arşivimizde yok.`} Sonuç belgenizdeki puanı aşağıya yazabilirsiniz.
           </p>
         )}
         <div className="yazdirma mt-4 border-t border-cizgi pt-4">
@@ -342,15 +343,15 @@ export function NetHesap() {
             <h3 className="font-semibold">1. Net</h3>
             <p className="font-mono tabular-nums">Genel Yetenek: {tam(d.gy.d)} − {tam(d.gy.y)} / {bolen} = {netYaz(netler.gy)}</p>
             <p className="font-mono tabular-nums">Genel Kültür: {tam(d.gk.d)} − {tam(d.gk.y)} / {bolen} = {netYaz(netler.gk)}</p>
-            <Kaynak>{lisans ? "2026 KPSS Kılavuzu (Lisans), madde 3.10, s. 22." : "Lisans kılavuzundaki kural (madde 3.10, s. 22); bu düzey için doğrulama bekleniyor."}</Kaynak>
+            <Kaynak>{lisans ? `${SINAV_YILI} KPSS Kılavuzu (Lisans), madde 3.10, s. 22.` : "Lisans kılavuzundaki kural (madde 3.10, s. 22); bu düzey için doğrulama bekleniyor."}</Kaynak>
           </div>
           <div>
             <h3 className="font-semibold">2. Standart değer (z)</h3>
             {katsayi ? (
               <>
-                <p>Her testin neti, 2026 ortalaması ve standart sapmasıyla standartlaştırılır: z = (net − ortalama) / standart sapma. En az {enAz} neti olmayan teste standart puan hesaplanmaz. Ardından KPSSP3 ağırlıklarıyla (0,50 + 0,50) Σ w·z bulunur.</p>
+                <p>Her testin neti, {SINAV_YILI} ortalaması ve standart sapmasıyla standartlaştırılır: z = (net − ortalama) / standart sapma. En az {enAz} neti olmayan teste standart puan hesaplanmaz. Ardından KPSSP3 ağırlıklarıyla (0,50 + 0,50) Σ w·z bulunur.</p>
                 <TestIstatistik k={katsayi} />
-                <Kaynak>{SAYISAL_KAYNAK}, ham puan ortalaması ve standart sapması. Ağırlıklar: 2026 KPSS Kılavuzu (Lisans), Tablo-2, s. 36.</Kaynak>
+                <Kaynak>{SAYISAL_KAYNAK}, ham puan ortalaması ve standart sapması. Ağırlıklar: {SINAV_YILI} KPSS Kılavuzu (Lisans), Tablo-2, s. 36.</Kaynak>
               </>
             ) : <p>Bu düzeyin test ortalamaları ve standart sapmaları arşivimizde yok.</p>}
           </div>

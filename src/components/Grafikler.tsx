@@ -1,3 +1,4 @@
+import { GECMIS_AD, GECMIS_K } from "@/lib/donem";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { DURUM_METNI, SONUC, donemAdi, fark, puan, puanDurumu, sayi, seyirFarki, type Kadro } from "@/lib/veri";
 
@@ -153,7 +154,7 @@ export function SeyirTablosu({ k }: { k: Kadro }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-1 text-xs text-soluk">2025/2 değerleri ÖSYM KPSS-2025/2 en küçük ve en büyük puan listesinden, bölüm kodları aynı dönemin kadro tablosundan gelir. Önce aynı kurum, unvan, il, (varsa) ilçe ve aynı anlamlı bölüm kodlu kadro aranır; bulunamazsa yalnızca kurum, unvan ve il eşleşir ve değer ≈ ile işaretlenir.</p>
+      <p className="mt-1 text-xs text-soluk">{GECMIS_K} değerleri ÖSYM {GECMIS_AD} en küçük ve en büyük puan listesinden, bölüm kodları aynı dönemin kadro tablosundan gelir. Önce aynı kurum, unvan, il, (varsa) ilçe ve aynı anlamlı bölüm kodlu kadro aranır; bulunamazsa yalnızca kurum, unvan ve il eşleşir ve değer ≈ ile işaretlenir.</p>
     </section>
   );
 }

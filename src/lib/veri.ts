@@ -1,4 +1,7 @@
 import { SITE } from "./site";
+import { ACIK, GECMIS, SONUC } from "./donem";
+/** Dönem sabitleri tek yerde (donem.ts); eski içe aktarmalar bozulmasın diye buradan da verilir */
+export { ACIK, GECMIS, SONUC, donemAdi } from "./donem";
 
 export const SEVIYELER = ["lisans", "onlisans", "ortaogretim"] as const;
 export type Seviye = (typeof SEVIYELER)[number];
@@ -8,11 +11,7 @@ export const SEVIYE: Record<Seviye, { ad: string; puan: string; tablo: string; g
   ortaogretim: { ad: "Ortaöğretim", puan: "P94", tablo: "Tablo-1", genel: "2001" },
 };
 
-/** Tercihleri hâlâ açık olan dönem (puanı yok) ve sonucu açıklanmış son dönem */
-export const ACIK = "2026-2";
-export const SONUC = "2026-1";
 export type Donem = typeof ACIK | typeof SONUC;
-export const donemAdi = (d: string) => `KPSS-${d.replace("-", "/")}`;
 
 export interface Ham {
   donem: Donem; kod: string; kurum: string; istihdam: string; unvan: string; il: string; ilce: string | null;
@@ -32,7 +31,6 @@ export const refKapsami = (r: Referans | null) =>
 export interface DonemPuani { donem: string; min: number | null; max: number | null; kadro: number; bos: number; yaklasik: boolean; ilceli?: boolean }
 export interface Kadro extends Ham { seviye: Seviye; ref: Referans | null; ara: string; /** eskiden yeniye dönem puanları */ seyir: DonemPuani[] }
 /** Geçmiş dönem: sonuç (min-max) dosyası ve kadro tablosundan ilçe ile nitelik kodları */
-export const GECMIS = "2025-2";
 export interface GecmisHam {
   donem: string; kod: string; kurum: string; il: string; teskilat: string; unvan: string; kont: number; yer: number; bos: number;
   min: number | null; max: number | null; ilce: string | null; nitelik: string[] | null;
@@ -154,7 +152,7 @@ const kadroBellek = new Map<Seviye, Promise<Kadro[]>>();
 export function kadrolar(s: Seviye): Promise<Kadro[]> {
   let p = kadroBellek.get(s);
   if (!p) {
-    // Geçmiş dönem dosyası yüklenemezse seyir yalnızca 2026/1 ile kalır; arama bozulmaz
+    // Geçmiş dönem dosyası yüklenemezse seyir yalnızca sonuç dönemiyle (SONUC) kalır; arama bozulmaz
     p = Promise.all([json<Ham[]>(s), nitelikler(), json<GecmisHam[]>(`onceki_${s}`).catch(() => [] as GecmisHam[])]).then(([rows, soz, onceki]) => kadroKur(s, rows, soz, onceki));
     p.catch(() => kadroBellek.delete(s));
     kadroBellek.set(s, p);

@@ -155,13 +155,22 @@ function Dagilim({ t }: { t: { ust: number; alt: number; yok: number } }) {
   );
 }
 
+/**
+ * Seçenek sayıları diğer etkin süzgeçlere (il, kurum, arama…) göre güncellenir. Başlıktaki sayı da
+ * sonuç veren seçenekleri gösterir; bu süzgeçlerle sonuç vermeyenler gizlenmez, listenin sonunda ayrı grupta durur
+ */
 function Coklu({ ad, hepsi, sayim, secili, sec }: { ad: string; hepsi: string[]; sayim: Map<string, number>; secili: string[]; sec: (x: string) => void }) {
+  const kalan = hepsi.filter((x) => !secili.includes(x));
+  const var_ = kalan.filter((x) => (sayim.get(x) ?? 0) > 0), yok = kalan.filter((x) => !sayim.get(x));
+  const uygun = hepsi.filter((x) => (sayim.get(x) ?? 0) > 0).length;
   return (
     <div className="mb-5">
-      <label className="block text-sm font-semibold">{ad} <span className="text-xs font-normal text-soluk">· {sayi(hepsi.length)} seçenek</span>
+      <label className="block text-sm font-semibold">{ad} <span className="text-xs font-normal text-soluk" data-secenek-sayisi>· {uygun < hepsi.length ? <>{sayi(uygun)} / {sayi(hepsi.length)} seçenek sonuç veriyor</> : <>{sayi(hepsi.length)} seçenek</>}</span>
         <select className="alan mt-1 font-normal" value="" onChange={(e) => e.target.value && sec(e.target.value)}>
           <option value="">{secili.length ? "Başka seçenek ekleyin" : "Tümü"}</option>
-          {hepsi.filter((x) => !secili.includes(x) && (sayim.get(x) ?? 0) > 0).map((x) => <option key={x} value={x}>{okunur(x)} ({sayi(sayim.get(x) ?? 0)})</option>)}
+          {var_.map((x) => <option key={x} value={x}>{okunur(x)} ({sayi(sayim.get(x) ?? 0)})</option>)}
+          {yok.length > 0 && <optgroup label="Seçili süzgeçlerle sonuç vermeyenler">
+            {yok.map((x) => <option key={x} value={x} className="text-soluk">{okunur(x)} (0)</option>)}</optgroup>}
         </select></label>
       {secili.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{secili.map((x) => (
         <button key={x} className="cip cip-giris" aria-pressed="true" onClick={() => sec(x)} aria-label={`${okunur(x)} seçimini kaldır`}>{okunur(x)}<X size={15} aria-hidden /></button>))}</div>}

@@ -1,3 +1,4 @@
+import { BASLIK_YILI } from "@/lib/donem";
 import type { Metadata } from "next";
 import { duzeyAdresi } from "@/components/Acilis";
 import { OzelListe } from "@/components/OzelListe";
@@ -12,7 +13,7 @@ type P = { params: Promise<{ slug: string }> };
 const basliklar = (ad: string, s: keyof typeof SEVIYE) => s === "ortaogretim" ? "Lise mezunu (ortaöğretim) KPSS kadroları ve taban puanları" : `${ad} KPSS kadroları ve taban puanları`;
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const g = duzeyler.get((await params).slug)!;
-  return pageMeta(sigan(60, `${g.ad} KPSS kadroları 2026 ve taban puanları – Kadro Yolu`, `${g.ad} KPSS kadroları 2026 ve taban puanları`), aciklama(g, `${g.ad} KPSS kadroları`), `/duzey/${g.slug}/`);
+  return pageMeta(sigan(60, `${g.ad} KPSS kadroları ${BASLIK_YILI} ve taban puanları – Kadro Yolu`, `${g.ad} KPSS kadroları ${BASLIK_YILI} ve taban puanları`), aciklama(g, `${g.ad} KPSS kadroları`), `/duzey/${g.slug}/`);
 }
 export default async function Sayfa({ params }: P) {
   const g = duzeyler.get((await params).slug)!, s = g.seviye!;

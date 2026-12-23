@@ -1,11 +1,12 @@
+import { ACIK_AD, BASLIK_YILI, GECMIS_K, SONUC_K } from "@/lib/donem";
 import { VeriKunyesi } from "@/components/VeriKunyesi";
 import { Baglar, JsonLd } from "@/components/Acilis";
 import { Arama } from "@/components/Arama";
 import { kurumlar, unvanlar, type Grup } from "@/lib/acilis";
 import { SITE, pageMeta } from "@/lib/site";
 
-const aciklama = "KPSS-2026/2 açık kadrolarını il, kurum, unvan ve nitelik koduna göre süzün; 2026/1 ve 2025/2 taban puanlarıyla karşılaştırın.";
-export const metadata = pageMeta("KPSS kadro sorgulama ve taban puanları 2026 – Kadro Yolu", aciklama, "/");
+const aciklama = `${ACIK_AD} açık kadrolarını il, kurum, unvan ve nitelik koduna göre süzün; ${SONUC_K} ve ${GECMIS_K} taban puanlarıyla karşılaştırın.`;
+export const metadata = pageMeta(`KPSS kadro sorgulama ve taban puanları ${BASLIK_YILI} – Kadro Yolu`, aciklama, "/");
 const enCok = (m: Map<string, Grup>, tur: string, n: number) => [...m.values()].filter((x) => x.acik.length).sort((a, b) => b.acik.length - a.acik.length).slice(0, n)
   .map((x) => ({ href: `/${tur}/${x.slug}/`, ad: x.ad, n: x.acik.length }));
 

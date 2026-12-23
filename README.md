@@ -52,11 +52,26 @@ npm run update-data     # indir → dönüştür → doğrula
 npm run validate-data   # yalnızca doğrula
 ```
 
-**Yeni dönem açıklandığında:**
+### Yeni dönem verisi geldiğinde
 
-1. `scripts/sources.json` içine yeni dönemin tablo, nitelik, özel şart ve (açıklandıysa) puan PDF'lerini ekleyin. Dosya adı kalıbı: `kpssYYYY-N_{tablo|puan|nitelik}_{lisans|onlisans|ortaogretim}.pdf`, `kpssYYYY-N_ozel_kosullar.pdf`.
-2. `scripts/parse_and_build.py` içindeki `PERIODS` sırasını güncelleyin (ilk eleman tercihi açık dönemdir, puanı aranmaz).
-3. `src/lib/veri.ts` içindeki `ACIK` ve `SONUC` sabitlerini ve rehber metinlerindeki dönem adlarını güncelleyin.
+Site üç dönemle çalışır: **açık** dönem (tercihler sürüyor, puan yok), **sonuç** dönemi (geçen dönem tabanı) ve **geçmiş** dönem (seyir satırı). Örnek: KPSS-2027/1 tercihleri açıldığında açık `2027-1`, sonuç `2026-2`, geçmiş `2026-1` olur.
+
+1. **Resmî dosyaları `data/raw/` altına koyun.** Adlar:
+   - açık dönem: `kpssYYYY-N_tablo_{lisans|onlisans|ortaogretim}.pdf`, `kpssYYYY-N_nitelik_{…}.pdf`, `kpssYYYY-N_ozel_kosullar.pdf`
+   - sonuç dönemi: aynıları ve `kpssYYYY-N_puan_{…}.pdf` (yerleştirme en küçük/en büyük puanlar)
+   - geçmiş dönem: `kpssYYYY-N_tablo_{…}.pdf`, `kpssYYYY-N_nitelik_{…}.pdf` ve puan listesi; puan listesi `kpss_YYYY-N_{…}_minmax.pdf` ya da `kpssYYYY-N_puan_{…}.pdf` adıyla olabilir, yani eski sonuç dönemi dosyaları yeniden adlandırılmadan kullanılır.
+
+   ÖSYM sunucusu otomatik indirmeye izin vermiyor; dosyaları tarayıcıdan indirip bu adlarla kaydedin, `scripts/sources.json` ve `data/raw/manifest.json` kayıtlarını (adres, SHA-256) ekleyin.
+2. **Dönemleri tek yerde değiştirin:** `data/donemler.json` (`acik`, `sonuc`, `gecmis`). Ayrıştırıcı, doğrulayıcı ve site dönem kimliklerini buradan okur.
+3. **Önce kuru çalıştırın** (yayındaki veriye dokunmaz, çıktı verdiğiniz klasöre yazılır):
+   ```bash
+   py -3 scripts/parse_and_build.py --kuru data/raw <geçici-klasör> --donemler 2027-1,2026-2,2026-1
+   ```
+   Çıktıdaki `dönemler:` satırını, `kayıt` sayılarını ve `EKSİK RESMİ DOSYALAR` listesini kontrol edin.
+4. **Veriyi üretin ve doğrulayın:** `py -3 scripts/parse_and_build.py`, ardından `npm run validate-data` (kadro kodunun 2.–3. hanesinin dönem numarasıyla tutması, açık dönemde puan olmaması, geçmiş dönem sözlüğü gibi denetimler dönemleri `data/donemler.json`'dan alır).
+5. **Metin sabitlerini güncelleyin:** `src/lib/donem.ts` içinde `ACIK_YAYIN` / `SONUC_YAYIN` (yayın ayı), `ACIK_BELGELER` ve `SONUC_BELGELER` (ÖSYM belge adresleri). Sayfa başlıkları, künye, açıklamalar, dizin metinleri ve Hakkında'daki Dataset bu dosyadan okur; başka dosyada dönem adı sabit yazılmaz.
+6. **Kılavuz değiştiyse elle doğrulayın:** `KILAVUZ`, `KILAVUZ_AD`, `KILAVUZ_DONEMI` yeni tercih kılavuzuna çevrilirse SSS, `/kpss-nasil-isler/`, `/tercih-rehberi/` ve `/rehber/` yazılarındaki madde, sayfa, tarih ve ücret bilgilerini yeni belgeyle tek tek karşılaştırın. Bu yazılardaki tarihler ve ücretler (ör. “KPSS-2026/1'de ücret 170,00 TL”) belgeye ait olgular olduğu için bilerek sabite bağlanmamıştır. Puan hesabı için yeni sınav yılında `SINAV_YILI` ve `scripts/build_hesap.py` ile `public/data/hesap.json` güncellenir.
+7. **Test:** `npx tsc --noEmit`, `npm test`, `npm run validate-data`, `npm run build`; ardından tarayıcıda ana sayfa, `/tercihlerim/`, bir il/kurum/unvan/nitelik sayfası ve `/hakkinda/` 360, 430 ve 1280 px genişlikte açılıp künyede yeni dönem adının göründüğü kontrol edilir.
 
 ÖSYM sunucusu otomatik indirmeyi engellerse betik durur; elle indirilecek adresi ve `data/raw/` altındaki hedef dosya adını yazar. Engel aşılmaya çalışılmaz.
 

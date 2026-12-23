@@ -1,3 +1,4 @@
+import { ACIK_AD, ACIK_BELGELER, ACIK_YAYIN, KILAVUZ, KILAVUZ_AD, KILAVUZ_DONEM_AD, SINAV_YILI, SONUC_AD, SONUC_BELGELER, SONUC_YAYIN } from "@/lib/donem";
 import { DonemUyarisi } from "@/components/DonemUyarisi";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -10,16 +11,12 @@ export const metadata = pageMeta("KPSS tercihi nasıl yapılır? Kılavuz rehber
 
 /* Bu sayfadaki her bilgi aşağıdaki ÖSYM belgelerinden alındı (data/raw/manifest.json). Belgede bulunmayan kural yazılmaz.
    Sayfa: kılavuzda belgenin üzerindeki basılı numara (kapaktan sonraki ilk sayfa 1), tablo ve listelerde PDF sayfası. */
-const KILAVUZ = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf";
-const TABLO3 = "https://dokuman.osym.gov.tr/web/2026/12/tablo-3-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-9h81io-16151244.pdf";
-const NITELIK = "https://dokuman.osym.gov.tr/web/2026/12/lisans-mezunlari-cin-nitelik-kodlari-yas7q7-16152004.pdf";
-const OZEL = "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf";
+const TABLO3 = ACIK_BELGELER.tablo.lisans, NITELIK = ACIK_BELGELER.nitelikLisans, OZEL = ACIK_BELGELER.ozelKosullar;
 const TABLO = {
   "2026-1": ["https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/tablo1_t1d03072026.pdf", "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/tablo2_t1d03062026.pdf", "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/tablo3_t1d03072026.pdf"],
   "2026-2": ["https://dokuman.osym.gov.tr/web/2026/12/tablo-1ortaogretim-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-wc0ydr-16151005.pdf", "https://dokuman.osym.gov.tr/web/2026/12/tablo-2on-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-mbv6da-16151005.pdf", TABLO3],
 } as const;
-const PUANLAR = "https://dokuman.osym.gov.tr/web/2026/7/kpss-20261-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-lsans-24q42vum.pdf";
-const K = "KPSS-2026/1 Tercih Kılavuzu (ÖSYM, Temmuz 2026)";
+const PUANLAR = SONUC_BELGELER.puanLisans, K = KILAVUZ_AD;
 
 function Dis({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
@@ -42,7 +39,7 @@ const SORULAR: { id: string; soru: string; yanit: string; govde: ReactNode }[] =
         <li>Yerleştirme ücretini yatırın. KPSS-2026/1&apos;de ücret 170,00 TL&apos;ydi; bankadan ödemede son gün 17 Temmuz 2026 mesai bitimi, ÖSYM internet sayfasından kartla ödemede 17 Temmuz 2026 saat 23.59&apos;du. Süresinde yatırılmayan tercihler geçersiz sayılır, yatırılan ücret iade edilmez. Şehit eşi, şehit çocuğu, gazi, gazi eşi ve gazi çocuklarından ücret alınmaz; bunun için yakınlık bilgisinin SGK&apos;dan ÖSYM sistemine işletilmiş olması gerekir (madde 3.6).</li>
         <li>Tercih süresi bitene kadar tercihlerinizi <Dis href="https://ais.osym.gov.tr">ais.osym.gov.tr</Dis> adresinden değiştirebilirsiniz; süre bitince değişiklik yapılamaz. Tercih değişikliği veya iptali isteyen dilekçelere işlem yapılmaz (madde 3.3).</li>
       </ol>
-      <p>KPSS-2026/1 tercihleri 9–16 Temmuz 2026 tarihleri arasında alındı (madde 3.1). Tarih ve ücret her dönemin kılavuzunda ayrıca ilan edilir; KPSS-2026/2 kılavuzunun genel bölümü arşivimizde olmadığından güncel tarih ve ücreti o kılavuzdan kontrol ediniz.</p>
+      <p>KPSS-2026/1 tercihleri 9–16 Temmuz 2026 tarihleri arasında alındı (madde 3.1). Tarih ve ücret her dönemin kılavuzunda ayrıca ilan edilir; {ACIK_AD} kılavuzunun genel bölümü arşivimizde olmadığından güncel tarih ve ücreti o kılavuzdan kontrol ediniz.</p>
       <p><Link href="/tercihlerim/">Tercih taslağınızı hazırlayın</Link> · <Link href="/kpss-nasil-isler/">Sınavdan atamaya 7 adım</Link></p>
       <Kaynak><Dis href={KILAVUZ}>{K}</Dis>, s. 1–2, madde 3.1–3.6.</Kaynak>
     </>,
@@ -51,14 +48,14 @@ const SORULAR: { id: string; soru: string; yanit: string; govde: ReactNode }[] =
     id: "nitelik-kodu", soru: "Nitelik kodu nasıl okunur?",
     yanit: "Kadro tablosunda her kadronun yanında dört haneli nitelik kodları bulunur. Mezun olunan program veya alan koşulu birden fazlaysa birini karşılamanız yeterlidir; sertifika, sürücü belgesi, cinsiyet, yabancı dil ve “Bakınız: Başvurma Özel Şartları” gibi diğer şartların ise tamamını taşımanız gerekir.",
     govde: <>
-      <p>KPSS-2026/2 Tablo-3&apos;te her satırda ÖSYM kodu, kurum adı, istihdam şekli, kadro unvanı, il, ilçe, birim, teşkilat, adet ve “Nit1”den “Nit19”a kadar nitelik kodu sütunları yer alır. Kodların anlamı iki ayrı listededir:</p>
+      <p>{ACIK_AD} Tablo-3&apos;te her satırda ÖSYM kodu, kurum adı, istihdam şekli, kadro unvanı, il, ilçe, birim, teşkilat, adet ve “Nit1”den “Nit19”a kadar nitelik kodu sütunları yer alır. Kodların anlamı iki ayrı listededir:</p>
       <ul>
         <li><b>Öğrenim koşulları</b> “Nitelik Kodu / Öğrenim Koşulu” listesindedir. Örneğin 4001 “Herhangi bir lisans programından mezun olmak.”, 4003 “Türk Dili ve Edebiyatı lisans programından mezun olmak.” anlamına gelir.</li>
         <li><b>Özel koşullar</b> “Kodu / Nitelik Adı” listesindedir: 1101 “Cinsiyeti erkek olmak.”, 1103 “Cinsiyeti kadın olmak.”, 6205 MEB onaylı aşçılık sertifikası, 6501–6517 sürücü belgesi sınıfları, 6551 özel güvenlik görevlisi kimlik kartı; 6903, 6905 gibi 69 ile başlayan kodlar ise YDS yabancı dil düzeyleridir.</li>
       </ul>
       <p>Bir kadro için mezun olunan program/alan koşulu birden fazla ise bunlardan birinin karşılanması yeterlidir (s. 1). Bunun dışında kadronun karşısındaki başvuru şartlarının tamamını taşımanız gerekir. Açıklaması “Bakınız: Başvurma Özel Şartları” ile başlayan bir kod varsa (ör. 6262 “Bakınız: Başvurma Özel Şartları - Temizlik”), kılavuzun Başvurma Özel Şartları bölümündeki ilgili maddeyi de okuyun; bu şartları taşımayan adaylar yerleşseler bile atanamaz (s. 6).</p>
       <p><Link href="/nitelik-kodlari/">Nitelik kodunuzu sorgulayın</Link> · <Link href="/kadro-robotu/">Bölümünüze uygun kadroları bulun</Link></p>
-      <Kaynak><Dis href={TABLO3}>KPSS-2026/2 Tablo-3, lisans kadroları (ÖSYM, Aralık 2026)</Dis>, PDF s. 1; <Dis href={NITELIK}>KPSS-2026/2 lisans nitelik kodları (Aralık 2026)</Dis>, PDF s. 1; <Dis href={OZEL}>KPSS-2026/2 özel koşullar (Aralık 2026)</Dis>, PDF s. 1; <Dis href={KILAVUZ}>{K}</Dis>, s. 1 (Dikkat kutusu) ve s. 6 (Başvurma Özel Şartları).</Kaynak>
+      <Kaynak><Dis href={TABLO3}>{ACIK_AD} Tablo-3, lisans kadroları (ÖSYM, {ACIK_YAYIN})</Dis>, PDF s. 1; <Dis href={NITELIK}>{ACIK_AD} lisans nitelik kodları ({ACIK_YAYIN})</Dis>, PDF s. 1; <Dis href={OZEL}>{ACIK_AD} özel koşullar ({ACIK_YAYIN})</Dis>, PDF s. 1; <Dis href={KILAVUZ}>{K}</Dis>, s. 1 (Dikkat kutusu) ve s. 6 (Başvurma Özel Şartları).</Kaynak>
     </>,
   },
   {
@@ -72,7 +69,7 @@ const SORULAR: { id: string; soru: string; yanit: string; govde: ReactNode }[] =
           <tr><td className="p-2">Ön lisans</td><td className="p-2">Tablo-2</td><td className="p-2 font-mono">KPSSP93</td></tr>
           <tr><td className="p-2">Ortaöğretim</td><td className="p-2">Tablo-1</td><td className="p-2 font-mono">KPSSP94</td></tr>
         </tbody></table>
-      <p>Sitedeki düzey seçimi bu üç tabloya karşılık gelir. KPSSP3 puanının hesap yolu ve 2026 test ortalamaları <Link href="/puan-hesapla/">net hesaplama sayfasında</Link> kaynaklarıyla yer alır.</p>
+      <p>Sitedeki düzey seçimi bu üç tabloya karşılık gelir. KPSSP3 puanının hesap yolu ve {SINAV_YILI} test ortalamaları <Link href="/puan-hesapla/">net hesaplama sayfasında</Link> kaynaklarıyla yer alır.</p>
       <Kaynak><Dis href={KILAVUZ}>{K}</Dis>, s. 1, madde 1.4 ve 3.2.</Kaynak>
     </>,
   },
@@ -84,7 +81,7 @@ const SORULAR: { id: string; soru: string; yanit: string; govde: ReactNode }[] =
       <p>Kılavuza göre “KPSS&apos;de yüksek puan almak, bu kılavuzda yer alan kadro ve pozisyonlara yerleştirmede tek başına bir hak teşkil etmeyecektir.” (Bölüm 7). Bizim yorumumuz: taban bir baraj değil, o dönemin kontenjanına ve tercih eden adaylara göre oluşmuş bir sonuçtur.</p>
       <p>Kılavuza göre aynı puanı alan adaylar arasında önce mezun olmuş olana, mezuniyet tarihi de aynıysa yaşı büyük olana öncelik tanınır (madde 4.2).</p>
       <p>Kadro kodları her dönemin tablosunda yeniden verilir. Tablolardaki kodlara bakınca (ÖSYM bunu ayrıca açıklamaz) ilk hanenin tabloyu, sonraki iki hanenin dönemi gösterdiği görülür: ortaöğretimde (Tablo-1) KPSS-2026/1 kodları 101, KPSS-2026/2 kodları 102; ön lisansta (Tablo-2) 201 ve 202; lisansta (Tablo-3) 301 ve 302 ile başlar. Bu yüzden açık dönem kadrosunun tabanını, önceki dönemde aynı kurum, unvan, il ve bölüm kodlarıyla açılan kadrodan buluruz; yöntem <Link href="/hakkinda/">Hakkında sayfasında</Link> anlatılır. “≈” işareti yalnızca kurum, unvan ve ilin eşleştiğini gösterir.</p>
-      <Kaynak><Dis href={PUANLAR}>KPSS-2026/1 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar, lisans (ÖSYM, Temmuz 2026)</Dis>, PDF s. 1 ve 14; <Dis href={KILAVUZ}>{K}</Dis>, s. 4 (madde 4.2) ve s. 5 (Bölüm 7); kadro kodları: KPSS-2026/1 Tablo-<Dis href={TABLO["2026-1"][0]}>1</Dis>, <Dis href={TABLO["2026-1"][1]}>2</Dis>, <Dis href={TABLO["2026-1"][2]}>3</Dis> (Temmuz 2026) ve KPSS-2026/2 Tablo-<Dis href={TABLO["2026-2"][0]}>1</Dis>, <Dis href={TABLO["2026-2"][1]}>2</Dis>, <Dis href={TABLO["2026-2"][2]}>3</Dis> (Aralık 2026), her biri PDF s. 1.</Kaynak>
+      <Kaynak><Dis href={PUANLAR}>{SONUC_AD} yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar, lisans (ÖSYM, {SONUC_YAYIN})</Dis>, PDF s. 1 ve 14; <Dis href={KILAVUZ}>{K}</Dis>, s. 4 (madde 4.2) ve s. 5 (Bölüm 7); kadro kodları: KPSS-2026/1 Tablo-<Dis href={TABLO["2026-1"][0]}>1</Dis>, <Dis href={TABLO["2026-1"][1]}>2</Dis>, <Dis href={TABLO["2026-1"][2]}>3</Dis> (Temmuz 2026) ve KPSS-2026/2 Tablo-<Dis href={TABLO["2026-2"][0]}>1</Dis>, <Dis href={TABLO["2026-2"][1]}>2</Dis>, <Dis href={TABLO["2026-2"][2]}>3</Dis> (Aralık 2026), her biri PDF s. 1.</Kaynak>
     </>,
   },
   {
@@ -121,7 +118,7 @@ export default function Sayfa() {
       <h1>KPSS tercih rehberi</h1>
       <p className="etiket -mt-2">6 soru · ÖSYM belgelerinden, sayfa numarasıyla</p>
       <DonemUyarisi />
-      <p>Aşağıdaki yanıtlar yalnızca ÖSYM&apos;nin yayımladığı belgelere dayanır; her bölümün sonunda belge adı, sayfa ve tarih yazılıdır. Genel kurallar arşivimizdeki en yeni tam kılavuz olan <Dis href={KILAVUZ}>KPSS-2026/1 Tercih Kılavuzu</Dis>&apos;ndan alınmıştır; KPSS-2026/2 için tablo ve kod listeleri kullanılmıştır. Kılavuz sayfa numaraları belgenin üzerindeki basılı numaralardır. Tercih yapmadan önce güncel dönemin kılavuzunu mutlaka okuyunuz.</p>
+      <p>Aşağıdaki yanıtlar yalnızca ÖSYM&apos;nin yayımladığı belgelere dayanır; her bölümün sonunda belge adı, sayfa ve tarih yazılıdır. Genel kurallar arşivimizdeki en yeni tam kılavuz olan <Dis href={KILAVUZ}>{KILAVUZ_DONEM_AD} Tercih Kılavuzu</Dis>&apos;ndan alınmıştır; KPSS-2026/2 için tablo ve kod listeleri kullanılmıştır. Kılavuz sayfa numaraları belgenin üzerindeki basılı numaralardır. Tercih yapmadan önce güncel dönemin kılavuzunu mutlaka okuyunuz.</p>
       <p>Ayrı yazılar: <Link href="/rehber/kpss-tercih-sartlari/" prefetch={false}>KPSS tercih şartları: kimler tercih yapabilir?</Link> · <Link href="/rehber/memur-sozlesmeli-personel-farki/" prefetch={false}>Memur, sözleşmeli personel ve KİT sözleşmeli personel</Link></p>
       <nav aria-label="Bu sayfada"><ol>{SORULAR.map((s) => <li key={s.id} className="mb-0"><a href={`#${s.id}`} className="inline-flex min-h-11 items-center">{s.soru}</a></li>)}</ol></nav>
       {SORULAR.map((s, i) => (
