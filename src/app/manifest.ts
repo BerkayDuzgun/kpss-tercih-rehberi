@@ -13,6 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     screenshots: [
       { src: `${b}/ekran-arama.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "KPSS kadro arama ekranı" },
+      { src: `${b}/ekran-sonuclar.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "Puanınıza uygun kadro sonuçları" },
+      { src: `${b}/ekran-ayrinti.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "Kadro ayrıntısı ve geçen dönem taban puanı" },
+      { src: `${b}/ekran-nitelik.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "Nitelik kodu sorgulama" },
       { src: `${b}/ekran-tercih.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "Tercih taslağı" },
     ],
     shortcuts: [
