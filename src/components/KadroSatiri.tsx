@@ -81,8 +81,9 @@ export function KadroKarti({ k, aday, listede, listeDolu, ac, soz }: { k: Kadro;
         {k.seyir.length > 1 && <div className="mt-2"><SeyirSatiri k={k} /></div>}
         <div className="mt-3"><KodOzeti k={k} soz={soz} /></div>
         <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-cizgi pt-3">
-          <span className="mr-auto text-xs text-soluk">Kadro kodu <span className="font-mono text-sm font-semibold text-metin">{k.kod}</span></span>
-          <button className="dg-sade px-3" onClick={(e) => { e.stopPropagation(); ac(); }} aria-haspopup="dialog">Ayrıntı<ChevronRight size={16} aria-hidden /></button>
+          {/* Telefonda kod kendi satırında, iki düğme sağda yan yana: "Ekle" tek başına alt satıra düşüp kartı uzatıyordu */}
+          <span className="basis-full text-xs text-soluk sm:mr-auto sm:basis-auto">Kadro kodu <span className="font-mono text-sm font-semibold text-metin">{k.kod}</span></span>
+          <button className="dg-sade ml-auto px-3 sm:ml-0" onClick={(e) => { e.stopPropagation(); ac(); }} aria-haspopup="dialog">Ayrıntı<ChevronRight size={16} aria-hidden /></button>
           <EkleDugmesi k={k} listede={listede} listeDolu={listeDolu} />
         </div>
       </div>

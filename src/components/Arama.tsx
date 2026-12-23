@@ -386,7 +386,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
               <div role="group" aria-label="Öğrenim düzeyi ve puan türü" className="grid grid-cols-3 gap-1 self-end rounded-lg bg-marka-2 p-1 ring-1 ring-marka-cizgi">
                 {SEVIYELER.map((s) => (
                   <button key={s} aria-pressed={seviye === s} onClick={() => seviyeSec(s)}
-                    className={`gecis flex min-h-12 flex-col items-center justify-center rounded-md px-1 text-sm leading-tight font-semibold sm:text-base ${seviye === s ? "bg-kart text-lacivert" : "text-marka-metin hover:bg-marka-cizgi"}`}>
+                    className={`gecis flex min-h-12 flex-col items-center justify-center rounded-md px-1 text-sm leading-tight font-semibold sm:text-base ${seviye === s ? "bg-kart text-lacivert dark:bg-marka-cizgi dark:ring-1 dark:ring-bronz-marka dark:ring-inset" : "text-marka-metin hover:bg-marka-cizgi"}`}>
                     {SEVIYE[s].ad} <span className={`font-mono text-xs font-medium ${seviye === s ? "text-bronz" : "text-marka-soluk"}`}>KPSS{SEVIYE[s].puan}</span></button>))}
               </div>
               <label className="block text-sm font-semibold text-marka-soluk">KPSS{sv.puan} puanınız
@@ -487,7 +487,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
                 {SIRALAR.map(([x, ad]) => <option key={x} value={x}>{ad}</option>)}
               </select>
               <button className="dg-sade min-w-0 px-3 text-left leading-tight" onClick={() => guncelle({ yon: d.yon === "artan" ? "azalan" : "artan" })} aria-label={`Sıralama yönü: ${yonEtiketi}. Değiştir`}>
-                {d.yon === "artan" ? <ArrowUp size={16} aria-hidden /> : <ArrowDown size={16} aria-hidden />}<span className="text-xs">{yonEtiketi}</span></button>
+                {d.yon === "artan" ? <ArrowUp size={16} aria-hidden /> : <ArrowDown size={16} aria-hidden />}<span className="text-xs sm:text-sm">{yonEtiketi}</span></button>
             </div>
           </div>
           {memurAranan && <p role="note" className="mb-3 mt-1 border-l-2 border-kehribar bg-kehribar-zemin p-3 text-sm">

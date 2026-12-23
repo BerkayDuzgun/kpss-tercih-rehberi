@@ -38,7 +38,7 @@ function Dagilim({ baslik, satir }: { baslik: string; satir: [string, number][] 
       <h2 className="mb-3 border-b border-cizgi pb-2 text-base font-semibold text-lacivert">{baslik}</h2>
       <ul className="grid gap-2 text-sm">{satir.slice(0, 6).map(([ad, n]) => (
         <li key={ad} className="grid grid-cols-[minmax(0,1fr)_2rem] items-center gap-2">
-          <span className="min-w-0"><span className="block truncate">{okunur(ad)}</span><i className="mt-0.5 block h-1 rounded-full bg-lacivert" style={{ width: `${(n / en) * 100}%` }} /></span>
+          <span className="min-w-0"><span className="block truncate">{okunur(ad)}</span><i className="mt-1 block h-1 rounded-full bg-cizgi"><i className="block h-full rounded-full bg-bronz-parlak" style={{ width: `${(n / en) * 100}%` }} /></i></span>
           <b className="text-right font-mono tabular-nums">{n}</b></li>))}
         {satir.length > 6 && <li className="text-soluk">+{satir.length - 6} diğer</li>}</ul>
     </section>
@@ -205,12 +205,12 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
         <p className="mt-2 text-soluk">
           <b className="font-mono text-metin tabular-nums">{liste.length} / {TERCIH_SINIRI}</b> tercih · {donemAdi(ACIK)} · Yerleştirme puan ve tercih sırasına göre yapılır; en çok istediğiniz kadroyu en üste koyun.
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>*]:px-3">
           <button className="dg-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />Yazdır / PDF</button>
           <a className="dg-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
           <button className="dg-sade" onClick={kopyala}><Copy size={18} aria-hidden />{kopyalandi ? "Kopyalandı" : "Kopyala"}</button>
           <button className="dg-sade" onClick={baglantiPaylas}><Link2 size={18} aria-hidden />Bağlantıyla paylaş</button>
-          <button className="dg-sade" onClick={() => window.confirm("Taslaktaki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>
+          <button className="dg-tehlike sm:ml-auto" onClick={() => window.confirm("Taslaktaki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>
         </div>
         <p aria-live="polite" className="mt-1 min-h-5 text-sm text-zumrut-koyu">{durum}</p>
         {elleBaglanti && <><label className="sr-only" htmlFor="elle-baglanti">Paylaşım bağlantısı</label>

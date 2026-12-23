@@ -199,11 +199,13 @@ export function KadroDetay({ k, aday, tum, ac }: { k: Kadro; aday: number | null
 
       {/* İstatistik kutuları */}
       <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        <Kutu ad={acik ? `${donemAdi(SONUC)} en düşük` : "En düşük"} deger={refYok ? "Yerleşen yok" : puan(min)} />
-        <Kutu ad={acik ? `${donemAdi(SONUC)} en yüksek` : "En yüksek"} deger={puan(max)} />
+        {/* Açık dönemde yerleşen/boş kalan henüz yok, eşleşme yoksa en düşük/yüksek de yok: “–” dolu kutular yerine
+            yalnızca değeri olanlar gösterilir; neden olmadıkları hemen alttaki notta yazar */}
+        {(!acik || k.ref) && <Kutu ad={acik ? `${donemAdi(SONUC)} en düşük` : "En düşük"} deger={refYok ? "Yerleşen yok" : puan(min)} />}
+        {(!acik || k.ref) && <Kutu ad={acik ? `${donemAdi(SONUC)} en yüksek` : "En yüksek"} deger={puan(max)} />}
         <Kutu ad={acik ? `${donemAdi(ACIK)} kadro` : "Kadro"} deger={sayi(k.adet)} />
-        <Kutu ad="Yerleşen" deger={sayi(yerlesen)} />
-        <Kutu ad="Boş kalan" deger={sayi(bos)} genis />
+        {!acik && <Kutu ad="Yerleşen" deger={sayi(yerlesen)} />}
+        {!acik && <Kutu ad="Boş kalan" deger={sayi(bos)} genis />}
       </dl>
       {acik && <p className="mt-1 text-xs text-soluk">En düşük ve en yüksek: {donemAdi(SONUC)} {!k.ref ? "eşleşen kadro olmadığı için yok" : k.ref.yaklasik ? "aynı kurum, unvan ve ildeki kadrolar (aynı bölüm kodlu karşılık bulunamadığı için yaklaşık)" : `${refKapsami(k.ref)} kadrolar`}. Yerleşen ve boş kalan bu dönem için henüz yok.</p>}
       <div className="mt-2"><DurumIsareti k={k} aday={aday} /></div>

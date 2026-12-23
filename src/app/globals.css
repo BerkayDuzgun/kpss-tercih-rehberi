@@ -57,10 +57,12 @@
   select { border-color: var(--kenar-alan) !important; }
 }
 @layer components {
-  .dg, .dg-ana, .dg-sade, .dg-bronz { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold; }
+  .dg, .dg-ana, .dg-sade, .dg-bronz, .dg-tehlike { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold; }
   .dg-ana { @apply bg-ana text-ana-metin hover:bg-ana-hover; }
   .dg-bronz { @apply bg-bronz-marka text-[#102438] hover:brightness-105; }
   .dg-sade { @apply border border-cizgi-koyu bg-kart text-metin hover:border-lacivert; }
+  /* Geri alınamayan eylem (listeyi silmek): paylaşım düğmelerinden ayrışsın; kehribar metin AA (açık 6,5:1, koyu 7:1) */
+  .dg-tehlike { @apply border border-kehribar/50 bg-kart text-kehribar hover:bg-kehribar-zemin; }
   .alan { @apply min-h-11 w-full rounded-md border border-kenar bg-kart px-3 text-metin; }
   .cip { @apply inline-flex min-h-11 max-w-full shrink-0 items-center gap-1 rounded-full border border-cizgi-koyu bg-kart px-3.5 text-left text-sm font-medium; }
   .cip[aria-pressed="true"] { @apply border-ana bg-ana text-ana-metin; }

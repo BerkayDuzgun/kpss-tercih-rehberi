@@ -21,7 +21,7 @@ export function GezinmeYolu({ yol }: { yol: [string, string][] }) {
     <>
       <JsonLd veri={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: yol.map(([h, name], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE.url + h })) }} />
       <nav aria-label="Gezinme yolu" className="text-sm text-soluk">
-        <ol className="flex flex-wrap items-center gap-x-2">
+        <ol className="flex list-none! flex-wrap items-center gap-x-2 pl-0!">
           {yol.map(([h, ad], i) => <li key={h} className="flex min-w-0 items-center gap-2">{i > 0 && <span aria-hidden>/</span>}
             {i === yol.length - 1 ? <span aria-current="page">{ad}</span> : <Link prefetch={false} href={h} className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-lacivert hover:underline">{ad}</Link>}</li>)}
         </ol>
