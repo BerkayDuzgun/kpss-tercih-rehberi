@@ -3,7 +3,7 @@ import { SITE, pageMeta } from "@/lib/site";
 export const metadata = pageMeta("Gizlilik politikası – Kadro Yolu", "Girdiğiniz KPSS puanı ve tercih taslağının nerede saklandığı, hangi verilerin paylaşılmadığı ve çerezsiz ziyaret istatistiği.", "/gizlilik-politikasi/");
 export default function Sayfa() {
   return <article className="yazi"><h1>Gizlilik politikası</h1>
-    <p className="etiket -mt-2">Kadro Yolu · son güncelleme: 22 Aralık 2026</p>
+    <p className="etiket -mt-2">Kadro Yolu · son güncelleme: 24 Aralık 2026</p>
     <p>Bu site kişisel veri toplamak üzere tasarlanmadı. Hesap açma, form doldurma veya kimlik doğrulama adımı yoktur.</p>
     <h2>Yalnızca cihazınızda tutulanlar</h2>
     <table className="mb-4 w-full border border-cizgi text-sm">
@@ -23,6 +23,8 @@ export default function Sayfa() {
     <p>Sitede Google AdSense reklamları gösterilebilir. Reklam betiği yalnızca çerez bildiriminde “Kabul et” düğmesine basarsanız yüklenir; “Reddet” derseniz yüklenmez ve reklam alanı gösterilmez.{!SITE.adClient && " Bu sürümde reklam kodu etkin değildir."}</p>
     <p>Onay verirseniz Google dahil üçüncü taraf satıcılar, bu siteye ve diğer sitelere yaptığınız önceki ziyaretlere dayalı reklam sunmak için çerez kullanabilir. Google, reklam çerezleri sayesinde size bu siteye ve internetteki diğer sitelere yaptığınız ziyaretlere göre reklam gösterebilir. Bu sırada tarayıcınız Google sunucularına IP adresi gibi teknik bilgiler gönderir; puanınız ve tercih listeniz gönderilmez.</p>
     <p>Kişiselleştirilmiş reklamları <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google reklam ayarlarından</a> kapatabilir, üçüncü taraf satıcıların çerezlerini <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer">aboutads.info/choices</a> adresinden reddedebilirsiniz. Google&apos;ın iş ortağı sitelerdeki verileri nasıl kullandığı <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google iş ortağı siteleri politikasında</a> açıklanır.</p>
+    <h2>Android uygulaması</h2>
+    <p>Kadro Yolu&apos;nun Google Play&apos;deki Android uygulaması bu siteyi cihazınızdaki Chrome tarayıcısı üzerinden açar (Trusted Web Activity). Uygulama kendisi ayrıca veri toplamaz; puanınız ve tercih taslağınız yukarıda anlatıldığı gibi yalnızca cihazınızda tutulur. Çerez ve reklam tercihleri sitedekiyle aynıdır ve bu sayfada anlatılan biçimde işler.</p>
     <h2>Onayınızı geri alma</h2>
     <p>Verdiğiniz yanıtı istediğiniz zaman değiştirebilirsiniz: her sayfanın alt bilgisindeki “Çerez tercihleri” bağlantısı sizi <Link href="/cerez-politikasi/#onay">çerez politikasındaki</Link> “Çerez tercihimi yeniden sor” düğmesine götürür. Düğmeye bastığınızda bildirim yeniden açılır ve “Reddet” seçeneğiyle reklam betiği bir sonraki sayfa açılışından itibaren yüklenmez.</p>
     <h2>Paylaşım</h2>
