@@ -16,8 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: `${b}/ekran-tercih.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "Tercih taslağı" },
     ],
     shortcuts: [
-      { name: "Tercih taslağım", url: `${b}/tercihlerim/`, icons: [{ src: `${b}/kisayol-tercih-96.png`, sizes: "96x96", type: "image/png" }] },
-      { name: "Nitelik kodu sorgula", url: `${b}/nitelik-kodlari/`, icons: [{ src: `${b}/kisayol-nitelik-96.png`, sizes: "96x96", type: "image/png" }] },
+      { name: "Tercih taslağım", short_name: "Taslağım", url: `${b}/tercihlerim/`, icons: [{ src: `${b}/kisayol-tercih-96.png`, sizes: "96x96", type: "image/png" }] },
+      { name: "Nitelik kodu sorgula", short_name: "Nitelik kodu", url: `${b}/nitelik-kodlari/`, icons: [{ src: `${b}/kisayol-nitelik-96.png`, sizes: "96x96", type: "image/png" }] },
     ],
   };
 }
