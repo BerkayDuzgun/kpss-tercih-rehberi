@@ -40,7 +40,8 @@ const KARDES: readonly { anahtar: string; url: string; ad: string; sinav: string
   { anahtar: "dus", url: "https://disuzmanyolu.com", ad: "Diş Uzman Yolu", sinav: "DUS tercih", yayinda: false },
 ];
 const KARDES_ACIK = new Set((process.env.NEXT_PUBLIC_KARDES_YAYINDA ?? "").split(",").map((x) => x.trim()).filter(Boolean));
-const KARDES_YAYINDA = KARDES.filter((k) => k.yayinda || KARDES_ACIK.has(k.anahtar));
+// Kısa ad (tus) ya da alan adı (uzmanlikyolu.com) kabul edilir
+const KARDES_YAYINDA = KARDES.filter((k) => k.yayinda || KARDES_ACIK.has(k.anahtar) || KARDES_ACIK.has(new URL(k.url).hostname));
 
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
