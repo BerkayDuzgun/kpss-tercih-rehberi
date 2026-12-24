@@ -27,8 +27,20 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 const ALT = [["/kpss-nasil-isler/", "KPSS nasıl işler?"], ["/tercih-rehberi/", "Tercih rehberi"], ["/kadro-robotu/", "Kadro robotu"], ["/puan-hesapla/", "Net hesapla"], ["/nitelik-kodlari/", "Nitelik kodları"], ["/kurum/", "Kurumlar"], ["/unvan/", "Unvanlar"], ["/il/", "İller"], ["/sss/", "Sık sorulanlar"], ["/hakkinda/", "Hakkında ve kaynaklar"], ["/iletisim/", "İletişim"],
   ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/cerez-politikasi/#onay", "Çerez tercihleri"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
 
-/** Kardeş siteler (aynı ekibin bağımsız rehberleri); sabit https alan adları */
-const KARDES = [["https://universiteyolu.com", "Üniversite Yolu", "YKS tercih"], ["https://liseyolu.com.tr", "Lise Yolu", "LGS tercih"]] as const;
+/**
+ * Kardeş siteler (aynı ekibin bağımsız rehberleri); sabit https alan adları. Alt bilgide yalnızca yayında olanlar
+ * gösterilir: kırık bağlantı yayımlanmaz. Yeni bir site canlıya alınınca `yayinda: true` yapılır ya da derleme
+ * ortamında NEXT_PUBLIC_KARDES_YAYINDA="tus,dus" gibi virgüllü anahtarlarla açılır (.env.example).
+ */
+const KARDES: readonly { anahtar: string; url: string; ad: string; sinav: string; yayinda: boolean }[] = [
+  { anahtar: "yks", url: "https://universiteyolu.com", ad: "Üniversite Yolu", sinav: "YKS tercih", yayinda: true },
+  { anahtar: "lgs", url: "https://liseyolu.com.tr", ad: "Lise Yolu", sinav: "LGS tercih", yayinda: true },
+  { anahtar: "ales", url: "https://lisansustuyolu.com", ad: "Lisansüstü Yolu", sinav: "ALES", yayinda: false },
+  { anahtar: "tus", url: "https://uzmanlikyolu.com", ad: "Uzmanlık Yolu", sinav: "TUS tercih", yayinda: false },
+  { anahtar: "dus", url: "https://disuzmanyolu.com", ad: "Diş Uzman Yolu", sinav: "DUS tercih", yayinda: false },
+];
+const KARDES_ACIK = new Set((process.env.NEXT_PUBLIC_KARDES_YAYINDA ?? "").split(",").map((x) => x.trim()).filter(Boolean));
+const KARDES_YAYINDA = KARDES.filter((k) => k.yayinda || KARDES_ACIK.has(k.anahtar));
 
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
@@ -43,7 +55,7 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
           <div className="mx-auto max-w-7xl">
             <nav aria-label="Alt bilgi" className="flex flex-wrap gap-x-5">{ALT.map(([h, a]) => <Link key={h} href={h} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center hover:text-lacivert hover:underline">{a}</Link>)}</nav>
             <nav aria-label="Diğer rehberler" className="mt-2 flex flex-wrap items-center gap-x-5 border-t border-cizgi pt-2"><span className="etiket">Diğer rehberler</span>
-              {KARDES.map(([h, a, d]) => <a key={h} href={h} className="inline-flex min-h-11 items-center hover:text-lacivert hover:underline">{a}<span className="ml-1.5 text-xs">· {d}</span></a>)}</nav>
+              {KARDES_YAYINDA.map((k) => <a key={k.url} href={k.url} className="inline-flex min-h-11 items-center hover:text-lacivert hover:underline">{k.ad}<span className="ml-1.5 text-xs">· {k.sinav}</span></a>)}</nav>
             <div className="mt-3 flex items-start gap-3 border-t border-cizgi pt-3"><BrandLogo tur="amblem" ton="acik" boyut={28} /><p className="max-w-3xl">{SITE.name} bağımsız bir bilgi aracıdır; ÖSYM veya kadro ilan eden kurumlarla resmî bağı yoktur. Tercihler yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır. Veri: ÖSYM {ACIK_AD} tercih kılavuzu tabloları, {SONUC_AD} ve {GECMIS_AD} yerleştirme puanları.</p></div>
           </div>
         </footer>
