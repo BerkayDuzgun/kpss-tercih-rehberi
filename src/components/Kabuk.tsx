@@ -22,14 +22,14 @@ export function UstCubuk() {
   return (
     <header className="yazdirma border-b border-marka-cizgi bg-marka text-marka-metin">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4">
-        <Link prefetch={false} href="/" className="mr-auto flex min-h-14 items-center" aria-label="Kadro Yolu ana sayfa"><BrandLogo tur="tam" ton="koyu" boyut={28} /></Link>
+        <Link prefetch={false} href="/" className="mr-auto flex min-h-14 items-center" aria-label="Kadro Yolu KPSS ana sayfa"><BrandLogo tur="tam" ton="koyu" boyut={28} /></Link>
         <nav aria-label="Ana menü" className="hidden md:flex">
           {bag("/", "Kadro ara")}{bag("/kadro-robotu/", "Kadro robotu")}{bag("/puan-hesapla/", "Net hesapla")}{bag("/kpss-nasil-isler/", "KPSS nasıl işler?")}{bag("/nitelik-kodlari/", "Nitelik kodları", true)}{bag("/sss/", "SSS", true)}
         </nav>
         <Link prefetch={false} href="/tercihlerim/" aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}
           className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 font-mono text-sm font-semibold ${yol.startsWith("/tercihlerim") ? "border-kart bg-kart text-lacivert" : "border-marka-cizgi text-marka-metin hover:border-bronz-marka"}`}
-          aria-label={`Tercihlerim, ${n} / ${TERCIH_SINIRI}`}>
-          <ClipboardList size={18} aria-hidden /><span className="hidden font-sans lg:inline">Tercihlerim</span>{n}/{TERCIH_SINIRI}</Link>
+          aria-label={`Tercihlerim ${n}/${TERCIH_SINIRI}`}>
+          <ClipboardList size={18} aria-hidden /><span className="hidden font-sans lg:inline">Tercihlerim</span>{" "}{n}/{TERCIH_SINIRI}</Link>
       </div>
     </header>
   );

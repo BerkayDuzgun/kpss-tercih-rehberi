@@ -39,7 +39,7 @@ export function BrandLogo({ tur = "tam", ton = "acik", boyut = 32, className = "
       <Amblem ton={ton} boyut={boyut} />
       <span aria-hidden="true" className="inline-flex items-center" style={{ gap: Math.round(boyut * 0.2) }}>
         <span className="font-sans font-semibold leading-none tracking-[-0.02em]"
-          style={{ fontSize: Math.round(boyut * 0.6), color: RENK[ton].ana }}>Kadro Yolu</span>
+          style={{ fontSize: Math.round(boyut * 0.6), color: RENK[ton].ana }}>Kadro Yolu</span>{/* flex içinde görünmez boşluk: metin "Kadro Yolu KPSS" diye okunur (WCAG 2.5.3) */}{" "}
         <span className={`rounded-sm border px-1 py-0.5 font-mono text-[10px] font-medium leading-none tracking-[0.12em] ${
           koyu ? "border-[#F4F2EC]/40 text-[#F4F2EC]/80" : "border-[#D6D1C7] text-[#102438]/70"}`}>KPSS</span>
       </span>

@@ -93,7 +93,7 @@ function ProgramSecici({ secenekler, secili, sec, duzey }: { secenekler: (Progra
               className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 border-b border-cizgi px-3 py-1.5 text-sm last:border-b-0 ${i === aktif ? "bg-kart-2" : ""}`}
               onMouseDown={(e) => { e.preventDefault(); al(x); }} onMouseEnter={() => setAktif(i)}>
               <span className="min-w-0">{x.ad}</span>
-              <span className="shrink-0 font-mono text-xs text-soluk">{sayi(x.n)} kadro</span>
+              <span className="shrink-0 font-mono text-xs text-soluk">{sayi(x.n)} kadro kodu</span>
             </li>))}
         </ul>)}
       {acik && q.trim() && sonuc.length === 0 && <p className="mt-1 text-sm text-soluk" role="status">Bu adla eşleşen program bulunamadı. Adın bir bölümünü yazmayı deneyin.</p>}

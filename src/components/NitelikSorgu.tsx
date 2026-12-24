@@ -76,7 +76,7 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
               <KodRozeti kod={r.kod} donem={r.donem} />
               <div className="min-w-0 flex-1 text-sm">
                 <p className="line-clamp-3">{r.metin || "Açıklama bulunamadı."}</p>
-                <p className="mt-0.5 text-xs text-soluk">{kodTuru(r.kod, r.metin)} · {r.acik ? `${sayi(r.acik)} açık kadroda` : "Bu dönem açık kadroda yok"}</p>
+                <p className="mt-0.5 text-xs text-soluk">{kodTuru(r.kod, r.metin)} · {r.acik ? `${sayi(r.acik)} açık kadro kodunda` : "Bu dönem açık kadroda yok"}</p>
               </div>
               <button className={`${var_ ? "dg-sade text-bronz" : "dg-bronz"} shrink-0 px-3`} aria-pressed={var_} onClick={() => degistir(r.kod)}
                 aria-label={`${var_ ? "Eklendi" : "Ekle"}: ${r.kod} ${var_ ? "filtreden çıkar" : "filtreye ekle"}`}>{var_ ? <Check size={18} /> : <Plus size={18} />}<span className="hidden sm:inline">{var_ ? "Eklendi" : "Ekle"}</span></button>

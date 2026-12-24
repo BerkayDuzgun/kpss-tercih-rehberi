@@ -102,7 +102,7 @@ function PaylasilanListe({ cozum, benim, bitir }: { cozum: KodCozumu; benim: num
               <div className="min-w-0 text-sm">
                 {k ? <><p className="font-semibold text-lacivert">{okunur(k.unvan)}</p><p className="text-soluk">{okunur(k.kurum)} · {yer(k)}</p></>
                   : <p className="text-soluk">Yükleniyor…</p>}
-                <p className="mt-0.5 font-mono text-xs">{x.kod} · {SEVIYE[x.s].puan}{k?.ref ? ` · ${ONCEKI} ${k.ref.min === null ? "yerleşen yok" : `${k.ref.yaklasik ? "≈" : ""}${puan(k.ref.min)}`}` : ""}</p>
+                <p className="mt-0.5 font-mono text-xs">{x.kod} · {SEVIYE[x.s].puan}{k?.ref ? ` · ${ONCEKI} ${k.ref.min === null ? "yerleşen yok" : `${k.ref.yaklasik ? "≈" : ""}${puan(k.ref.min)}`}` : k ? " · Geçen dönem puanı yok" : ""}</p>
               </div>
             </li>);
         })}
@@ -162,7 +162,7 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
     const a = puanlar[k.seviye], m = k.ref?.min;
     if (a != null && m != null) { if (a >= m) yetiyor++; else yetmiyor++; }
   }
-  const metin = [`KPSS tercih taslağım (${donemAdi(ACIK)}). Kadro kodu, ÖSYM tercih ekranına yazılan numaradır; puanlar geçen dönemindir ve garanti değildir.`, ...liste.map((x, i) => {
+  const metin = [`KPSS tercih taslağım (${donemAdi(ACIK)}). Kadro kodu, ÖSYM tercih ekranına yazılan numaradır; puanlar geçen döneme aittir ve garanti değildir.`, ...liste.map((x, i) => {
     const k = harita?.get(x.kod);
     const taban = !k ? "" : k.ref?.min != null ? `geçen dönem en düşük puan ${k.ref.yaklasik ? "yaklaşık " : ""}${puan(k.ref.min)}` : "geçen dönem puanı yok";
     return k ? `${i + 1}. ${okunur(k.unvan)}, ${okunur(k.kurum)} (${yer(k)}) · ${taban} · kadro kodu ${k.kod}` : `${i + 1}. kadro kodu ${x.kod}`;
@@ -253,7 +253,7 @@ export function TercihListesi({ veriTarihi = "" }: { veriTarihi?: string }) {
                       </div>
                       <div className="text-right text-sm lg:text-left">
                         <span className="etiket block lg:hidden">{ONCEKI}</span>
-                        <b className="font-mono font-semibold tabular-nums">{k.ref ? (k.ref.min === null ? <span className="font-sans font-normal">yerleşen yok</span> : puan(k.ref.min)) : "—"}</b>
+                        <b className="font-mono font-semibold tabular-nums">{k.ref ? (k.ref.min === null ? <span className="font-sans font-normal">yerleşen yok</span> : <>{k.ref.yaklasik && <abbr title="Aynı bölüm kodlu karşılık yok; aynı kurum, unvan ve ildeki en düşük puan" className="mr-0.5 no-underline">≈<span className="sr-only">yaklaşık </span></abbr>}{puan(k.ref.min)}</>) : "—"}</b>
                         <span className="mt-1 block lg:hidden"><DurumIsareti k={k} aday={puanlar[k.seviye] ?? null} /></span>
                         <span className="mt-1 hidden whitespace-nowrap lg:block"><DurumIsareti kisa k={k} aday={puanlar[k.seviye] ?? null} /></span>
                       </div>
