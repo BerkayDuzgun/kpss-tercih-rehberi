@@ -14,8 +14,9 @@ import { writeFileSync } from "node:fs";
 const reklamKimligi = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "";
 const pub = /^ca-(pub-\d{10,20})$/.exec(reklamKimligi.trim());
 if (pub) {
-  writeFileSync(join("out", "ads.txt"), `google.com, ${pub[1]}, DIRECT, f08c47fec0942fa0\n`);
-  console.log(`postbuild: ads.txt yazıldı (${pub[1]})`);
+  // app-ads.txt: Play'deki uygulamaların AdMob reklamları için aynı satır (AdMob ve AdSense aynı yayıncı hesabı)
+  for (const ad of ["ads.txt", "app-ads.txt"]) writeFileSync(join("out", ad), `google.com, ${pub[1]}, DIRECT, f08c47fec0942fa0\n`);
+  console.log(`postbuild: ads.txt ve app-ads.txt yazıldı (${pub[1]})`);
 } else if (reklamKimligi) console.warn("postbuild: NEXT_PUBLIC_ADSENSE_CLIENT 'ca-pub-…' biçiminde değil; ads.txt yazılmadı");
 
 // Google Play (TWA): paket adı ve imza parmak izi tanımlıysa Digital Asset Links dosyası üretilir
