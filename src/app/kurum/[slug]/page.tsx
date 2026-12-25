@@ -1,8 +1,8 @@
-import { BASLIK_YILI } from "@/lib/donem";
+import { ACIK_AD, BASLIK_YILI } from "@/lib/donem";
 import { VeriKunyesi } from "@/components/VeriKunyesi";
 import type { Metadata } from "next";
 import { Baglar, GezinmeYolu, KadroBolumleri, KodBaglari, aramaAdresi } from "@/components/Acilis";
-import { aciklama, ince, benzerKurumlar, ilgili, ilgiliKodlar, kurumlar, ozet } from "@/lib/acilis";
+import { aciklama, ince, ayniIlKurumlar, benzerKurumlar, ilgili, ilgiliKodlar, kurumlar, ozet } from "@/lib/acilis";
 import { sigan } from "@/lib/bicim";
 import { pageMeta } from "@/lib/site";
 
@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 export default async function Sayfa({ params }: P) {
   const g = kurumlar.get((await params).slug)!;
+  const il = ayniIlKurumlar(g, 6);
   const ham = (g.acik[0] ?? g.sonuc[0] ?? g.onceki[0])!.kurum;
   return (
     <article className="mx-auto max-w-4xl px-4 py-4">
@@ -28,6 +29,7 @@ export default async function Sayfa({ params }: P) {
       <Baglar baslik="Bu kurumun kadro açtığı iller" baglar={ilgili(g, "il", 12)} />
       <KodBaglari baslik="En çok aranan nitelik kodları" baglar={ilgiliKodlar(g, 10)} />
       <Baglar baslik="Benzer unvanlarda kadro açan kurumlar" baglar={benzerKurumlar(g, 8)} />
+      {il && <Baglar baslik={`Kadroları en çok ${il.il} ilinde olan diğer kurumlar`} aciklama={`Ada göre sıralı listede bu kuruma en yakın olanlar. Yanındaki sayı, ${ACIK_AD} döneminde açık kadro kodu sayısıdır.`} baglar={il.baglar} />}
     </article>
   );
 }

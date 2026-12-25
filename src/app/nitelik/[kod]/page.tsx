@@ -3,7 +3,7 @@ import { VeriKunyesi } from "@/components/VeriKunyesi";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Baglar, GezinmeYolu, KadroBolumleri, KodBaglari, aramaAdresi } from "@/components/Acilis";
-import { ilgili, ilgiliKodlar, kadroSayisi, kodMetinleri, kodSeviyesi, kodlar, kullananKadro, ozet } from "@/lib/acilis";
+import { ilgili, ilgiliKodlar, kadroSayisi, kodMetinleri, kodSeviyesi, kodlar, kullananKadro, ozet, yakinKodlar } from "@/lib/acilis";
 import { sigan } from "@/lib/bicim";
 import { pageMeta } from "@/lib/site";
 import { SEVIYE, bilgiNotu, donemAdi, sayi } from "@/lib/veri";
@@ -38,6 +38,7 @@ export default async function Sayfa({ params }: P) {
       <Baglar baslik={`${Fiil} unvanlar`} baglar={ilgili(g, "unvan", 12)} />
       <Baglar baslik="Bu kodla kadro açılan iller" baglar={ilgili(g, "il", 12)} />
       <KodBaglari baslik="Aynı kadrolarda geçen diğer kodlar" baglar={ilgiliKodlar(g, 8)} />
+      <KodBaglari baslik={sv ? `Numarası yakın diğer ${SEVIYE[sv].ad.toLocaleLowerCase("tr-TR")} kodları` : "Numarası yakın diğer kodlar"} baglar={yakinKodlar(kod, 6)} />
     </article>
   );
 }

@@ -50,7 +50,7 @@ export function KodBaglari({ baslik, baglar }: { baslik: string; baglar: (Bag & 
       <h2 className="text-lg font-semibold text-lacivert">{baslik}</h2>
       <ul className="yuzey mt-3 divide-y divide-cizgi">{baglar.map((b) => <li key={b.kod}>
         <Link href={b.href} prefetch={false} className="flex min-h-12 items-start gap-3 px-4 py-3 hover:bg-kart-2"><span className="font-mono font-semibold text-lacivert">{b.kod}</span>
-          <span className="line-clamp-2 min-w-0 flex-1 text-sm">{b.ad}</span><span className="shrink-0 text-xs text-soluk"><span className="font-mono">{sayi(b.n)}</span> ilan</span></Link></li>)}</ul>
+          <span className="line-clamp-2 min-w-0 flex-1 text-sm">{b.ad}</span>{b.n ? <span className="shrink-0 text-xs text-soluk"><span className="font-mono">{sayi(b.n)}</span> ilan</span> : null}</Link></li>)}</ul>
     </section>
   );
 }

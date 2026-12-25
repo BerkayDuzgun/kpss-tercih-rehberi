@@ -142,6 +142,31 @@ export const kodSeviyesi = (kod: string): Seviye | null => (!ogrenimKodu(kod) ? 
 export const kullananKadro = (s: Seviye, kod: string) => kadroListesi.filter((k) => k.seviye === s && k.donem === ACIK && k.nitelik.includes(kod)).length;
 
 /* ---------- Arama niyeti sayfaları (Yenileme 11): ölçütün altındaki sayfa hiç üretilmez, haritaya da girmez (README “Sayfa ölçütleri”) ---------- */
+/** Komşu bağlantılar: sıralı listede öğeyi ortalayan 2×`yan` öğelik pencere (liste ucunda pencere kayar). Belirleyicidir ve
+ *  listedeki her öğe komşularından bağlantı alır; dizinden başka bağlantısı olmayan sayfalar yetim kalmaz */
+function komsular<T>(l: T[], i: number, yan: number): T[] {
+  const bas = Math.max(0, Math.min(i - yan, l.length - 1 - 2 * yan));
+  return l.slice(bas, bas + 2 * yan + 1).filter((_, j) => bas + j !== i);
+}
+/** Kurumun ana ili: üç dönemdeki kadrolarında en çok geçen il (eşitlikte veri sırasında ilk gelen) */
+const anaIl = (g: Grup) => say(hepsi(g).map((x) => x.il))[0]?.[0];
+const ilKurumlari = (() => {
+  const m = new Map<string, Grup[]>();
+  for (const g of kurumlar.values()) { if (ince(g)) continue; const il = anaIl(g); if (il) (m.get(il) ?? m.set(il, []).get(il)!).push(g); }
+  return m;
+})();
+/** Ana ili aynı olan kurumlardan, ada göre sıralı listede bu kurumun yakınındakiler */
+export function ayniIlKurumlar(g: Grup, sinir: number): { il: string; baglar: Bag[] } | null {
+  const il = anaIl(g), l = il ? ilKurumlari.get(il) : undefined, i = l ? l.indexOf(g) : -1;
+  if (!il || !l || i < 0 || l.length < 2) return null;
+  return { il: okunur(il), baglar: komsular(l, i, Math.floor(sinir / 2)).map((x) => ({ href: `/kurum/${x.slug}/`, ad: x.ad, n: x.acik.length || undefined })) };
+}
+/** Aynı öğrenim düzeyinde numarası bu koda en yakın kodlar (kod sırasına göre) */
+export function yakinKodlar(kod: string, sinir: number): (Bag & { kod: string })[] {
+  const sv = kodSeviyesi(kod), l = [...kodlar.keys()].filter((k) => kodSeviyesi(k) === sv), i = l.indexOf(kod);
+  if (i < 0 || l.length < 2) return [];
+  return komsular(l, i, Math.floor(sinir / 2)).map((k) => ({ kod: k, href: `/nitelik/${k}/`, ad: kodMetinleri(k)[0]!.metin, n: kodlar.get(k)!.acik.length || undefined }));
+}
 export type AltGrup = Grup & { seviye: Seviye | null };
 const suz = (slug: string, ad: string, f: (x: Kadro | Gecmis) => boolean, oncekiDahil: boolean, seviye: Seviye | null): AltGrup => ({
   slug, ad, seviye, acik: kadroListesi.filter((k) => k.donem === ACIK && f(k)), sonuc: kadroListesi.filter((k) => k.donem !== ACIK && f(k)), onceki: oncekiDahil ? gecmisListesi.filter(f) : [],
