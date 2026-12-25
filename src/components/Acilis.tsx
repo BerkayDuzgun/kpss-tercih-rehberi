@@ -1,4 +1,4 @@
-import { ACIK_AD, GECMIS_AD, GECMIS_K, SONUC_AD, SONUC_K } from "@/lib/donem";
+import { ACIK_AD, ACIK_YAYIN, GECMIS_AD, GECMIS_K, GECMIS_YAYIN, SONUC_AD, SONUC_K, SONUC_YAYIN } from "@/lib/donem";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdSlot } from "@/components/AdSlot";
@@ -135,7 +135,7 @@ export function KadroBolumleri({ g, alan, sorgu, satir = SATIR, sira = "il" }: {
         })}
       </section>}
       <p className="mt-8"><Link href="/tercih-rehberi/" prefetch={false} className="inline-flex min-h-11 items-center font-medium text-lacivert underline underline-offset-4">KPSS tercihi nasıl yapılır? Kılavuza dayalı rehber</Link></p>
-      <p className="mt-2 text-xs text-soluk">Kaynak: ÖSYM {ACIK_AD} tercih kılavuzu kadro tabloları; {SONUC_AD} ve {GECMIS_AD} yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar. Kadro Yolu ÖSYM&apos;nin resmî sitesi değildir; tercih yapmadan önce kılavuzu kontrol ediniz.</p>
+      <p className="mt-2 text-xs text-soluk">Kaynak belgeler: ÖSYM {ACIK_AD} tercih kılavuzu kadro tabloları (yayım tarihi: {ACIK_YAYIN}); {SONUC_AD} (yayım tarihi: {SONUC_YAYIN}) ve {GECMIS_AD} (yayım tarihi: {GECMIS_YAYIN}) yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar. Kadro Yolu ÖSYM&apos;nin resmî sitesi değildir; tercih yapmadan önce kılavuzu kontrol ediniz.</p>
     </>
   );
 }

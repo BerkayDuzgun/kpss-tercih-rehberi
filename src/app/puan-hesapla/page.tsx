@@ -4,6 +4,7 @@ import { NetHesap, TestIstatistik } from "@/components/NetHesap";
 import { P3_AGIRLIK, PUAN_TAHMINI_YOK, TESTLER, TEST_ADI, hesapVerisiMi } from "@/lib/hesap";
 import hesapJson from "../../../public/data/hesap.json";
 import { pageMeta } from "@/lib/site";
+import { JsGerekir } from "@/components/JsGerekir";
 
 const KILAVUZ = `${SINAV_YILI} KPSS Kılavuzu (Lisans)`;
 const ondalik = (n: number) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2 });
@@ -82,6 +83,7 @@ export default function Sayfa() {
     <div className="mx-auto max-w-3xl px-4 py-6 print:max-w-none print:p-0">
       <h1 className="text-3xl font-bold text-lacivert md:text-4xl">KPSS net hesaplama ve puan formülü</h1>
       <p className="mt-2 text-soluk">Genel Yetenek ve Genel Kültür testlerindeki doğru ve yanlış sayılarınızı yazın; netiniz ve ÖSYM&apos;nin {SINAV_YILI} test ortalamalarına göre standart değeriniz anında hesaplanır. Girdiğiniz değerler adres çubuğuna yazılır, bağlantıyı paylaşarak aynı hesabı açabilirsiniz.</p>
+      <JsGerekir arac="Net ve puan hesaplayıcı" className="my-4" />
       <NetHesap />
       <NasilHesaplanir />
       <AdSlot yer="sonuc" />

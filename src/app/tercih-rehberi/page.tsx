@@ -29,17 +29,17 @@ function Kaynak({ children }: { children: ReactNode }) {
 const SORULAR: { id: string; soru: string; yanit: string; govde: ReactNode }[] = [
   {
     id: "tercih", soru: "KPSS tercihi nasıl yapılır?",
-    yanit: "Tercihler yalnızca internetten, ÖSYM Aday İşlemleri Sistemi'nden yapılır. En fazla 30 kadro veya pozisyonun kodunu istek sıranıza göre yazarsınız, ekranda “Tercihleriniz … tarihinde ÖSYM'ye bildirilmiştir.” ifadesini görürsünüz ve süresi içinde yerleştirme ücretini yatırırsınız. Ücreti yatırılmayan tercihler geçersiz sayılır.",
+    yanit: "Tercihler yalnızca internetten, ÖSYM Aday İşlemleri Sistemi'nden yapılır. En fazla 30 kadro veya pozisyonun kodunu istek sıranıza göre yazarsınız, ekranda “Tercihleriniz … tarihinde ÖSYM'ye bildirilmiştir.” ifadesini görürsünüz ve “Yazdır” ile bir çıktı alıp saklarsınız. KPSS-2026/2 kılavuzunda yerleştirme ücretine ilişkin bir hüküm yoktur.",
     govde: <>
       <ol>
         <li>Kılavuzdaki tablolardan size uygun kadroları belirleyin: Tablo-1 ortaöğretim, Tablo-2 ön lisans, Tablo-3 lisans mezunları içindir. Her kadronun “Aranan Nitelik Kodları” sütununu inceleyin ve sistemde kayıtlı mezun olduğunuz alanı kontrol edin (madde 3.2–3.3).</li>
         <li>30&apos;u geçmemek üzere istek sıranıza göre bir liste hazırlayın. Bu liste ÖSYM&apos;ye posta ile ya da elden verilmez; yalnızca elektronik ortamda yapılan tercihler geçerlidir (madde 3.4).</li>
         <li>ÖSYM&apos;nin internet sayfasındaki “Aday İşlemleri” alanına T.C. Kimlik Numaranız ve şifrenizle girin, “Tercih Bildir”e tıklayın ve kadro kodlarını sırasıyla yazın. Mezun olduğunuz alan kadronun nitelikleriyle uyumlu değilse sistem tercihi onaylamanıza izin vermez (madde 3.5–3.6).</li>
         <li>İşlemi bitirince “Tercihleriniz … tarihinde ÖSYM&apos;ye bildirilmiştir.” ifadesini görmeniz gerekir; “Yazdır” ile çıktı alıp saklayın (madde 3.6).</li>
-        <li>Yerleştirme ücretini yatırın. KPSS-2026/1&apos;de ücret 170,00 TL&apos;ydi; bankadan ödemede son gün 17 Temmuz 2026 mesai bitimi, ÖSYM internet sayfasından kartla ödemede 17 Temmuz 2026 saat 23.59&apos;du. Süresinde yatırılmayan tercihler geçersiz sayılır, yatırılan ücret iade edilmez. Şehit eşi, şehit çocuğu, gazi, gazi eşi ve gazi çocuklarından ücret alınmaz; bunun için yakınlık bilgisinin SGK&apos;dan ÖSYM sistemine işletilmiş olması gerekir (madde 3.6).</li>
+        <li>Yerleştirme ücretini kontrol edin. KPSS-2026/2 kılavuzunda ücrete ilişkin bir hüküm yoktur; 2026 KPSS Lisans kılavuzuna göre (madde 5.1) sınavdan sonraki ilk yerleştirmede (KPSS-2026/2) ücret alınmaz. Önceki dönemlerde (ör. KPSS-2026/1: 170,00 TL) ücret kılavuzda ayrıca yazılıydı ve süresinde yatırılmayan tercihler geçersiz sayılıyordu; sonraki dönemlerde kılavuzu kontrol ediniz.</li>
         <li>Tercih süresi bitene kadar tercihlerinizi <Dis href="https://ais.osym.gov.tr">ais.osym.gov.tr</Dis> adresinden değiştirebilirsiniz; süre bitince değişiklik yapılamaz. Tercih değişikliği veya iptali isteyen dilekçelere işlem yapılmaz (madde 3.3).</li>
       </ol>
-      <p>KPSS-2026/1 tercihleri 9–16 Temmuz 2026 tarihleri arasında alındı (madde 3.1). Tarih ve ücret her dönemin kılavuzunda ayrıca ilan edilir; {ACIK_AD} kılavuzunun genel bölümü arşivimizde olmadığından güncel tarih ve ücreti o kılavuzdan kontrol ediniz.</p>
+      <p>KPSS-2026/2 tercihleri 17–24 Aralık 2026 tarihleri arasında alındı; internetten tercih gönderme 24 Aralık 2026 saat 23.59&apos;da sona erdi ve süre uzatılmaz (madde 3.1). Tarihler her dönemin kılavuzunda ayrıca ilan edilir.</p>
       <p><Link href="/tercihlerim/">Tercih taslağınızı hazırlayın</Link> · <Link href="/kpss-nasil-isler/">Sınavdan atamaya 7 adım</Link></p>
       <Kaynak><Dis href={KILAVUZ}>{K}</Dis>, s. 1–2, madde 3.1–3.6.</Kaynak>
     </>,
@@ -99,7 +99,7 @@ const SORULAR: { id: string; soru: string; yanit: string; govde: ReactNode }[] =
     yanit: "Diplomaya veya geçici mezuniyet belgesine tercihleri gönderdiğiniz gün, sertifika ve sürücü belgesi gibi belgelere tercih işlemlerinin son günü itibarıyla sahip olmanız gerekir; bu belgeler ÖSYM'ye gönderilmez. Yerleşirseniz atama için gereken evrakı ve teslim tarihini doğrudan yerleştiğiniz kurumdan öğrenirsiniz. Yerleştirme sonucunun incelenmesini sonuçların açıklanmasından itibaren en geç 10 gün içinde isteyebilirsiniz.",
     govde: <>
       <ul>
-        <li><b>Belgeler:</b> Diploma veya geçici mezuniyet belgesi tercihlerin gönderildiği gün; özel güvenlik görevlisi kimlik kartı, sürücü belgesi, sertifika gibi belgeler tercih işlemlerinin son günü itibarıyla gerekir. Bu belgeleri ÖSYM&apos;ye göndermeyin; gönderilen belgeler işleme alınmaz (s. 3–4).</li>
+        <li><b>Belgeler:</b> Diploma veya geçici mezuniyet belgesi tercihlerin gönderildiği gün; özel güvenlik görevlisi kimlik kartı, sürücü belgesi, sertifika gibi belgeler tercih işlemlerinin son günü itibarıyla gerekir. Bu belgeleri ÖSYM&apos;ye göndermeyin; gönderilen belgeler işleme alınmaz (s. 3).</li>
         <li><b>Sonuç:</b> Yerleştirme sonucunuzu T.C. Kimlik Numaranız ve şifrenizle ÖSYM&apos;nin internet sayfasından öğrenirsiniz; size ve kurumlara posta ile belge gönderilmez (Bölüm 5).</li>
         <li><b>Atama:</b> Yerleşen adaylar doğrudan yerleştikleri kuruma başvurur; gereken evrakı ve teslim tarihini o kurumdan öğrenir. Atama başka bir sınav veya mülakat yapılmadan yapılır; atama için öngörülen niteliklere sahip olmayan ya da belgelerini süresinde teslim etmeyen adayların ataması yapılmaz (Bölüm 5–6).</li>
         <li><b>İnceleme ve dava:</b> Yerleştirme sonucunun incelenmesi için sonuçların açıklanmasından itibaren en geç 10 gün içinde “Genel Amaçlı Dilekçe” ile ve ücret dekontunu ekleyerek ÖSYM&apos;ye başvurulur. Dava açma süresi de 10 gündür ve itiraz bu süreyi durdurmaz (Bölüm 8).</li>
@@ -118,7 +118,7 @@ export default function Sayfa() {
       <h1>KPSS tercih rehberi</h1>
       <p className="etiket -mt-2">6 soru · ÖSYM belgelerinden, sayfa numarasıyla</p>
       <DonemUyarisi />
-      <p>Aşağıdaki yanıtlar yalnızca ÖSYM&apos;nin yayımladığı belgelere dayanır; her bölümün sonunda belge adı, sayfa ve tarih yazılıdır. Genel kurallar arşivimizdeki en yeni tam kılavuz olan <Dis href={KILAVUZ}>{KILAVUZ_DONEM_AD} Tercih Kılavuzu</Dis>&apos;ndan alınmıştır; KPSS-2026/2 için tablo ve kod listeleri kullanılmıştır. Kılavuz sayfa numaraları belgenin üzerindeki basılı numaralardır. Tercih yapmadan önce güncel dönemin kılavuzunu mutlaka okuyunuz.</p>
+      <p>Aşağıdaki yanıtlar yalnızca ÖSYM&apos;nin yayımladığı belgelere dayanır; her bölümün sonunda belge adı, sayfa ve tarih yazılıdır. Genel kurallar <Dis href={KILAVUZ}>{KILAVUZ_DONEM_AD} Tercih Kılavuzu</Dis>&apos;ndan, kadrolar aynı dönemin tablo ve kod listelerinden alınmıştır. Kılavuz sayfa numaraları belgenin üzerindeki basılı numaralardır. Tercih yapmadan önce güncel dönemin kılavuzunu mutlaka okuyunuz.</p>
       <p>Ayrı yazılar: <Link href="/rehber/kpss-tercih-sartlari/" prefetch={false}>KPSS tercih şartları: kimler tercih yapabilir?</Link> · <Link href="/rehber/memur-sozlesmeli-personel-farki/" prefetch={false}>Memur, sözleşmeli personel ve KİT sözleşmeli personel</Link></p>
       <nav aria-label="Bu sayfada"><ol>{SORULAR.map((s) => <li key={s.id} className="mb-0"><a href={`#${s.id}`} className="inline-flex min-h-11 items-center">{s.soru}</a></li>)}</ol></nav>
       {SORULAR.map((s, i) => (

@@ -17,6 +17,9 @@ export const GECMIS: string = DONEMLER.gecmis;
 export const ACIK_YAYIN = "Aralık 2026";
 /** Sonuç döneminin puan listesinin yayımlandığı ay */
 export const SONUC_YAYIN = "Temmuz 2026";
+/** Geçmiş dönem puan listelerinin yayım ayı: ÖSYM dosya adları minmaxlisans07012026 ve minmaxonl07012026
+ *  (ortaöğretim dosyasının adı 07012025 yazıyor; dönem 2025/2 olduğundan ÖSYM'deki yazım hatası sayılır, ay yazılır) */
+export const GECMIS_YAYIN = "Ocak 2026";
 
 /** “2026-2” → “2026/2” */
 export const kisaDonem = (d: string) => d.replace("-", "/");
@@ -46,9 +49,12 @@ export const SONUC_BELGELER = {
  * numaraları bu belgeye göre yazıldı. Yeni kılavuz gelince bu satırları değiştirmek yetmez: alıntılanan
  * maddeler, tarihler ve ücretler yeni belgeyle tek tek karşılaştırılmalıdır (README'deki adım 6).
  */
-export const KILAVUZ_DONEMI = "2026-1";
-export const KILAVUZ = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/TERCIH1/kilavuz_t1d03072026.pdf";
-export const KILAVUZ_AD = `${donemAdi(KILAVUZ_DONEMI)} Tercih Kılavuzu (ÖSYM, Temmuz 2026)`;
+export const KILAVUZ_DONEMI = "2026-2";
+export const KILAVUZ = "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf";
+export const KILAVUZ_AD = `${donemAdi(KILAVUZ_DONEMI)} Tercih Kılavuzu (ÖSYM, Aralık 2026)`;
+/** Kılavuzun tercih süresi (madde 3.1). Yeni kılavuzda değiştirilir */
+export const KILAVUZ_TERCIH = "17–24 Aralık 2026";
+export const KILAVUZ_TERCIH_SON = "24 Aralık 2026 saat 23.59";
 
 /** Net ve standart değer hesabının dayandığı sınav yılı (hesap.json, 2026-KPSS Lisans kılavuzu ve sayısal bilgiler) */
 export const SINAV_YILI = "2026";

@@ -51,6 +51,8 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
         <a href="#icerik" className="yazdirma fixed -top-24 left-2 z-50 inline-flex min-h-11 items-center border border-lacivert bg-kart px-4 font-semibold text-lacivert focus:top-2">İçeriğe geç</a>
         <CerezBandi />
         <UstCubuk />
+        {/* JS kapalıyken yükleniyor yer tutucuları gizlenir (JS açıkken noscript çizilmez) */}
+        <noscript><style>{".js-gerek{display:none!important}.js-bos{min-height:0!important}"}</style></noscript>
         <main id="icerik" tabIndex={-1} className="outline-none">{children}</main>
         <footer className="yazdirma mt-8 border-t border-cizgi bg-kart px-4 py-5 text-sm text-soluk">
           <div className="mx-auto max-w-7xl">

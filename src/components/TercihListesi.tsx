@@ -38,7 +38,7 @@ function Dagilim({ baslik, satir }: { baslik: string; satir: [string, number][] 
       <h2 className="mb-3 border-b border-cizgi pb-2 text-base font-semibold text-lacivert">{baslik}</h2>
       <ul className="grid gap-2 text-sm">{satir.slice(0, 6).map(([ad, n]) => (
         <li key={ad} className="grid grid-cols-[minmax(0,1fr)_2rem] items-center gap-2">
-          <span className="min-w-0"><span className="block truncate">{okunur(ad)}</span><i className="mt-1 block h-1 rounded-full bg-cizgi"><i className="block h-full rounded-full bg-bronz-parlak" style={{ width: `${(n / en) * 100}%` }} /></i></span>
+          <span className="min-w-0"><span className="block leading-snug">{okunur(ad)}</span><i className="mt-1 block h-1 rounded-full bg-cizgi"><i className="block h-full rounded-full bg-bronz-parlak" style={{ width: `${(n / en) * 100}%` }} /></i></span>
           <b className="text-right font-mono tabular-nums">{n}</b></li>))}
         {satir.length > 6 && <li className="text-soluk">+{satir.length - 6} diğer</li>}</ul>
     </section>
@@ -101,7 +101,7 @@ function PaylasilanListe({ cozum, benim, bitir }: { cozum: KodCozumu; benim: num
               <span className="flex size-9 items-center justify-center rounded-md bg-ana font-mono font-semibold text-ana-metin"><span className="sr-only">Sıra </span>{i + 1}</span>
               <div className="min-w-0 text-sm">
                 {k ? <><p className="font-semibold text-lacivert">{okunur(k.unvan)}</p><p className="text-soluk">{okunur(k.kurum)} · {yer(k)}</p></>
-                  : <p className="text-soluk">Yükleniyor…</p>}
+                  : <p className="js-gerek text-soluk">Yükleniyor…</p>}
                 <p className="mt-0.5 font-mono text-xs">{x.kod} · {SEVIYE[x.s].puan}{k?.ref ? ` · ${ONCEKI} ${k.ref.min === null ? "yerleşen yok" : `${k.ref.yaklasik ? "≈" : ""}${puan(k.ref.min)}`}` : k ? " · Geçen dönem puanı yok" : ""}</p>
               </div>
             </li>);

@@ -1,5 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { ACIK_YAYIN, SONUC_YAYIN } from "@/lib/donem";
 import type { Kayit } from "@/lib/store";
 import { ACIK, SEVIYE, SEVIYELER, SONUC, donemAdi, puan, tarih, okunur, yer, type Kadro, type Seviye } from "@/lib/veri";
 import { BrandLogo } from "./BrandLogo";
@@ -62,7 +63,7 @@ export function TercihYazdir({ liste, harita, puanlar, veriTarihi }: {
           })}
         </tbody>
       </table>
-      <p className="mt-3 text-[8pt]">Kaynak: ÖSYM {donemAdi(ACIK)} tercih kılavuzu kadro tabloları; en düşük puan, {donemAdi(SONUC)} yerleştirme sonuçlarında aynı kurum, unvan, il, (varsa) ilçe ve bölüm kodlu kadronundur (≈: yalnızca kurum, unvan ve il eşleşti) ve garanti değildir.{veriTarihi && ` Veri güncellemesi: ${veriTarihi}.`}</p>
+      <p className="mt-3 text-[8pt]">Kaynak belgeler: ÖSYM {donemAdi(ACIK)} tercih kılavuzu kadro tabloları (yayım tarihi: {ACIK_YAYIN}) ve {donemAdi(SONUC)} en küçük ve en büyük puanlar (yayım tarihi: {SONUC_YAYIN}). En düşük puan, {donemAdi(SONUC)} yerleştirme sonuçlarında aynı kurum, unvan, il, (varsa) ilçe ve bölüm kodlu kadronundur (≈: yalnızca kurum, unvan ve il eşleşti) ve garanti değildir.{veriTarihi && ` Veri güncellemesi: ${veriTarihi}.`}</p>
       <p className="mt-1 text-[8pt]">Taslaktır. Resmî tercih yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır. Kadro Yolu ÖSYM&apos;nin resmî sitesi değildir.</p>
     </div>
   );

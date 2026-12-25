@@ -7,7 +7,8 @@ Kadro Yolu'nun kullandığı tüm dosyalar ÖSYM'nindir. ÖSYM'nin doküman sunu
 | `kpss2026-2_tablo_{lisans,onlisans,ortaogretim}.pdf` | KPSS-2026/2 tercih kılavuzu Tablo-3, 2, 1 | Kadro kodu, kurum, istihdam şekli, unvan, il, ilçe, birim, teşkilat, kadro sayısı, nitelik kodları |
 | `kpss2026-2_nitelik_*.pdf`, `kpss2026-2_ozel_kosullar.pdf` | 2026/2 nitelik kodları ve özel koşullar nitelik kodları listesi (başvurma özel şartlarının tam metni dâhil değildir) | Kod ve açıklama |
 | `kpss2026-1_tablo_*.pdf`, `kpss2026-1_nitelik_*.pdf`, `kpss2026-1_ozel_kosullar.pdf` | KPSS-2026/1 kılavuz tabloları | Aynı |
-| `kpss2026-1_kilavuz.pdf` | KPSS-2026/1 tercih kılavuzu: Genel Bilgiler ve Başvurma Özel Şartları (17 sayfa) | Veri olarak işlenmez; SSS'deki maddelerin (1.4, 1.5, 3.4, 3.7, 4.5, 4.6, özel şart 2.10) kaynağıdır |
+| `kpss2026-2_kilavuz.pdf` | KPSS-2026/2 tercih kılavuzu: Genel Bilgiler ve Başvurma Özel Şartları (18 sayfa, Aralık 2026; kullanıcı elle indirdi) | Veri olarak işlenmez; SSS, tercih rehberi ve rehber yazılarındaki madde ve sayfa numaralarının (1.3–1.5, 3.1, 3.4, 3.7, 4.5, 4.6, özel şart 2.11, 2.13, 2.21, Diğer Hususlar) kaynağıdır. Bu kılavuzda yerleştirme ücreti hükmü yoktur |
+| `kpss2026-1_kilavuz.pdf` | KPSS-2026/1 tercih kılavuzu: Genel Bilgiler ve Başvurma Özel Şartları (17 sayfa) | Önceki dönemin kılavuzu; 2026/2 ile karşılaştırma için saklanır |
 | `kpss2026-1_puan_*.pdf` | KPSS-2026/1 yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar | Kontenjan, yerleşen, en küçük ve en büyük puan |
 | `osym_sinav_takvimi_20261224.html` | ÖSYM sınav takvimi sayfası (https://www.osym.gov.tr/TR,8797/takvim.html), koordinatör oturumun 24.12.2026 kaydı | 2027-KPSS A Grubu başvuru, geç başvuru, sınav ve sonuç tarihleri → `data/takvim-2027.json`; `src/lib/takvim.test.ts` ham sayfayı bağımsız okuyup her tarihi karşılaştırır. Takvimde 2027 için KPSS Lisans (B grubu), Ön Lisans, Ortaöğretim ve EKPSS satırı yoktur. |
 

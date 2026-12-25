@@ -225,7 +225,7 @@ export function KadroRobotu() {
 
             <div>
               <ProgramSecici secenekler={secenekler} secili={d.p} sec={(a) => guncelle({ p: cevir(d.p, a) })} duzey={d.d} />
-              {!sozluk && !sozlukHata && <p className="mt-1 text-sm text-soluk">Program listesi yükleniyor…</p>}
+              {!sozluk && !sozlukHata && <p className="js-gerek mt-1 text-sm text-soluk">Program listesi yükleniyor…</p>}
               {sozlukHata && <div role="alert" className="mt-1 text-sm text-kehribar"><p>Nitelik kodu listesi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p><YenidenDene /></div>}
               {d.p.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Seçili programlar">
                 {d.p.map((a) => (
@@ -275,7 +275,7 @@ export function KadroRobotu() {
               <legend className="text-sm font-semibold">Belgeleriniz ve şartlarınız</legend>
               <p className="mt-0.5 text-xs text-soluk">Uygun kadrolarınızda (her mezuna açık kadrolar dahil) geçen şartlar, en sık görülen önce. Karşıladıklarınızı işaretleyin; işaretlenmeyenler “şartlı” listede kalır. “Bakınız” diye başlayan şartların ayrıntısı tercih kılavuzunun “Başvurma Özel Şartları” bölümündedir; ÖSYM’nin kod listesinde yalnızca başlığı yer alır.</p>
               {!secimVar ? <p className="mt-2 text-sm text-soluk">Önce programınızı seçin.</p>
-                : belgeler.length === 0 ? <p className="mt-2 text-sm text-soluk">{sonuc ? "Uygun kadrolarınızda ek şart yok." : "Yükleniyor…"}</p>
+                : belgeler.length === 0 ? <p className={`mt-2 text-sm text-soluk ${sonuc ? "" : "js-gerek"}`}>{sonuc ? "Uygun kadrolarınızda ek şart yok." : "Yükleniyor…"}</p>
                 : <>
                   {belgeler.length > BELGE_SAYFA && <label className="relative mt-2 block"><span className="sr-only">Şartlarda ara</span>
                     <Search size={16} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
@@ -307,7 +307,7 @@ export function KadroRobotu() {
 
           <div id="robot-sonuc-ozet" className="yuzey mb-4 scroll-mt-2 p-4 md:p-5" aria-live="polite" aria-atomic="true">
             {hata ? <div className="text-sm"><p>Kadro verisi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p><YenidenDene /></div>
-              : !sonuc ? <p className="text-sm text-soluk">{secimVar ? "Kadrolar yükleniyor…" : "Mezun olduğunuz programı seçin; başvurabileceğiniz kadrolar burada listelenir."}</p>
+              : !sonuc ? <p className={`text-sm text-soluk ${secimVar ? "js-gerek" : ""}`}>{secimVar ? "Kadrolar yükleniyor…" : "Mezun olduğunuz programı seçin; başvurabileceğiniz kadrolar burada listelenir."}</p>
               : <>
                 <p className="text-sm text-soluk">{donemAdi(ACIK)} kadroları</p>
                 <p className="mt-1 flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-lacivert sm:text-5xl">{sayi(sonuc.uygun.length)}</b>

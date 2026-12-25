@@ -19,7 +19,7 @@ export default async function Sayfa({ params }: P) {
   const ham = g.acik[0]!.il;
   const diger = [...iller.values()].filter((x) => x.slug !== g.slug).sort((a, b) => b.acik.length - a.acik.length).slice(0, 12).map((x) => ({ href: `/il/${x.slug}/`, ad: x.ad, n: x.acik.length }));
   return (
-    <article className="mx-auto max-w-4xl px-4 py-4">
+    <article className="mx-auto max-w-5xl px-4 py-4">
       <GezinmeYolu yol={[["/", "Kadro ara"], ["/il/", "İller"], [`/il/${g.slug}/`, g.ad]]} />
       <h1 className="mt-2 text-2xl font-bold text-lacivert md:text-3xl">{g.ad} KPSS kadroları ve taban puanları</h1>
       <VeriKunyesi className="mt-1.5" />

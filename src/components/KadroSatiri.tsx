@@ -98,20 +98,21 @@ export function KadroTablosu({ satirlar, aday, donem, sira, yon, sirala, listeKo
 }) {
   const acik = donem === ACIK;
   const Baslik = ({ s, ad, sag }: { s: SiraAnahtari; ad: string; sag?: boolean }) => (
-    <th scope="col" aria-sort={sira === s ? (yon === "artan" ? "ascending" : "descending") : "none"} className={`p-0 ${sag ? "text-right" : "text-left"}`}>
+    <th scope="col" aria-sort={sira === s ? (yon === "artan" ? "ascending" : "descending") : "none"} className={`p-0 bg-marka xl:sticky xl:top-[var(--cubuk,0px)] xl:z-10 ${sag ? "text-right" : "text-left"}`}>
       <button className={`flex min-h-11 w-full min-w-11 items-center gap-1 px-2 whitespace-nowrap text-xs font-semibold ${sag ? "justify-end" : ""} ${sira === s ? "text-bronz-marka" : "text-marka-metin"}`}
         onClick={() => sirala(s)}>{ad}{sira === s && (yon === "artan" ? <ArrowUp size={13} aria-hidden /> : <ArrowDown size={13} aria-hidden />)}</button>
     </th>);
   return (
-    <div className="yuzey relative overflow-x-auto" role="region" aria-label="Kadro tablosu" tabIndex={0}>
-      <table className="w-full min-w-[44rem] border-collapse text-sm">
+    <div className="yuzey relative overflow-x-auto xl:overflow-visible" role="region" aria-label="Kadro tablosu" tabIndex={0}>
+      {/* Geniş ekranda tablo sütuna sığar: taşma kapsayıcısı kalkar ki başlık satırı sayfa kayarken yapışkan kalsın */}
+      <table className="w-full min-w-[44rem] border-collapse text-sm xl:min-w-0">
         <thead className="bg-marka">
           <tr>
             <Baslik s="kod" ad="Kadro kodu" /><Baslik s="kurum" ad="Kurum / unvan" /><Baslik s="il" ad="İl / ilçe" /><Baslik s="kadro" ad="Kadro" sag />
             <Baslik s="puan" ad={acik ? `${SONUC.replace("-", "/")} en düşük` : "En düşük"} sag />
-            {!acik && <th scope="col" className="px-2 text-right text-xs font-semibold text-marka-metin">Yerleşen</th>}
-            <th scope="col" className="px-2 text-left text-xs font-semibold text-marka-metin">Durum</th>
-            {acik && <th scope="col" className="px-2"><span className="sr-only">Liste</span></th>}
+            {!acik && <th scope="col" className="bg-marka xl:sticky xl:top-[var(--cubuk,0px)] xl:z-10 px-2 text-right text-xs font-semibold text-marka-metin">Yerleşen</th>}
+            <th scope="col" className="bg-marka xl:sticky xl:top-[var(--cubuk,0px)] xl:z-10 px-2 text-left text-xs font-semibold text-marka-metin">Durum</th>
+            {acik && <th scope="col" className="bg-marka xl:sticky xl:top-[var(--cubuk,0px)] xl:z-10 px-2"><span className="sr-only">Liste</span></th>}
           </tr>
         </thead>
         <tbody>

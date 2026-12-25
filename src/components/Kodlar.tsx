@@ -35,7 +35,7 @@ function KodAciklama({ kod, donem, sozluk, kapat }: { kod: string; donem: string
   return (
     <div>
       <p className="etiket">{kodTuru(kod, metin)} · {donemAdi(donem)}</p>
-      <p className="mt-2 text-base leading-relaxed">{sozluk ? metin ?? "Bu kodun açıklaması sitedeki listede bulunamadı; tercih kılavuzunu kontrol edin." : "Yükleniyor…"}</p>
+      <p className={`mt-2 text-base leading-relaxed ${sozluk ? "" : "js-gerek"}`}>{sozluk ? metin ?? "Bu kodun açıklaması sitedeki listede bulunamadı; tercih kılavuzunu kontrol edin." : "Yükleniyor…"}</p>
       {metin?.startsWith("Bakınız") && <p className="mt-2 text-sm text-soluk">Şartın tam metni ÖSYM tercih kılavuzunun “Başvurma Özel Şartları” bölümündedir.</p>}
       <button className={`${var_ ? "dg-sade" : "dg-bronz"} mt-4 w-full`} onClick={() => { degistir(kod); if (!var_) kapat(); /* eklenince pencere kapanır: arkadaki “… kodla … göster” düğmesi görünür */ }}>
         {var_ ? <><Check size={18} aria-hidden />Filtrede · çıkarmak için dokunun</> : <><Plus size={18} aria-hidden />{kod} kodunu filtreye ekleyin</>}</button>

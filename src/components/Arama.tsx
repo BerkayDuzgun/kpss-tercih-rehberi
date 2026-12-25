@@ -15,12 +15,13 @@ import { KadroKarti, KadroTablosu, type SiraAnahtari, type Yon } from "./KadroSa
 import { KodSecimi } from "./KodSecimi";
 import { useSozluk } from "./Kodlar";
 import { Pencere } from "./Pencere";
+import { JsGerekir } from "@/components/JsGerekir";
 
 // Pencereler yalnızca açılınca yüklenir: ilk boyamadan önceki modül çalıştırma ve hidrasyon süresi kısalır
 const kadroAyrintiYukle = () => import("./KadroAyrinti"), nitelikSorguYukle = () => import("./NitelikSorgu");
 const KadroDetay = lazy(() => kadroAyrintiYukle().then((m) => ({ default: m.KadroDetay })));
 const NitelikSorgu = lazy(() => nitelikSorguYukle().then((m) => ({ default: m.NitelikSorgu })));
-const PencereYukleniyor = () => <p className="py-6 text-center text-sm text-soluk" role="status">Yükleniyor…</p>;
+const PencereYukleniyor = () => <p className="js-gerek py-6 text-center text-sm text-soluk" role="status">Yükleniyor…</p>;
 
 type Gorunum = "kart" | "tablo";
 const SIRALAR: [SiraAnahtari, string][] = [["puan", "Taban puan"], ["kadro", "Kadro sayısı"], ["kurum", "Kurum"], ["il", "İl"], ["unvan", "Unvan"], ["kod", "Kadro kodu"]];
@@ -216,6 +217,15 @@ function FiltreFormu({ d, guncelle, veri, kurallar, sorgula }: { d: Durum; gunce
 
 export function Arama({ kunye }: { kunye?: ReactNode }) {
   const liste_ = useListe(), { sozluk } = useSozluk();
+  // Yapışkan arama çubuğunun yüksekliği (çiplerle değişir): filtre paneli ve tablo başlığı bunun altına yapışır
+  const cubukRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const e = cubukRef.current, kok = document.documentElement;
+    if (!e) return;
+    const ro = new ResizeObserver(() => kok.style.setProperty("--cubuk", `${e.offsetHeight}px`));
+    ro.observe(e);
+    return () => { ro.disconnect(); kok.style.removeProperty("--cubuk"); };
+  }, []);
   const [d, setD] = useUrlDurum<Durum>(VARSAYILAN, KODLAYICI);
   const seviye = d.d, sv = SEVIYE[seviye];
   const aday = puanOku(d.puan);
@@ -416,15 +426,16 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
                 <span className="text-base md:text-lg">kadro kodu · <b className="font-mono"><Sayac n={toplamKadro} /></b> kadro</span></p>
               <p className="mt-2 text-sm text-marka-soluk">Puanınızı yazınca bunların kaçında tabanın üstünde olduğunuz burada görünür.</p>
             </Fragment> : <>
-              <p className="flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl" aria-hidden>…</b>
+              <p className="js-gerek flex flex-wrap items-baseline gap-x-3"><b className="font-mono text-4xl leading-none font-semibold text-bronz-marka sm:text-5xl md:text-6xl" aria-hidden>…</b>
                 <span className="text-base md:text-lg">{hata ? "Veri yüklenemedi." : "Kadrolar yükleniyor"}</span></p>
-              <p className="mt-2 text-sm text-marka-soluk">Puanınızı yazınca bunların kaçında tabanın üstünde olduğunuz burada görünür.</p>
+              <JsGerekir arac="Kadro arama" />
+              <p className="js-gerek mt-2 text-sm text-marka-soluk">Puanınızı yazınca bunların kaçında tabanın üstünde olduğunuz burada görünür.</p>
             </>}
           </div>
         </div>
       </section>
 
-      <div className="yazdirma sticky top-0 z-20 border-b border-cizgi bg-kart shadow-[0_1px_3px_rgb(16_36_56/.08)]">
+      <div ref={cubukRef} className="yazdirma sticky top-0 z-20 border-b border-cizgi bg-kart shadow-[0_1px_3px_rgb(16_36_56/.08)]">
         <div className="mx-auto max-w-7xl px-4 py-2">
           <label className="relative block"><span className="sr-only">Kurum, unvan, il veya kod ara</span>
             <Search size={20} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
@@ -443,7 +454,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
 
       <div className={`mx-auto max-w-7xl px-4 py-4 md:grid md:grid-cols-[17rem_minmax(0,1fr)] md:gap-6 md:py-6 ${yerAcik("yan") ? "reklamli" : ""}`}>
         <aside className="yazdirma hidden md:block" aria-label="Filtreler">
-          <div className="yuzey sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-4">
+          <div className="yuzey sticky top-[calc(var(--cubuk,4rem)+1rem)] max-h-[calc(100dvh-var(--cubuk,4rem)-2rem)] overflow-y-auto p-4">
             <div className="mb-4 flex items-center justify-between border-b border-cizgi pb-2"><h2 className="flex items-center gap-2 text-base font-semibold text-lacivert"><SlidersHorizontal size={17} aria-hidden />Filtreler</h2><button className="dg -mr-2 px-2 text-sm text-bronz underline-offset-4 hover:underline" onClick={temizle}>Temizle</button></div>
             {genis && formu}
           </div>
@@ -520,7 +531,7 @@ export function Arama({ kunye }: { kunye?: ReactNode }) {
           {veri && d.donem === ACIK && <p className="mt-3 text-sm text-soluk">{donemAdi(ACIK)} puanları tercih süresi bittikten sonra açıklanır. Gösterilen puanlar {donemAdi(SONUC)} sonuçlarıdır ve garanti değildir.</p>}
           {veri && sonuc.length > 0 && <AdSlot yer="sonuc" />}
         </section>
-        {yerAcik("yan") && <div className="reklam-sutun yazdirma hidden xl:block"><div className="sticky top-20"><AdSlot yer="yan" /></div></div>}
+        {yerAcik("yan") && <div className="reklam-sutun yazdirma hidden xl:block"><div className="sticky top-[calc(var(--cubuk,4rem)+1rem)]"><AdSlot yer="yan" /></div></div>}
       </div>
 
       {cekmece && <Pencere baslik="Filtreler" kapat={() => setCekmece(false)} alt={<>

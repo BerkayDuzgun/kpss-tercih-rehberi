@@ -65,7 +65,7 @@ export function NitelikSorgu({ seviye, ornekler = true }: { seviye: Seviye; orne
         {ORNEK[seviye].liste.map((x) => (
           <button key={x} className="cip" onClick={() => setQ(x)}>{x}</button>))}
       </div>}
-      <p aria-live="polite" className="mt-3 text-sm text-soluk">{yukleniyor ? "Kodlar yükleniyor…" : hata ? "Kodlar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin." : <><b className="font-mono text-metin">{sayi(sonuc.length)}</b> kod</>}</p>
+      <p aria-live="polite" className={`mt-3 text-sm text-soluk ${yukleniyor ? "js-gerek" : ""}`}>{yukleniyor ? "Kodlar yükleniyor…" : hata ? "Kodlar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin." : <><b className="font-mono text-metin">{sayi(sonuc.length)}</b> kod</>}</p>
       {hata && <YenidenDene />}
       <ul className="mt-2 divide-y divide-cizgi border-y border-cizgi">
         {yukleniyor && Array.from({ length: 5 }, (_, i) => <li key={i} className="my-1 h-16 rounded-md bg-zemin motion-safe:animate-pulse" />)}

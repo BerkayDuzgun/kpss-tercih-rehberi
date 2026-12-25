@@ -22,7 +22,7 @@ export default async function Sayfa({ params }: P) {
   const bilgi = bilgiNotu(metinler[0]?.metin), fiil = bilgi ? "bu kodun yer aldığı" : "bu kodu arayan", Fiil = bilgi ? "Bu kodun yer aldığı" : "Bu kodu arayan";
   const genel = sv && SEVIYE[sv].genel !== kod ? SEVIYE[sv].genel : null, genelSayi = sv && genel ? kullananKadro(sv, genel) : 0;
   return (
-    <article className="mx-auto max-w-4xl px-4 py-4">
+    <article className="mx-auto max-w-5xl px-4 py-4">
       <GezinmeYolu yol={[["/", "Kadro ara"], ["/nitelik-kodlari/", "Nitelik kodları"], [`/nitelik/${kod}/`, kod]]} />
       <h1 className="mt-2 text-2xl font-bold text-lacivert md:text-3xl">KPSS <span className="font-mono">{kod}</span> nitelik kodu ne demek?</h1>
       <VeriKunyesi className="mt-1.5" />

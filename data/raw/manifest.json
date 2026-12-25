@@ -280,5 +280,14 @@
   "sha256": "451323b7817a376acd8478464bca4a927543cce9ab1db1a188d937282e8e78db",
   "downloaded": "2026-12-24T21:46:00",
   "not": "Koordinatör oturum kaydetti (_ortak/veri)"
+ },
+ {
+  "file": "kpss2026-2_kilavuz.pdf",
+  "url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+  "title": "KPSS-2026/2 tercih kılavuzu (genel bilgiler)",
+  "bytes": 796616,
+  "sha256": "73c48b994589b5438acf9afb5ec6bb4b25f82ae86043fe6392eba3a3a33d4dd6",
+  "downloaded": "2026-12-25T22:10:00",
+  "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli); koordinatör doğruladı"
  }
 ]

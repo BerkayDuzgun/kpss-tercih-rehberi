@@ -20,7 +20,7 @@ export default async function Sayfa({ params }: P) {
   const g = unvanlar.get((await params).slug)!, memur = g.slug === "memur";
   const ham = (g.acik[0] ?? g.sonuc[0] ?? g.onceki[0])!.unvan;
   return (
-    <article className="mx-auto max-w-4xl px-4 py-4">
+    <article className="mx-auto max-w-5xl px-4 py-4">
       <GezinmeYolu yol={[["/", "Kadro ara"], ["/unvan/", "Unvanlar"], [`/unvan/${g.slug}/`, g.ad]]} />
       <h1 className="mt-2 text-2xl font-bold text-lacivert md:text-3xl">{memur ? "Memur unvanlı" : g.ad} KPSS kadroları ve taban puanları</h1>
       <VeriKunyesi className="mt-1.5" />

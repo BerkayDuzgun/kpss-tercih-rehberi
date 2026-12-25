@@ -57,8 +57,8 @@ const ADIMLAR: Bolum[] = [
     no: 1, kisa: ["Sınav", "(KPSS)"], id: "sinav", baslik: "Sınav: KPSS puanı almak",
     ozet: "Önce KPSS'ye girip ilgili puanı almanız gerekir.",
     govde: <>
-      <p>Kamu kurumlarının bazı kadro ve pozisyonlarına yerleştirmeyi ÖSYM, Genel Yönetmelik hükümlerine göre yapar (madde 1.1). KPSS-2026/1 tercihlerinde, 14 Temmuz 2024, 1 Eylül 2024 ve 15 Eylül 2024 tarihlerinde yapılan 2024-KPSS Lisans, Ön Lisans veya Ortaöğretim oturumlarından birine girmiş ve ilgili puanı almış olmak gerekiyordu (madde 1.3).</p>
-      <p>Hangi sınavın puanının kullanılacağı KPSS-2025/2 ve KPSS-2026/1 kılavuzlarında 1.3 maddesinde yazılıdır. Bizim yorumumuz: her dönem değişebileceği için {ACIK_AD} için bu bilgiyi o dönemin kılavuzundan kontrol edin.</p>
+      <p>Kamu kurumlarının bazı kadro ve pozisyonlarına yerleştirmeyi ÖSYM, Genel Yönetmelik hükümlerine göre yapar (madde 1.1). KPSS-2026/2 tercihlerinde, 6 Eylül 2026, 4 Ekim 2026 ve 25 Ekim 2026 tarihlerinde yapılan 2026-KPSS Lisans, Ön Lisans veya Ortaöğretim sınavlarından birine girmiş ve bunların en az birinden ilgili KPSS puanını almış olmak gerekir (madde 1.3).</p>
+      <p>Hangi sınavın puanının kullanılacağı her dönemin kılavuzunda 1.3 maddesinde yazılıdır. Bizim yorumumuz: her dönem değişebileceği için sonraki dönemlerde bu bilgiyi o dönemin kılavuzundan kontrol edin.</p>
       <Kaynak><Dis href={KILAVUZ}>{KILAVUZ_DONEM_AD} Tercih Kılavuzu</Dis>, madde 1.1 ve 1.3</Kaynak>
       <p><Link href="/kpss-2027-takvimi/" prefetch={false} className="dg-sade">2027 KPSS takvimi: başvuru ve sınav tarihleri</Link></p>
     </>,
@@ -78,7 +78,7 @@ const ADIMLAR: Bolum[] = [
     ozet: "ÖSYM her dönem açılan kadroları kılavuzla yayımlar.",
     govde: <>
       <p>Tercih kılavuzu, atama izni alınmış kadro ve pozisyonları, bunlar için aranan nitelikleri ve kontenjanları içerir (madde 1.2). Kadrolar düzeye göre üç tabloda yer alır: Tablo-1 ortaöğretim, Tablo-2 ön lisans, Tablo-3 lisans (madde 3.2).</p>
-      <p>{ACIK_AD} için ÖSYM&apos;nin yayımladığı tablolar: <Dis href={TABLO_ACIK.lisans}>Tablo-3 (lisans)</Dis>, <Dis href={TABLO_ACIK.onlisans}>Tablo-2 (ön lisans)</Dis>, <Dis href={TABLO_ACIK.ortaogretim}>Tablo-1 (ortaöğretim)</Dis>. Bu sayfadaki genel kurallar {KILAVUZ_DONEM_AD} kılavuzundan alınmıştır; {ACIK_K} kılavuzunun genel bilgiler bölümü elimizde olmadığından tercih yapmadan önce onu da okuyun.</p>
+      <p>{ACIK_AD} için ÖSYM&apos;nin yayımladığı tablolar: <Dis href={TABLO_ACIK.lisans}>Tablo-3 (lisans)</Dis>, <Dis href={TABLO_ACIK.onlisans}>Tablo-2 (ön lisans)</Dis>, <Dis href={TABLO_ACIK.ortaogretim}>Tablo-1 (ortaöğretim)</Dis>. Bu sayfadaki genel kurallar <Dis href={KILAVUZ}>{KILAVUZ_DONEM_AD} Tercih Kılavuzu</Dis>&apos;ndan alınmıştır.</p>
       <Kaynak><Dis href={KILAVUZ}>{KILAVUZ_DONEM_AD} Tercih Kılavuzu</Dis>, madde 1.2 ve 3.2</Kaynak>
       <p><Link href="/" className="dg-sade">Kadro aramasına git</Link></p>
     </>,
@@ -101,7 +101,7 @@ const ADIMLAR: Bolum[] = [
     ozet: "Tercihler ÖSYM Aday İşlemleri Sistemi'nden internetle yapılır.",
     govde: <>
       <p>En fazla 30 kadro veya pozisyonu istek sıranıza göre yazarsınız; yalnızca elektronik ortamda yapılan tercihler geçerlidir (madde 3.4). Tercihler ÖSYM&apos;nin internet sayfasındaki Aday İşlemleri alanından gönderilir (madde 3.5) ve tercih süresi bitene kadar <Dis href={AIS}>ais.osym.gov.tr</Dis> adresinden değiştirilebilir (madde 3.3). Mezun olduğunuz alan kadronun nitelikleriyle uyumlu değilse sistem o tercihi onaylamanıza izin vermez (madde 3.6).</p>
-      <p>Tercihleri kaydettikten sonra yerleştirme ücretini süresi içinde yatırmayan adayların tercihleri geçersiz sayılır (madde 3.6; ücret ve son gün her dönemin kılavuzunda yazılıdır). Diplomaya tercihlerin gönderildiği gün, sertifika ve sürücü belgesi gibi belgelere tercih süresinin son günü itibarıyla sahip olmanız gerekir (madde 3.7, Diğer Hususlar 3.1).</p>
+      <p>{KILAVUZ_DONEM_AD} kılavuzunda yerleştirme ücretine ilişkin bir hüküm yer almaz (önceki dönemlerin kılavuzlarında ücret ve son gün ayrıca yazılıydı; her dönemin kılavuzunu kontrol ediniz). Diplomaya tercihlerin gönderildiği gün, sertifika ve sürücü belgesi gibi belgelere tercih süresinin son günü itibarıyla sahip olmanız gerekir (madde 3.7, Diğer Hususlar 3.1).</p>
       <Kaynak><Dis href={KILAVUZ}>{KILAVUZ_DONEM_AD} Tercih Kılavuzu</Dis>, madde 3.3–3.7, Diğer Hususlar 3.1</Kaynak>
       <p className="flex flex-wrap gap-2"><Link href="/tercihlerim/" className="dg-sade">Tercih taslağınızı hazırlayın</Link><Link href="/tercih-rehberi/#tercih" className="dg-sade">Tercih adım adım: KPSS tercih rehberi</Link></p>
     </>,

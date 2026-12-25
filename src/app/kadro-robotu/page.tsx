@@ -1,6 +1,7 @@
 import { KadroRobotu } from "@/components/KadroRobotu";
 import { VeriKunyesi } from "@/components/VeriKunyesi";
 import { pageMeta } from "@/lib/site";
+import { JsGerekir } from "@/components/JsGerekir";
 export const metadata = pageMeta("Bölümüme uygun KPSS kadroları – Kadro Yolu",
   "Mezun olduğunuz programı seçin; başvurabileceğiniz açık KPSS kadrolarını ve geçen dönem taban puanlarını birlikte görün.", "/kadro-robotu/");
 export default function Sayfa() {
@@ -14,6 +15,7 @@ export default function Sayfa() {
           <VeriKunyesi koyu className="mt-2" />
         </div>
       </section>
+      <JsGerekir arac="Kadro robotu" className="mb-4" />
       <KadroRobotu />
     </>
   );
