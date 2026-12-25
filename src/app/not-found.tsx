@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search } from "@/components/Ikon";
 
 /** 404: aradığı sayfayı bulamayan adaya doğrudan arama ve dizin bağlantıları sunar.
  *  Formlar düz GET gönderir; JavaScript yüklenmeden de ana sayfadaki aramayı açar (?q=, ?kod=). */

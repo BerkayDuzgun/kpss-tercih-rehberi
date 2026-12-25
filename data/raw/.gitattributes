@@ -1,0 +1,2 @@
+# Ham resmi belgeler bayt bayt korunur (sha256 denetimi); kök .gitattributes *.html için satır sonu çevirir
+*.html binary

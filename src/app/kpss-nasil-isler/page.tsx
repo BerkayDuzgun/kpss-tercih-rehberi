@@ -60,6 +60,7 @@ const ADIMLAR: Bolum[] = [
       <p>Kamu kurumlarının bazı kadro ve pozisyonlarına yerleştirmeyi ÖSYM, Genel Yönetmelik hükümlerine göre yapar (madde 1.1). KPSS-2026/1 tercihlerinde, 14 Temmuz 2024, 1 Eylül 2024 ve 15 Eylül 2024 tarihlerinde yapılan 2024-KPSS Lisans, Ön Lisans veya Ortaöğretim oturumlarından birine girmiş ve ilgili puanı almış olmak gerekiyordu (madde 1.3).</p>
       <p>Hangi sınavın puanının kullanılacağı KPSS-2025/2 ve KPSS-2026/1 kılavuzlarında 1.3 maddesinde yazılıdır. Bizim yorumumuz: her dönem değişebileceği için {ACIK_AD} için bu bilgiyi o dönemin kılavuzundan kontrol edin.</p>
       <Kaynak><Dis href={KILAVUZ}>{KILAVUZ_DONEM_AD} Tercih Kılavuzu</Dis>, madde 1.1 ve 1.3</Kaynak>
+      <p><Link href="/kpss-2027-takvimi/" prefetch={false} className="dg-sade">2027 KPSS takvimi: başvuru ve sınav tarihleri</Link></p>
     </>,
   },
   {

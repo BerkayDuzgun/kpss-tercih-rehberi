@@ -1,5 +1,5 @@
 "use client";
-import { RotateCw } from "lucide-react";
+import { RotateCw } from "@/components/Ikon";
 
 /** Veri yüklenemediğinde sayfayı yeniden yükler; yerel kayıtlar (puan, liste) korunur. */
 export function YenidenDene() {

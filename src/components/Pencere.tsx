@@ -1,5 +1,5 @@
 "use client";
-import { X } from "lucide-react";
+import { X } from "@/components/Ikon";
 import { useEffect, useRef, type ReactNode } from "react";
 
 let acikSayisi = 0; // iç içe pencerelerde sayfa kaydırması en son kapananla açılır

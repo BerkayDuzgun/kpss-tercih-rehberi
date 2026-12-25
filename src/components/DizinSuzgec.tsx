@@ -1,5 +1,5 @@
 "use client";
-import { Search } from "lucide-react";
+import { Search } from "@/components/Ikon";
 import { useEffect, useState } from "react";
 
 /** Türkçe harfsiz yazıma dayanıklı küçük harf biçimi (ör. “calisma” → “çalışma” eşleşir) */

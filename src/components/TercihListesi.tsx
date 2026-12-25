@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, ArrowUp, Copy, Link2, MessageCircle, Printer, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Link2, MessageCircle, Printer, Trash2 } from "@/components/Ikon";
 import { YenidenDene } from "./YenidenDene";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";

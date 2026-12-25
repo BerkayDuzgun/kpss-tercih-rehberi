@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, ArrowUp, Check, ChevronRight, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronRight, Plus } from "@/components/Ikon";
 import { useState } from "react";
 import { TERCIH_SINIRI, listeDegistir } from "@/lib/store";
 import { ACIK, SONUC, kodGrubu, puan, puanDurumu, sayi, okunur, yer, type Kadro } from "@/lib/veri";

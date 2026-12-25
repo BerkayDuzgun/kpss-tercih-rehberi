@@ -4,7 +4,7 @@ import { KILAVUZ_DONEM_AD, SINAV_YILI } from "@/lib/donem";
 // public/data/hesap.json'daki ÖSYM ortalama/standart sapmalarıyla yapılır. 100'lük puan tahmini PUAN_TAHMINI ile kapalıdır. Tüm girişler adres çubuğundadır: /puan-hesapla/?d=lisans&gy=40-8&gk=35-10
 import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
-import { Printer, Save, Trash2 } from "lucide-react";
+import { Printer, Save, Trash2 } from "@/components/Ikon";
 import {
   DENEME_ANAHTARI, DENEME_SINIRI, EN_AZ_NET, KILAVUZ_SORU, HESAP_VAR, PUAN_TAHMINI, PUAN_TAHMINI_YOK, SEVIYE_ADI, SEVIYE_PUAN, TESTLER, TEST_ADI,
   YANLIS_BOLENI, agirlikliZ, birNetDegeri, birNetKarsilastir, bos, denemeEkle, denemeleriCoz, denemeSil, dyOku, hesapVerisiMi, net,

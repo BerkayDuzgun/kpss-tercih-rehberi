@@ -1,0 +1,33 @@
+{
+  "kaynak": {
+    "ad": "ÖSYM sınav takvimi",
+    "url": "https://www.osym.gov.tr/TR,8797/takvim.html",
+    "dosya": "data/raw/osym_sinav_takvimi_20261224.html",
+    "okundu": "2026-12-24"
+  },
+  "sinav": "KPSS",
+  "yil": "2027",
+  "oturumlar": [
+    {
+      "ad": "2027-KPSS A Grubu (Genel Yetenek-Genel Kültür)",
+      "basvuru": ["2027-07-08", "2027-07-19"],
+      "gecBasvuru": ["2027-07-28T10:00", "2027-07-29T23:59"],
+      "sinav": "2027-09-12",
+      "sonuc": "2027-10-13"
+    },
+    {
+      "ad": "2027-KPSS A Grubu (Alan Bilgisi) 1. gün",
+      "basvuru": ["2027-07-08", "2027-07-19"],
+      "gecBasvuru": ["2027-07-28T10:00", "2027-07-29T23:59"],
+      "sinav": "2027-09-18",
+      "sonuc": "2027-10-13"
+    },
+    {
+      "ad": "2027-KPSS A Grubu (Alan Bilgisi) 2. gün",
+      "basvuru": ["2027-07-08", "2027-07-19"],
+      "gecBasvuru": ["2027-07-28T10:00", "2027-07-29T23:59"],
+      "sinav": "2027-09-19",
+      "sonuc": "2027-10-13"
+    }
+  ]
+}

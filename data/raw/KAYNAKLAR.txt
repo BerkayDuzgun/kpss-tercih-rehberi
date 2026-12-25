@@ -1,0 +1,3 @@
+Ham belgeler ve kaynakları. PDF kayıtlarının ayrıntısı (sha256, indirme tarihi) manifest.json dosyasındadır.
+
+osym_sinav_takvimi_20261224.html <- https://www.osym.gov.tr/TR,8797/takvim.html (ÖSYM sınav takvimi sayfası, 24.12.2026 kaydı; sha256 451323b7817a376acd8478464bca4a927543cce9ab1db1a188d937282e8e78db)

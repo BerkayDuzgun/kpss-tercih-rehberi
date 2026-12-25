@@ -1,5 +1,6 @@
 "use client";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus } from "@/components/Ikon";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { donemAdi, nitelikler, type Sozluk } from "@/lib/veri";
 import { useKodSecimi } from "./KodSecimi";
@@ -38,6 +39,8 @@ function KodAciklama({ kod, donem, sozluk, kapat }: { kod: string; donem: string
       {metin?.startsWith("Bakınız") && <p className="mt-2 text-sm text-soluk">Şartın tam metni ÖSYM tercih kılavuzunun “Başvurma Özel Şartları” bölümündedir.</p>}
       <button className={`${var_ ? "dg-sade" : "dg-bronz"} mt-4 w-full`} onClick={() => { degistir(kod); if (!var_) kapat(); /* eklenince pencere kapanır: arkadaki “… kodla … göster” düğmesi görünür */ }}>
         {var_ ? <><Check size={18} aria-hidden />Filtrede · çıkarmak için dokunun</> : <><Plus size={18} aria-hidden />{kod} kodunu filtreye ekleyin</>}</button>
+      {/* Açıklaması olan her kodun, onu isteyen kadroları ve dönem karşılaştırmasını gösteren sayfası vardır (Yenileme 19 akış bulgusu) */}
+      {metin && <Link href={`/nitelik/${kod}/`} prefetch={false} className="mt-2 inline-flex min-h-11 w-full items-center justify-center text-sm font-medium text-lacivert underline underline-offset-4">{kod} kodunu isteyen kadrolar ve taban puanları</Link>}
     </div>
   );
 }

@@ -271,5 +271,14 @@
   "sha256": "7c7c8e70cb83751963479fed5b909cd682f8eacc7b4379beb2e07bf05482c3d2",
   "downloaded": "2026-12-21T22:40:19",
   "not": "Kullanıcı ÖSYM'den elle indirdi (otomatik indirme engelli)"
+ },
+ {
+  "file": "osym_sinav_takvimi_20261224.html",
+  "url": "https://www.osym.gov.tr/TR,8797/takvim.html",
+  "title": "ÖSYM sınav takvimi sayfası (2027 KPSS tarihleri)",
+  "bytes": 1814448,
+  "sha256": "451323b7817a376acd8478464bca4a927543cce9ab1db1a188d937282e8e78db",
+  "downloaded": "2026-12-24T21:46:00",
+  "not": "Koordinatör oturum kaydetti (_ortak/veri)"
  }
 ]

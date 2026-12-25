@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, Printer, Search, X } from "lucide-react";
+import { ArrowDown, Printer, Search, X } from "@/components/Ikon";
 import { YenidenDene } from "./YenidenDene";
 import { AdSlot } from "./AdSlot";
 import { useEffect, useId, useMemo, useRef, useState } from "react";

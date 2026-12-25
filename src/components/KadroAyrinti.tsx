@@ -1,5 +1,5 @@
 "use client";
-import { Check, Copy, Plus, Share2 } from "lucide-react";
+import { Check, Copy, Plus, Share2 } from "@/components/Ikon";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { slug } from "@/lib/bicim";

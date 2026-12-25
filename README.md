@@ -50,6 +50,8 @@ Python 3 gerekir (Windows'ta `py -3 -m pip`).
 pip install -r scripts/requirements.txt
 npm run update-data     # indir → dönüştür → doğrula
 npm run validate-data   # yalnızca doğrula
+npm test                # birim sınamaları (2027 takviminin ham ÖSYM sayfasıyla karşılaştırması dahil)
+npm run test:jsonld     # derlemeden sonra: out/ içindeki bütün JSON-LD (context, BreadcrumbList, canonical, FAQPage = görünen metin, Event)
 ```
 
 ### Yeni dönem verisi geldiğinde

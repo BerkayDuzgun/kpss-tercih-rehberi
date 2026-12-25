@@ -1,5 +1,5 @@
 "use client";
-import { Check, Plus, Search } from "lucide-react";
+import { Check, Plus, Search } from "@/components/Ikon";
 import Link from "next/link";
 import { YenidenDene } from "./YenidenDene";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";

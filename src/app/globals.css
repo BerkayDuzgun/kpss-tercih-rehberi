@@ -79,6 +79,9 @@
   /* Açılış sayfalarındaki kadro satırları (components/Acilis.tsx düz HTML üretir) */
   .satirlar { @apply mt-2 divide-y divide-cizgi; }
   .satirlar li { @apply px-4 py-3 md:grid md:grid-cols-[minmax(0,1fr)_22rem] md:items-center md:gap-4; }
+  /* Uzun kurum/unvan listelerinde ekran dışındaki satırların yerleşimi ertelenir (Yenileme 19, Style & Layout süresi) */
+  .satirlar li:nth-child(n+7) { content-visibility: auto; contain-intrinsic-size: auto 8.5rem; }
+  @media (min-width: 768px) { .satirlar li:nth-child(n+7) { contain-intrinsic-size: auto 4.5rem; } }
   .satirlar a { @apply inline-flex min-h-11 items-center font-semibold text-lacivert hover:underline; }
   .satirlar b { @apply font-medium; }
   .satirlar p { @apply text-sm text-soluk; }
@@ -91,7 +94,7 @@
   .ciplar li { @apply max-w-full; }
   .yazi .ciplar { @apply list-none pl-0; }
   .yazi .ciplar a { @apply no-underline; }
-  .ciplar small { @apply font-mono text-xs text-soluk; }
+  .ciplar small { @apply font-mono text-xs whitespace-nowrap text-soluk; }
   .dizin { @apply mt-2 divide-y divide-cizgi; }
   .dizin a { @apply flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-kart-2; }
   .dizin span { @apply min-w-0 flex-1; }

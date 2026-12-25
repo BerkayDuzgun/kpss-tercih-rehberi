@@ -23,8 +23,8 @@ export default function Sayfa() {
       <JsonLd veri={ld} />
       <Arama kunye={<VeriKunyesi koyu className="mt-1 sm:mt-1.5" />} />
       <div className="yazdirma mx-auto max-w-7xl px-4 pb-4">
-        <Baglar baslik="Kuruma göre taban puanları" baglar={[...enCok(kurumlar, "kurum", 10), { href: "/kurum/", ad: `Tüm kurumlar (${kurumlar.size})` }]} />
-        <Baglar baslik="Unvana göre taban puanları" baglar={[...enCok(unvanlar, "unvan", 10), { href: "/unvan/", ad: `Tüm unvanlar (${unvanlar.size})` }]} />
+        <Baglar baslik="Kuruma göre taban puanları" aciklama={`En çok kadro açan 10 kurum; yanındaki sayı ${ACIK_AD} kadro kodu sayısıdır.`} baglar={[...enCok(kurumlar, "kurum", 10), { href: "/kurum/", ad: `Tüm kurumlar (${kurumlar.size})` }]} />
+        <Baglar baslik="Unvana göre taban puanları" aciklama={`En çok kadro açılan 10 unvan; yanındaki sayı ${ACIK_AD} kadro kodu sayısıdır.`} baglar={[...enCok(unvanlar, "unvan", 10), { href: "/unvan/", ad: `Tüm unvanlar (${unvanlar.size})` }]} />
       </div>
     </>
   );

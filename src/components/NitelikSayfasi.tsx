@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/Ikon";
 import Link from "next/link";
 import { useState } from "react";
 import { useSeviye, yaz } from "@/lib/store";

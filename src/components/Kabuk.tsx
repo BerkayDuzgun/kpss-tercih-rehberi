@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, Bot, ClipboardList, Search, SlidersHorizontal } from "lucide-react";
+import { BookOpen, Bot, ClipboardList, Search, SlidersHorizontal } from "@/components/Ikon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -24,7 +24,7 @@ export function UstCubuk() {
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4">
         <Link prefetch={false} href="/" className="mr-auto flex min-h-14 items-center" aria-label="Kadro Yolu KPSS ana sayfa"><BrandLogo tur="tam" ton="koyu" boyut={28} /></Link>
         <nav aria-label="Ana menü" className="hidden md:flex">
-          {bag("/", "Kadro ara")}{bag("/kadro-robotu/", "Kadro robotu")}{bag("/puan-hesapla/", "Net hesapla")}{bag("/kpss-nasil-isler/", "KPSS nasıl işler?")}{bag("/nitelik-kodlari/", "Nitelik kodları", true)}{bag("/sss/", "SSS", true)}
+          {bag("/", "Kadro ara")}{bag("/kadro-robotu/", "Kadro robotu")}{bag("/puan-hesapla/", "Net hesapla")}{bag("/kpss-nasil-isler/", "KPSS nasıl işler?")}{bag("/nitelik-kodlari/", "Nitelik kodları", true)}{bag("/kpss-2027-takvimi/", "2027 takvimi", true)}{bag("/sss/", "SSS", true)}
         </nav>
         <Link prefetch={false} href="/tercihlerim/" aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}
           className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 font-mono text-sm font-semibold ${yol.startsWith("/tercihlerim") ? "border-kart bg-kart text-lacivert" : "border-marka-cizgi text-marka-metin hover:border-bronz-marka"}`}
@@ -53,7 +53,7 @@ export function AltCubuk() {
       <Link prefetch={false} href="/kadro-robotu/" className={sinif(yol.startsWith("/kadro-robotu"))} aria-current={yol.startsWith("/kadro-robotu") ? "page" : undefined}><Bot size={21} />Bölümüm</Link>
       <Link prefetch={false} href="/tercihlerim/" className={sinif(yol.startsWith("/tercihlerim"))} aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}>
         <span className="relative"><ClipboardList size={21} /><Rozet n={liste} /></span>Tercihlerim{liste > 0 && <span className="sr-only">, {liste} tercih</span>}</Link>
-      <Link href="/kpss-nasil-isler/" prefetch={false} className={sinif(yol.startsWith("/kpss-nasil-isler") || yol.startsWith("/tercih-rehberi") || yol.startsWith("/sss"))} aria-current={yol.startsWith("/kpss-nasil-isler") ? "page" : undefined}><BookOpen size={21} />Rehber</Link>
+      <Link href="/kpss-nasil-isler/" prefetch={false} className={sinif(yol.startsWith("/kpss-nasil-isler") || yol.startsWith("/tercih-rehberi") || yol.startsWith("/sss") || yol.startsWith("/kpss-2027-takvimi"))} aria-current={yol.startsWith("/kpss-nasil-isler") ? "page" : undefined}><BookOpen size={21} />Rehber</Link>
     </nav>
   );
 }

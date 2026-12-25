@@ -1,5 +1,5 @@
 import { GECMIS_AD, GECMIS_K } from "@/lib/donem";
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck } from "@/components/Ikon";
 import { DURUM_METNI, SONUC, donemAdi, fark, puan, puanDurumu, sayi, seyirFarki, type Kadro } from "@/lib/veri";
 
 /* El yazımı SVG grafikler: kütüphane yok, renkler yalnızca tema token'larından (açık/koyu/yazdırma) */
